@@ -181,6 +181,13 @@
     background:rgba(255,255,255,.05);border:1px solid var(--line-2);color:#fff;transition:.18s;
   }
   .card .add:hover{background:var(--red);border-color:var(--red)}
+  .card-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+  .card-actions .add{margin-top:0;padding:9px 3px;font-size:11.5px;letter-spacing:-.2px;white-space:nowrap;min-width:0}
+  .card-actions .add.open{
+    background:linear-gradient(160deg,var(--red),var(--red-deep));border-color:transparent;
+    color:#fff;box-shadow:0 8px 20px rgba(255,45,63,.3);
+  }
+  .card-actions .add.open:hover{filter:brightness(1.08)}
 
   /* ---------- شريط ثقة ---------- */
   .trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:52px 0 10px}
@@ -292,6 +299,8 @@
     .card h3{font-size:13.5px}
     .price b{font-size:16px}
     .card .add{font-size:12.5px;padding:9px}
+    .card-actions{grid-template-columns:1fr;gap:6px}
+    .card-actions .add{font-size:12px;padding:9px 4px}
     .foot-grid{grid-template-columns:1fr 1fr}
     .top-in{height:60px}
     .cats{top:60px}
@@ -404,7 +413,7 @@
       <h2 id="mName">—</h2>
       <p class="desc" id="mDesc">—</p>
       <div class="askrow"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ff2d3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/></svg> <span>السعر بالاتفاق مع المطور — اسأل عنه قبل الطلب.</span></div>
-      <div>
+      <div id="mFeat">
         <label>إيه اللي جواه</label>
         <div class="opts" id="mSizes"></div>
       </div>
@@ -414,6 +423,7 @@
           <button id="qMinus">−</button><span id="mQty">1</span><button id="qPlus">+</button>
         </div>
       </div>
+      <a class="btn btn-red" id="mOpen" href="#" target="_blank" rel="noopener" style="display:none">افتح البوت ↗</a>
       <button class="btn btn-red" id="mAdd" style="margin-top:6px">أضف للسلة</button>
       <a class="btn btn-ghost" data-contact href="https://t.me/MOHAB_EL_JOKER" target="_blank" rel="noopener" style="padding:12px">كلّم المطور واسأل عن السعر</a>
     </div>
@@ -450,10 +460,18 @@ const STORE = { name: "بوت جوكر" };
    cat: tools | sec | fun | group
    features: اللي جوه البوت (تظهر كشرائح صغيرة) */
 const BOTS = [
-  { id:"b1", name:"بوت الأدوات اليومية", cat:"tools", icon:"terminal", tag:"الأكثر طلبًا",
-    short:"مولّد باسوردات، QR، اختصار روابط، وتحويل ملفات — في بوت واحد.",
-    long:"بوت فيه الأدوات اللي بتستخدمها كل يوم: باسورد قوي في ثانية، QR لأي لينك أو نص، اختصار روابط طويلة، وتحويل الملفات. كله من الشات من غير أي موقع تاني.",
-    features:["باسوردات","QR","اختصار روابط","تحويل ملفات"] },
+  /* ===== البوتات المميزة (بتظهر الأول) ===== */
+  { id:"bot-tools", name:"بوت الأدوات اليومية", cat:"tools", icon:"terminal", tag:"مميز", featured:true,
+    bot:"MohabCyberToolsBot",
+    short:"٨٣ أداة، أوامر عربية، حماية جروبات.",
+    long:"بوت الأدوات اليومية: ٨٣ أداة، أوامر عربية (والإنجليزية شغالة برضه)، وحماية جروبات. مفتوح على تيليجرام — تقدر تفتحه وتجربه على طول.",
+    features:["٨٣ أداة","أوامر عربية","حماية جروبات"] },
+  { id:"bot-qureo", name:"بوت مستويات", cat:"tools", icon:"chart", tag:"مميز", featured:true,
+    bot:"QUREO_LEVELS_BOT",
+    short:"بوت مستويات — اطلب التفاصيل من المطور.",
+    long:"بوت مستويات — اطلب التفاصيل من المطور.",
+    features:[] },
+
   { id:"b2", name:"بوت الترجمة والتلخيص", cat:"tools", icon:"chat", tag:null,
     short:"يترجم أي رسالة أو ملف، ويلخّص المقالات الطويلة في نقاط.",
     long:"ابعتله أي نص أو ملف وهو يترجمه لأي لغة، أو يلخّص مقال طويل في ٥ نقاط تقرأهم في دقيقة. بيشتغل مع العربي والإنجليزي.",
@@ -579,7 +597,8 @@ function copyText(text){
 /* ---------- رسم الشبكة ---------- */
 function renderGrid(){
   const g = $("#grid");
-  const list = BOTS.filter(b => filter === "all" || b.cat === filter);
+  const list = BOTS.filter(b => filter === "all" || b.cat === filter)
+    .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
   $("#gridTitle").innerHTML = filter === "all"
     ? 'كل <span>البوتات</span>'
     : '<span>' + CAT_NAMES[filter] + '</span>';
@@ -595,7 +614,10 @@ function renderGrid(){
         + '<h3>' + b.name + '</h3>'
         + '<p class="desc">' + b.short + '</p>'
         + '<div class="sizes">' + b.features.map(f => '<span>' + f + '</span>').join("") + '</div>'
-        + '<a class="add" data-ask href="' + CONTACT_URL + '" target="_blank" rel="noopener">اسأل عن السعر</a>'
+        + '<div class="card-actions">'
+          + (b.bot ? '<a class="add open" href="https://t.me/' + b.bot + '" target="_blank" rel="noopener">افتح البوت</a>' : '')
+          + '<a class="add" data-ask href="' + CONTACT_URL + '" target="_blank" rel="noopener">اسأل عن السعر</a>'
+        + '</div>'
       + '</div></article>';
   }).join("");
 }
@@ -639,7 +661,12 @@ function openBot(id){
   $("#mName").textContent = b.name;
   $("#mDesc").textContent = b.long;
   $("#mSizes").innerHTML = b.features.map(f => '<span class="opt">' + f + '</span>').join("");
+  $("#mFeat").style.display = b.features.length ? "" : "none";
   $("#mQty").textContent = curQty;
+  const mo = $("#mOpen");
+  if (b.bot){
+    mo.href = "https://t.me/" + b.bot; mo.style.display = ""; mo.textContent = "افتح @ " + b.bot + " ↗";
+  } else { mo.style.display = "none"; mo.href = "#"; }
   $("#overlay").classList.add("on"); document.body.classList.add("locked");
 }
 function closeBot(){ $("#overlay").classList.remove("on"); document.body.classList.remove("locked"); }
