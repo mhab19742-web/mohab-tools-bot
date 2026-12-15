@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بوت جوكر — بوتات تيليجرام جاهزة</title>
+<meta name="description" content="بوت جوكر: بوتات تيليجرام جاهزة — أدوات، أمن، ترفيه، وإدارة جروبات. اطلب البوت اللي يناسبك وكلّم المطور.">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:title" content="بوت جوكر — بوتات تيليجرام جاهزة">
+<meta property="og:description" content="بوتات تيليجرام جاهزة: أدوات، أمن، ترفيه، وإدارة جروبات. اختار البوت وكلّم المطور.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230a0a0c'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle' fill='%23ff2d3f' font-family='sans-serif'%3E%D8%AC%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#08080a;
+    --bg-2:#0d0d10;
+    --panel:#111116;
+    --panel-2:#17171d;
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.14);
+    --red:#ff2d3f;
+    --red-deep:#c4101f;
+    --red-soft:rgba(255,45,63,.14);
+    --text:#f4f4f6;
+    --muted:#9a9aa6;
+    --radius:20px;
+    --sans:"Tajawal","Cairo","Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+    line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  body.locked{overflow:hidden}
+  img,svg{max-width:100%;display:block}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--red);color:#fff}
+
+  /* شبكة الخلفية */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background-image:
+      linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:52px 52px;
+    mask-image:radial-gradient(circle at 50% 0%,#000 20%,transparent 72%);
+    -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 20%,transparent 72%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(900px 460px at 78% -8%,rgba(255,45,63,.16),transparent 62%),
+      radial-gradient(700px 420px at 8% 4%,rgba(255,45,63,.07),transparent 60%),
+      radial-gradient(800px 600px at 50% 118%,rgba(255,45,63,.09),transparent 60%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 18px}
+
+  /* ---------- شريط علوي ---------- */
+  header.top{
+    position:sticky;top:0;z-index:60;
+    backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+    background:rgba(8,8,10,.82);border-bottom:1px solid var(--line);
+  }
+  .top-in{display:flex;align-items:center;gap:14px;height:66px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.5px}
+  .logo .mark{
+    width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(150deg,var(--red),var(--red-deep));
+    box-shadow:0 8px 24px rgba(255,45,63,.35);font-size:19px;font-weight:900;color:#fff;
+  }
+  .logo small{display:block;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:2px;line-height:1;margin-top:2px}
+  .top-spacer{flex:1}
+  .cart-btn{
+    position:relative;display:flex;align-items:center;gap:8px;
+    padding:9px 16px;border-radius:999px;border:1px solid var(--line-2);
+    background:var(--panel);font-weight:700;font-size:14px;transition:.2s;
+  }
+  .cart-btn:hover{border-color:var(--red);background:var(--red-soft)}
+  .cart-btn .count{
+    min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--red);
+    color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1;
+  }
+  .cart-btn .count.zero{display:none}
+
+  /* ---------- الهيرو ---------- */
+  .hero{position:relative;padding:64px 0 40px;overflow:hidden}
+  .hero .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+    border:1px solid rgba(255,45,63,.4);background:var(--red-soft);color:#ff8b96;
+    font-size:12.5px;font-weight:700;letter-spacing:.4px;margin-bottom:22px;
+  }
+  .hero .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+  .hero h1{
+    margin:0;font-size:clamp(42px,10.5vw,100px);line-height:1.08;font-weight:900;letter-spacing:-2.5px;
+  }
+  .hero h1 .red{
+    color:var(--red);
+    text-shadow:0 0 44px rgba(255,45,63,.45),0 0 90px rgba(255,45,63,.18);
+  }
+  .hero h1 .out{color:#f2f2f6}
+  .hero p.lead{max-width:520px;margin:22px 0 0;color:#c8c8d2;font-size:16.5px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    padding:14px 26px;border-radius:14px;font-weight:800;font-size:15px;transition:.18s;border:1px solid transparent;
+  }
+  .btn-red{background:linear-gradient(160deg,var(--red),var(--red-deep));color:#fff;box-shadow:0 12px 34px rgba(255,45,63,.32)}
+  .btn-red:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(255,45,63,.42)}
+  .btn-ghost{border-color:var(--line-2);background:rgba(255,255,255,.03);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--red);color:#ff8b96}
+  .hero-stats{display:flex;flex-wrap:wrap;gap:26px;margin-top:44px;padding-top:26px;border-top:1px solid var(--line)}
+  .hero-stats div b{display:block;font-size:24px;font-weight:900;letter-spacing:-.5px}
+  .hero-stats div span{font-size:12.5px;color:var(--muted)}
+
+  /* ---------- الأقسام ---------- */
+  .cats{
+    position:sticky;top:66px;z-index:55;
+    background:rgba(8,8,10,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .cats-in{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+  .cats-in::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;padding:9px 18px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel);color:#b8b8c4;font-size:14px;font-weight:700;transition:.18s;white-space:nowrap;
+  }
+  .chip:hover{color:#fff;border-color:var(--line-2)}
+  .chip.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 8px 22px rgba(255,45,63,.3)}
+
+  /* ---------- شبكة المنتجات ---------- */
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:44px 0 20px}
+  .section-head h2{margin:0;font-size:clamp(24px,4.4vw,34px);font-weight:900;letter-spacing:-1px}
+  .section-head h2 span{color:var(--red)}
+  .section-head .sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+  .card{
+    position:relative;background:linear-gradient(180deg,var(--panel),#0b0b0f);
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    transition:transform .22s,border-color .22s,box-shadow .22s;display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translateY(-4px);border-color:rgba(255,45,63,.45);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .card .shot{
+    position:relative;aspect-ratio:1/1.06;display:grid;place-items:center;overflow:hidden;
+    background:radial-gradient(115% 85% at 50% 12%,rgba(255,255,255,.13),rgba(255,255,255,.035) 52%,rgba(255,255,255,.01) 72%),#14141a;
+  }
+  .card .shot::after{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:26px 26px;opacity:.7;
+  }
+  .card .shot svg{width:52%;height:52%;position:relative;z-index:1;filter:drop-shadow(0 16px 24px rgba(0,0,0,.55))}
+  .card .desc{color:#a3a3b0;font-size:12.5px;line-height:1.6;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .badge{
+    position:absolute;top:10px;inset-inline-start:10px;z-index:2;
+    padding:4px 10px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:.3px;
+    background:var(--red);color:#fff;
+  }
+  .badge.sale{background:linear-gradient(140deg,var(--red),var(--red-deep))}
+  .badge.new{background:rgba(255,255,255,.1);color:#fff;border:1px solid var(--line-2)}
+  .card .body{padding:14px 15px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card h3{margin:0;font-size:15.5px;font-weight:800;line-height:1.45}
+  .card .sizes{display:flex;gap:5px;flex-wrap:wrap}
+  .card .sizes span{
+    font-size:11px;font-weight:700;color:#a8a8b6;padding:2px 7px;border-radius:6px;
+    border:1px solid var(--line);background:rgba(255,255,255,.02);
+  }
+  .price{display:flex;align-items:baseline;gap:8px;margin-top:auto}
+  .price b{font-size:19px;font-weight:900;letter-spacing:-.4px}
+  .price b i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);margin-inline-start:3px}
+  .price s{font-size:12.5px;color:#6d6d7a}
+  .card .add{
+    margin-top:4px;padding:11px;border-radius:11px;font-weight:800;font-size:13.5px;
+    background:rgba(255,255,255,.05);border:1px solid var(--line-2);color:#fff;transition:.18s;
+  }
+  .card .add:hover{background:var(--red);border-color:var(--red)}
+
+  /* ---------- شريط ثقة ---------- */
+  .trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:52px 0 10px}
+  .trust div{
+    padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--panel);
+    display:flex;gap:12px;align-items:flex-start;
+  }
+  .trust .ico{width:38px;height:38px;border-radius:11px;background:var(--red-soft);display:grid;place-items:center;flex:0 0 auto;font-size:18px}
+  .trust b{display:block;font-size:14px;font-weight:800}
+  .trust small{color:var(--muted);font-size:12.5px;line-height:1.6;display:block}
+
+  /* ---------- نافذة المنتج ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;padding:18px;
+  }
+  .overlay.on{display:flex}
+  .modal{
+    width:100%;max-width:820px;max-height:90vh;overflow:auto;background:var(--panel);
+    border:1px solid var(--line-2);border-radius:24px;position:relative;
+    display:grid;grid-template-columns:1fr 1fr;box-shadow:0 30px 80px rgba(0,0,0,.7);
+    animation:pop .22s ease-out;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  .modal .shot{
+    position:relative;display:grid;place-items:center;padding:26px;
+    background:radial-gradient(110% 80% at 50% 12%,rgba(255,255,255,.14),rgba(255,255,255,.03) 60%,transparent 80%),#14141a;
+    border-inline-end:1px solid var(--line);min-height:280px;
+  }
+  .modal .shot svg{width:72%;height:auto;max-height:260px}
+  .modal .info{padding:26px 24px 24px;display:flex;flex-direction:column;gap:14px}
+  .modal .info h2{margin:0;font-size:24px;font-weight:900;letter-spacing:-.6px;line-height:1.35}
+  .modal .desc{margin:0;color:#b9b9c6;font-size:14px}
+  .modal .price b{font-size:26px}
+  .askrow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px dashed rgba(255,45,63,.45);background:var(--red-soft);font-size:13.5px;font-weight:700;color:#ffb0b8}
+  .modal label{font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.4px}
+  .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .opt{
+    min-width:46px;padding:9px 13px;border-radius:10px;border:1px solid var(--line-2);
+    background:rgba(255,255,255,.03);font-weight:800;font-size:13.5px;transition:.15s;
+  }
+  .opt.on{background:var(--red);border-color:var(--red);color:#fff}
+  .qty{display:flex;align-items:center;gap:0;border:1px solid var(--line-2);border-radius:11px;width:fit-content;overflow:hidden}
+  .qty button{width:38px;height:38px;font-size:17px;font-weight:800;background:rgba(255,255,255,.04)}
+  .qty button:hover{background:rgba(255,45,63,.2)}
+  .qty span{min-width:44px;text-align:center;font-weight:800;font-size:15px}
+  .close{
+    position:absolute;top:12px;inset-inline-end:12px;z-index:3;width:36px;height:36px;border-radius:50%;
+    background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:18px;line-height:1;
+  }
+  .close:hover{background:var(--red)}
+
+  /* ---------- السلة ---------- */
+  .drawer{
+    position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:110;width:min(420px,100%);
+    background:var(--bg-2);border-inline-end:1px solid var(--line-2);
+    transform:translateX(-105%);transition:transform .26s cubic-bezier(.4,0,.2,1);
+    display:flex;flex-direction:column;box-shadow:30px 0 80px rgba(0,0,0,.6);
+  }
+  html[dir="rtl"] .drawer{inset-inline-start:auto;inset-inline-end:0;border-inline-end:0;border-inline-start:1px solid var(--line-2);transform:translateX(105%)}
+  .drawer.on{transform:none!important}
+  .drawer header{display:flex;align-items:center;justify-content:space-between;padding:18px;border-bottom:1px solid var(--line)}
+  .drawer header h3{margin:0;font-size:17px;font-weight:900}
+  .drawer .items{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .ci{display:flex;gap:11px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  .ci .thumb{width:56px;height:64px;border-radius:10px;background:var(--bg);display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--line)}
+  .ci .thumb svg{width:70%;height:70%}
+  .ci .meta{flex:1;min-width:0}
+  .ci .meta b{display:block;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ci .meta small{color:var(--muted);font-size:12px}
+  .ci .right{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}
+  .ci .rm{font-size:11px;color:#7a7a88}
+  .ci .rm:hover{color:var(--red)}
+  .mini{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:fit-content}
+  .mini button{width:26px;height:26px;font-size:14px;font-weight:800;background:rgba(255,255,255,.04)}
+  .mini span{min-width:24px;text-align:center;font-size:12.5px;font-weight:800}
+  .drawer footer{padding:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+  .totals{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+  .totals b{color:var(--text);font-size:20px;font-weight:900}
+  .empty{text-align:center;color:var(--muted);padding:50px 20px;font-size:14px}
+  .empty div{font-size:40px;margin-bottom:10px;opacity:.5}
+
+  /* ---------- توست ---------- */
+  .toast{
+    position:fixed;bottom:22px;inset-inline-start:50%;transform:translate(-50%,120%);
+    z-index:200;background:#fff;color:#0a0a0c;padding:12px 20px;border-radius:12px;
+    font-weight:800;font-size:14px;box-shadow:0 16px 40px rgba(0,0,0,.5);transition:transform .28s;
+  }
+  .toast.on{transform:translate(-50%,0)}
+
+  /* ---------- فوتر ---------- */
+  footer.site{margin-top:64px;border-top:1px solid var(--line);padding:36px 0 30px;background:rgba(255,255,255,.015)}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:26px}
+  .foot-grid h4{margin:0 0 10px;font-size:13px;font-weight:900;letter-spacing:.6px;color:#fff}
+  .foot-grid a,.foot-grid p{display:block;color:var(--muted);font-size:13px;margin:0 0 7px}
+  .foot-grid a:hover{color:var(--red)}
+  .copy{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;color:#6d6d7a;font-size:12.5px}
+  .copy b{color:#c9c9d4}
+
+  @media (max-width:760px){
+    .hero{padding:42px 0 26px}
+    .hero h1{letter-spacing:-2px}
+    .modal{grid-template-columns:1fr;max-height:92vh}
+    .modal .shot{border-inline-end:0;border-bottom:1px solid var(--line);min-height:0;padding:16px}
+    .modal .shot svg{width:42%;max-height:140px}
+    .modal .info{padding:18px 18px 20px;gap:11px}
+    .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+    .card .body{padding:11px 11px 13px}
+    .card h3{font-size:13.5px}
+    .price b{font-size:16px}
+    .card .add{font-size:12.5px;padding:9px}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .top-in{height:60px}
+    .cats{top:60px}
+    .cart-btn span.lbl{display:none}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .hero-stats div b{font-size:18px}
+    .hero-stats div span{font-size:11px;line-height:1.4;display:block}
+  }
+</style>
+</head>
+
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#top">
+      <span class="mark">ج</span>
+      <span>بوت جوكر<small>BOT JOKER</small></span>
+    </a>
+    <div class="top-spacer"></div>
+    <button class="cart-btn" id="openCart" aria-label="سلة الطلبات">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ff2d3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg> <span class="lbl">طلباتي</span> <span class="count zero" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow"><span class="dot"></span> بوتات شغالة فعلًا · مش مجرد كود</span>
+      <h1>بوتات <span class="red">جاهزة</span><br><span class="out">تشغّل</span> <span class="red">شغلك</span></h1>
+      <p class="lead">أدوات وأمن وترفيه وإدارة جروبات — كلها بوتات تيليجرام مبنية بالعربي، بتشتغل ٢٤ ساعة، ومن غير سيرفر ولا إعدادات.</p>
+      <div class="hero-cta">
+        <a class="btn btn-red" href="#shop">اتفرج على البوتات ↓</a>
+        <button class="btn btn-ghost" data-contact>كلّم المطور</button>
+      </div>
+      <div class="hero-stats">
+        <div><b>+٨٠</b><span>أداة جوه البوتات</span></div>
+        <div><b>٢٤/٧</b><span>شغال على مدار اليوم</span></div>
+        <div><b>عربي</b><span>أوامر بالعربي والإنجليزي</span></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="cats">
+    <div class="wrap cats-in" id="cats">
+      <button class="chip on" data-cat="all">الكل</button>
+      <button class="chip" data-cat="tools">أدوات</button>
+      <button class="chip" data-cat="sec">أمن</button>
+      <button class="chip" data-cat="fun">ترفيه</button>
+      <button class="chip" data-cat="group">أدوات جروب</button>
+      <button class="chip" data-cat="contact">كلّم المطور</button>
+    </div>
+  </nav>
+
+  <section class="wrap" id="shop">
+    <div class="section-head">
+      <div>
+        <h2 id="gridTitle">كل <span>البوتات</span></h2>
+        <div class="sub" id="gridSub">اختار البوت، شوف تفاصيله، واسأل عن السعر.</div>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+
+    <div class="trust">
+      <div><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ff2d3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></span><div><b>جاهز في نفس اليوم</b><small>البوتات مبنية ومجرّبة، بنفعّلها على حسابك على طول.</small></div></div>
+      <div><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ff2d3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 20 6v6c0 6-4 9-8 10-4-1-8-4-8-10V6l8-4Z"/><path d="M8.5 12 11 14.5 16 9.5"/></svg></span><div><b>بدون سيرفر</b><small>بتشتغل على GitHub Actions — مش محتاج استضافة ولا صيانة.</small></div></div>
+      <div><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ff2d3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><div><b>عربي بالكامل</b><small>أوامر وقوائم بالعربي، والإنجليزي شغال برضه.</small></div></div>
+      <div><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ff2d3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12.5h5"/></svg></span><div><b>دعم من المطور</b><small>أي تعديل أو إضافة بتتفق عليها مباشرة مع المطور.</small></div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo" style="margin-bottom:12px"><span class="mark">ج</span><span>بوت جوكر<small>BOT JOKER</small></span></div>
+        <p>بوتات تيليجرام عربية جاهزة للتشغيل. اختار البوت وكلّم المطور.</p>
+      </div>
+      <div>
+        <h4>الأقسام</h4>
+        <a href="#shop" data-jump="tools">أدوات</a>
+        <a href="#shop" data-jump="sec">أمن</a>
+        <a href="#shop" data-jump="fun">ترفيه</a>
+        <a href="#shop" data-jump="group">أدوات جروب</a>
+      </div>
+      <div>
+        <h4>تواصل</h4>
+        <a href="#" data-contact>كلّم المطور</a>
+        <a href="#" data-contact>اسأل عن السعر</a>
+        <p>القاهرة، مصر</p>
+      </div>
+    </div>
+    <div class="copy">
+      <span>© 2026 بوت جوكر — كل الحقوق محفوظة.</span>
+      <span>صُنع بواسطة <b>مهاب جوكر الأكبر</b></span>
+    </div>
+  </div>
+</footer>
+
+<!-- نافذة تفاصيل البوت -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="close" id="closeModal" aria-label="قفل">✕</button>
+    <div class="shot" id="mShot"></div>
+    <div class="info">
+      <h2 id="mName">—</h2>
+      <p class="desc" id="mDesc">—</p>
+      <div class="askrow"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ff2d3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/></svg> <span>السعر بالاتفاق مع المطور — اسأل عنه قبل الطلب.</span></div>
+      <div>
+        <label>إيه اللي جواه</label>
+        <div class="opts" id="mSizes"></div>
+      </div>
+      <div>
+        <label>عدد النسخ</label>
+        <div class="qty">
+          <button id="qMinus">−</button><span id="mQty">1</span><button id="qPlus">+</button>
+        </div>
+      </div>
+      <button class="btn btn-red" id="mAdd" style="margin-top:6px">أضف للسلة</button>
+      <button class="btn btn-ghost" data-contact style="padding:12px">كلّم المطور واسأل عن السعر</button>
+    </div>
+  </div>
+</div>
+
+<!-- السلة -->
+<aside class="drawer" id="drawer" aria-label="طلباتي">
+  <header>
+    <h3>طلباتي</h3>
+    <button class="close" id="closeCart" style="position:static">✕</button>
+  </header>
+  <div class="items" id="cartItems"></div>
+  <footer>
+    <div class="totals"><span>عدد البوتات</span><b id="cartTotal">٠</b></div>
+    <button class="btn btn-red" id="checkout">ابعت الطلب للمطور</button>
+    <small style="color:#7a7a88;font-size:11.5px;text-align:center">السعر بيتفق عليه مع المطور قبل التشغيل</small>
+  </footer>
+</aside>
+
+<div class="toast" id="toast">تمت الإضافة للسلة ✓</div>
+<script>
+/* =========================================================
+   بوت جوكر — إعدادات المتجر
+   ========================================================= */
+
+/* ⬇️ رابط التواصل مع المطور — ضع هنا رابط واتساب أو تيليجرام
+   مثال: "https://t.me/username"  أو  "https://t.me/username"
+   سيبه "#" لحد ما الرابط النهائي يتحدد. */
+const CONTACT_URL = "#";
+
+const STORE = { name: "بوت جوكر" };
+
+/* البوتات — بدّل الأسماء والوصف ببوتاتك الحقيقية.
+   cat: tools | sec | fun | group
+   features: اللي جوه البوت (تظهر كشرائح صغيرة) */
+const BOTS = [
+  { id:"b1", name:"بوت الأدوات اليومية", cat:"tools", icon:"terminal", tag:"الأكثر طلبًا",
+    short:"مولّد باسوردات، QR، اختصار روابط، وتحويل ملفات — في بوت واحد.",
+    long:"بوت فيه الأدوات اللي بتستخدمها كل يوم: باسورد قوي في ثانية، QR لأي لينك أو نص، اختصار روابط طويلة، وتحويل الملفات. كله من الشات من غير أي موقع تاني.",
+    features:["باسوردات","QR","اختصار روابط","تحويل ملفات"] },
+  { id:"b2", name:"بوت الترجمة والتلخيص", cat:"tools", icon:"chat", tag:null,
+    short:"يترجم أي رسالة أو ملف، ويلخّص المقالات الطويلة في نقاط.",
+    long:"ابعتله أي نص أو ملف وهو يترجمه لأي لغة، أو يلخّص مقال طويل في ٥ نقاط تقرأهم في دقيقة. بيشتغل مع العربي والإنجليزي.",
+    features:["ترجمة","تلخيص","ملفات"] },
+  { id:"b3", name:"بوت تحميل الميديا", cat:"tools", icon:"download", tag:null,
+    short:"حمّل فيديو أو صوت من أي لينك وابعته لنفسك على تيليجرام.",
+    long:"تبعت اللينك، البوت يرجّعلك الملف جاهز: فيديو بجودة عالية أو صوت MP3. مفيد لو عايز تحفظ حاجة قبل ما تتشال.",
+    features:["فيديو","صوت MP3","روابط"] },
+  { id:"b4", name:"بوت المساعد الشخصي", cat:"tools", icon:"bell", tag:"جديد",
+    short:"تذكيرات ومهام وملاحظات — بيفكّرك في وقتها بالظبط.",
+    long:"اكتب «فكّرني بكرة الساعة ٩» وهو يبعتلك. كمان بتجمع مهامك وملاحظاتك في مكان واحد، وترجع تلاقيها بأمر واحد.",
+    features:["تذكيرات","مهام","ملاحظات"] },
+  { id:"b5", name:"بوت فحص التسريبات", cat:"sec", icon:"shield", tag:"مهم",
+    short:"اعرف إذا إيميلك أو باسوردك ظهر في تسريب قبل كده.",
+    long:"بيفحص إيميلك أو باسوردك على قواعد التسريبات المعروفة ويقولك: ظهر ولا لأ، في أي تسريب، وإيه اللي تعمله بعدها. الفحص بيتم بدون ما يخزّن حاجة.",
+    features:["فحص إيميل","فحص باسورد","تقرير"] },
+  { id:"b6", name:"بوت كشف التصيد", cat:"sec", icon:"eye", tag:null,
+    short:"ابعتله أي لينك مشبوه وهو يقولك خطر ولا آمن.",
+    long:"قبل ما تدوس على لينك جالك في رسالة، ابعته للبوت. بيفحص الدومين، الشكل، والعلامات المعروفة للتصيد ويقولك بصراحة: سليم، مشبوه، أو خطر.",
+    features:["فحص روابط","تحليل دومين","تحذير"] },
+  { id:"b7", name:"بوت الحماية الثنائية", cat:"sec", icon:"lock", tag:null,
+    short:"أكواد 2FA بتتولد من الشات — بدل تطبيق تاني على التليفون.",
+    long:"بيولّد أكواد TOTP لحساباتك، ويحفظ الاسترجاع، ويشتغل من غير إنترنت. مناسب لو بتستخدم 2FA على كذا حساب.",
+    features:["TOTP","استرجاع","بدون إنترنت"] },
+  { id:"b8", name:"بوت فحص الشبكة", cat:"sec", icon:"network", tag:null,
+    short:"IP، DNS، بورتات مفتوحة — تقرير سريع لأي دومين.",
+    long:"بيفحص أي دومين أو IP: مين مستضيفه، الـDNS بتاعه، والبورتات المفتوحة. أداة عملية لو بتشتغل على سيرفرات أو مواقع.",
+    features:["IP","DNS","بورتات"] },
+  { id:"b9", name:"بوت الألعاب", cat:"fun", icon:"gamepad", tag:"للمجموعات",
+    short:"تخمين وأسئلة وتحديات — يخلّي الجروب مش ساكت.",
+    long:"ألعاب سريعة تشغلها في الجروب: تخمين الكلمة، أسئلة، وتحديات بين الأعضاء بنقاط وترتيب. بيشتغل في الخاص وفي الجروبات.",
+    features:["تخمين","أسئلة","نقاط"] },
+  { id:"b10", name:"بوت النكت والمواقف", cat:"fun", icon:"smile", tag:null,
+    short:"نكتة أو موقف عشوائي كل ما تحب — عربي وبلغة الشارع.",
+    long:"مكتبة نكت ومواقف بتتحدث، وأمر واحد يجيبلك حاجة جديدة كل مرة. ينفع للجروبات اللي بتحب الهزار.",
+    features:["نكت","مواقف","عشوائي"] },
+  { id:"b11", name:"بوت حماية الجروب", cat:"group", icon:"spam", tag:"الأكثر طلبًا",
+    short:"يمنع السبام والروابط والإعلانات، ويكتم اللي يخالف.",
+    long:"بيشتغل على طول في الجروب: يمنع الروابط من الأعضاء الجدد، يمسح الإعلانات، يكتم أو يطرد تلقائيًا حسب القواعد اللي تحددها.",
+    features:["منع روابط","مكافحة سبام","كتم تلقائي"] },
+  { id:"b12", name:"بوت الترحيب والتحذيرات", cat:"group", icon:"users", tag:null,
+    short:"رسالة ترحيب للأعضاء الجدد + نظام إنذارات قبل الطرد.",
+    long:"لما حد يدخل، بيبعتله ترحيب بالاسم وقواعد الجروب. ولو خالف، بياخد إنذار، وبعد ٣ إنذارات بيتطرد تلقائيًا.",
+    features:["ترحيب","إنذارات","طرد"] },
+  { id:"b13", name:"بوت إحصائيات الجروب", cat:"group", icon:"chart", tag:null,
+    short:"مين أكثر واحد بيتفاعل، وتقرير أسبوعي للجروب.",
+    long:"بيحسب الرسائل والتفاعل لكل عضو، ويطلعلك ترتيب أسبوعي وتقرير جاهز. مفيد لو الجروب كبير وعايز تعرف مين فعّال.",
+    features:["إحصائيات","ترتيب","تقارير"] }
+];
+
+/* =========================================================
+   أيقونات البوتات (SVG)
+   ========================================================= */
+function icon(kind){
+  const S = 'fill="none" stroke="#ff2d3f" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"';
+  const P = {
+    terminal: '<rect x="18" y="22" width="64" height="56" rx="10" ' + S + '/><path d="M34 42 L44 51 L34 60" ' + S + '/><path d="M54 62 H68" ' + S + '/>',
+    chat: '<path d="M18 30 a10 10 0 0 1 10-10 h44 a10 10 0 0 1 10 10 v26 a10 10 0 0 1-10 10 H44 L28 80 V66 h0 a10 10 0 0 1-10-10 Z" ' + S + '/><path d="M34 40 h32 M34 52 h20" ' + S + '/>',
+    download: '<path d="M50 18 v40" ' + S + '/><path d="M34 46 L50 62 L66 46" ' + S + '/><path d="M20 72 v6 a6 6 0 0 0 6 6 h48 a6 6 0 0 0 6-6 v-6" ' + S + '/>',
+    bell: '<path d="M50 16 a6 6 0 0 1 6 6 v2 a18 18 0 0 1 12 17 v14 l6 8 H26 l6-8 V41 a18 18 0 0 1 12-17 v-2 a6 6 0 0 1 6-6 Z" ' + S + '/><path d="M42 78 a8 8 0 0 0 16 0" ' + S + '/>',
+    shield: '<path d="M50 14 L82 26 V56 C82 82 66 96 50 104 C34 96 18 82 18 56 V26 Z" ' + S + '/><path d="M36 54 L46 65 L66 42" ' + S + '/>',
+    eye: '<path d="M12 50 C26 28 74 28 88 50 C74 72 26 72 12 50 Z" ' + S + '/><circle cx="50" cy="50" r="11" ' + S + '/>',
+    lock: '<rect x="24" y="46" width="52" height="42" rx="10" ' + S + '/><path d="M36 46 V36 a14 14 0 0 1 28 0 v10" ' + S + '/><circle cx="50" cy="66" r="4.5" ' + S + '/>',
+    network: '<circle cx="50" cy="22" r="10" ' + S + '/><circle cx="22" cy="76" r="10" ' + S + '/><circle cx="78" cy="76" r="10" ' + S + '/><path d="M50 32 V54 M50 54 L28 68 M50 54 L72 68" ' + S + '/>',
+    gamepad: '<rect x="14" y="34" width="72" height="40" rx="16" ' + S + '/><path d="M34 46 v14 M27 53 h14" ' + S + '/><circle cx="66" cy="49" r="4" ' + S + '/><circle cx="74" cy="60" r="4" ' + S + '/>',
+    smile: '<circle cx="50" cy="50" r="34" ' + S + '/><path d="M34 42 v5 M66 42 v5" ' + S + '/><path d="M34 60 a18 18 0 0 0 32 0" ' + S + '/>',
+    spam: '<path d="M50 14 L82 26 V56 C82 82 66 96 50 104 C34 96 18 82 18 56 V26 Z" ' + S + '/><path d="M38 38 L62 62 M62 38 L38 62" ' + S + '/>',
+    users: '<circle cx="38" cy="36" r="13" ' + S + '/><path d="M14 82 a24 24 0 0 1 48 0" ' + S + '/><circle cx="72" cy="42" r="10" ' + S + '/><path d="M62 68 a20 20 0 0 1 26 14" ' + S + '/>',
+    chart: '<path d="M20 82 V24 M20 82 H84" ' + S + '/><rect x="32" y="58" width="12" height="24" ' + S + '/><rect x="52" y="42" width="12" height="40" ' + S + '/><rect x="72" y="30" width="12" height="52" ' + S + '/>'
+  };
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">' + (P[kind] || P.terminal) + '</svg>';
+}
+
+/* =========================================================
+   الحالة
+   ========================================================= */
+const $ = (s, r=document) => r.querySelector(s);
+const CATS = { all:"كل ", tools:"", sec:"", fun:"", group:"" };
+const CAT_NAMES = { tools:"أدوات", sec:"أمن", fun:"ترفيه", group:"أدوات جروب" };
+let filter = "all";
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem("joker_cart_v1") || "[]") || []; } catch(e){ cart = []; }
+const saveCart = () => { try { localStorage.setItem("joker_cart_v1", JSON.stringify(cart)); } catch(e){} };
+const byId = id => BOTS.find(b => b.id === id);
+
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2000);
+}
+
+/* ---------- التواصل مع المطور ---------- */
+function openContact(text){
+  if (!CONTACT_URL || CONTACT_URL === "#"){ toast("رابط التواصل بيتضاف حالًا"); return; }
+  let url = CONTACT_URL;
+  if (text && (|| url.indexOf("t.me") > -1)){
+    url += (url.indexOf("?") > -1 ? "&" : "?") + "text=" + encodeURIComponent(text);
+  }
+  window.open(url, "_blank");
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-contact]");
+  if (c){ e.preventDefault(); openContact("مرحبًا، عايز أستفسر عن بوت من " + STORE.name); }
+});
+
+/* ---------- رسم الشبكة ---------- */
+function renderGrid(){
+  const g = $("#grid");
+  const list = BOTS.filter(b => filter === "all" || b.cat === filter);
+  $("#gridTitle").innerHTML = filter === "all"
+    ? 'كل <span>البوتات</span>'
+    : '<span>' + CAT_NAMES[filter] + '</span>';
+  $("#gridSub").textContent = filter === "all"
+    ? "اختار البوت، شوف تفاصيله، واسأل عن السعر."
+    : "بوتات قسم " + CAT_NAMES[filter] + " — اختار اللي يناسبك.";
+
+  g.innerHTML = list.map(b => {
+    const badge = b.tag ? '<span class="badge ' + (b.tag === "جديد" ? "new" : "") + '">' + b.tag + '</span>' : '';
+    return '<article class="card" data-id="' + b.id + '">'
+      + '<div class="shot">' + badge + icon(b.icon) + '</div>'
+      + '<div class="body">'
+        + '<h3>' + b.name + '</h3>'
+        + '<p class="desc">' + b.short + '</p>'
+        + '<div class="sizes">' + b.features.map(f => '<span>' + f + '</span>').join("") + '</div>'
+        + '<button class="add" data-ask="' + b.id + '">اسأل عن السعر</button>'
+      + '</div></article>';
+  }).join("");
+}
+
+/* ---------- السلة ---------- */
+const cartCount = () => cart.reduce((a, c) => a + c.qty, 0);
+
+function renderCart(){
+  const box = $("#cartItems"), n = cartCount(), badge = $("#cartCount");
+  badge.textContent = n; badge.classList.toggle("zero", n === 0);
+  if (!cart.length){
+    box.innerHTML = '<div class="empty"><div><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#4a4a55" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>سلة الطلبات فاضية<br>اختار بوت من اللي فوق</div>';
+  } else {
+    box.innerHTML = cart.map((c, i) => {
+      const b = byId(c.id); if (!b) return "";
+      return '<div class="ci">'
+        + '<div class="thumb">' + icon(b.icon) + '</div>'
+        + '<div class="meta"><b>' + b.name + '</b><small>' + CAT_NAMES[b.cat] + '</small>'
+        + '<div class="mini" style="margin-top:6px"><button data-dec="' + i + '">−</button><span>' + c.qty + '</span><button data-inc="' + i + '">+</button></div></div>'
+        + '<div class="right"><button class="rm" data-rm="' + i + '">حذف</button></div></div>';
+    }).join("");
+  }
+  $("#cartTotal").textContent = n;
+  saveCart();
+}
+
+function addToCart(id, qty){
+  const b = byId(id); if (!b) return;
+  const found = cart.find(c => c.id === id);
+  if (found) found.qty += qty; else cart.push({ id, qty });
+  renderCart(); toast("تمت الإضافة للسلة ✓");
+}
+
+/* ---------- نافذة التفاصيل ---------- */
+let cur = null, curQty = 1;
+function openBot(id){
+  const b = byId(id); if (!b) return;
+  cur = b; curQty = 1;
+  $("#mShot").innerHTML = icon(b.icon);
+  $("#mName").textContent = b.name;
+  $("#mDesc").textContent = b.long;
+  $("#mSizes").innerHTML = b.features.map(f => '<span class="opt">' + f + '</span>').join("");
+  $("#mQty").textContent = curQty;
+  $("#overlay").classList.add("on"); document.body.classList.add("locked");
+}
+function closeBot(){ $("#overlay").classList.remove("on"); document.body.classList.remove("locked"); }
+
+/* ---------- الطلب ---------- */
+function checkout(){
+  if (!cart.length){ toast("سلة الطلبات فاضية"); return; }
+  let msg = "طلب جديد من " + STORE.name + "\n\n";
+  cart.forEach((c, i) => { const b = byId(c.id); if (b) msg += (i + 1) + ") " + b.name + " — عدد: " + c.qty + "\n"; });
+  msg += "\nعايز أعرف السعر وطريقة التشغيل.";
+  openContact(msg);
+}
+
+/* ---------- الأحداث ---------- */
+$("#grid").addEventListener("click", e => {
+  const ask = e.target.closest("[data-ask]");
+  if (ask){ e.stopPropagation(); const b = byId(ask.dataset.ask); openContact("عايز أعرف سعر: " + b.name); return; }
+  const card = e.target.closest(".card");
+  if (card) openBot(card.dataset.id);
+});
+
+$("#cats").addEventListener("click", e => {
+  const btn = e.target.closest(".chip"); if (!btn) return;
+  const cat = btn.dataset.cat;
+  if (cat === "contact"){ openContact("مرحبًا، عايز أستفسر عن بوتات " + STORE.name); return; }
+  filter = cat;
+  document.querySelectorAll("#cats .chip").forEach(c => c.classList.toggle("on", c === btn));
+  renderGrid();
+  document.getElementById("shop").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+
+document.querySelectorAll("[data-jump]").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault();
+  const chip = document.querySelector('#cats .chip[data-cat="' + a.dataset.jump + '"]');
+  if (chip) chip.click();
+}));
+
+$("#overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeBot(); });
+$("#closeModal").addEventListener("click", closeBot);
+$("#qPlus").addEventListener("click", () => { curQty = Math.min(20, curQty + 1); $("#mQty").textContent = curQty; });
+$("#qMinus").addEventListener("click", () => { curQty = Math.max(1, curQty - 1); $("#mQty").textContent = curQty; });
+$("#mAdd").addEventListener("click", () => { addToCart(cur.id, curQty); closeBot(); });
+
+$("#openCart").addEventListener("click", () => { renderCart(); $("#drawer").classList.add("on"); document.body.classList.add("locked"); });
+$("#closeCart").addEventListener("click", () => { $("#drawer").classList.remove("on"); document.body.classList.remove("locked"); });
+$("#cartItems").addEventListener("click", e => {
+  const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), rm = e.target.closest("[data-rm]");
+  if (inc){ cart[+inc.dataset.inc].qty++; renderCart(); }
+  if (dec){ const i = +dec.dataset.dec; cart[i].qty--; if (cart[i].qty < 1) cart.splice(i, 1); renderCart(); }
+  if (rm){ cart.splice(+rm.dataset.rm, 1); renderCart(); }
+});
+$("#checkout").addEventListener("click", checkout);
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  closeBot(); $("#drawer").classList.remove("on"); document.body.classList.remove("locked");
+});
+
+/* تشغيل */
+renderGrid();
+renderCart();
+</script>
+</body>
+</html>
