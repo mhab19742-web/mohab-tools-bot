@@ -56,8 +56,10 @@ jobs:
           OWNER_USERNAME: ${{ vars.OWNER_USERNAME }}
         run: |
           FILE=""
-          for f in "bot.py.txt" "bot (3).py" "bot.py"; do
-            if [ -f "$f" ]; then FILE="$f"; break; fi
+          for f in bot*.py*; do
+            if [ "$f" != "bot.py" ]; then FILE="$f"; break; fi
           done
+          if [ -z "$FILE" ]; then FILE="bot.py"; fi
           echo "running $FILE"
+          ls -la bot*.py* || true
           timeout 20500 python "$FILE" || [ $? -eq 124 ]
