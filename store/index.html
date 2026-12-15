@@ -434,8 +434,8 @@
    ========================================================= */
 
 /* ⬇️ رابط التواصل مع المطور — كل أزرار «كلّم المطور» و«اسأل عن السعر» بتفتح الشات ده.
-   رابط واتساب مباشر على رقمه. غيّره هنا لو الرقم اتغير. */
-const CONTACT_URL = "https://t.me/MOHAB_EL_JOKER";
+   رابط تيليجرام (بوت المطور). غيّره من هنا لو حبيت. */
+const CONTACT_URL = "https://t.me/MohabCyberToolsBot";
 
 const STORE = { name: "بوت جوكر" };
 
@@ -542,10 +542,25 @@ function openContact(){
   if (!CONTACT_URL || CONTACT_URL === "#"){ toast("رابط التواصل مش متحدد"); return; }
   window.open(CONTACT_URL, "_blank");
 }
-/* نفس اللينك بس برسالة جاهزة — بيستخدمه زرار السلة بس */
+/* نفس اللينك برسالة جاهزة — بيستخدمه زرار السلة بس.
+   بيفتح الشات بالنص، وكمان بينسخ الطلب للكليبورد كاحتياط لو التطبيق مظهرش النص. */
 function contactWithText(text){
   if (!CONTACT_URL || CONTACT_URL === "#"){ toast("رابط التواصل مش متحدد"); return; }
-  window.open(CONTACT_URL + "?text=" + encodeURIComponent(text), "_blank");
+  const link = CONTACT_URL + "?text=" + encodeURIComponent(text);
+  copyText(text);
+  window.open(link, "_blank");
+  toast("الطلب اتنسخ — لو مش لاقيه في الشات الزقه");
+}
+
+function copyText(text){
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text); return; }
+  } catch(e){}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+  } catch(e){}
 }
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-contact]");
