@@ -1,16 +1,14 @@
 name: bot
 
-# بيشتغل مع كل تعديل، وكل نص ساعة، ويدويًا من زرار Run workflow
 on:
   push:
   workflow_dispatch:
   schedule:
     - cron: "*/30 * * * *"
 
-# نسخة واحدة بس شغالة في نفس الوقت
 concurrency:
   group: cyber-tools-bot
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -29,14 +27,12 @@ jobs:
       - name: install
         run: pip install -r requirements.txt
 
-      # GitHub بيوقف الـschedule لو الريبو قعد ٦٠ يوم من غير أي نشاط.
-      # الخطوة دي بتعمل كوميت صغير كل ٢٥ يوم عشان الـschedule يفضل شغال.
       - name: keepalive
         run: |
           TODAY=$(date -u +%Y-%m-%d)
           LAST=""
           [ -f .keepalive ] && LAST=$(cat .keepalive)
-          if [ -z "$LAST" ] || [ "$LAST" != "$TODAY" ]; then
+          if [ "$LAST" != "$TODAY" ]; then
             LAST_TS=$(date -u -d "$LAST" +%s 2>/dev/null || echo 0)
             NOW_TS=$(date -u +%s)
             DAYS=$(( (NOW_TS - LAST_TS) / 86400 ))
@@ -57,7 +53,11 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           GATE_CHANNEL: ${{ vars.GATE_CHANNEL }}
           WHATSAPP_URL: ${{ vars.WHATSAPP_URL }}
+          OWNER_USERNAME: ${{ vars.OWNER_USERNAME }}
         run: |
-          if [ -f bot.py ]; then FILE=bot.py; else FILE=bot.py.txt; fi
+          FILE=""
+          for f in "bot.py.txt" "bot (3).py" "bot.py"; do
+            if [ -f "$f" ]; then FILE="$f"; break; fi
+          done
           echo "running $FILE"
           timeout 20500 python "$FILE" || [ $? -eq 124 ]
