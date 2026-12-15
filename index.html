@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سايبر تولز — بوت أدوات أمنية بالعربي</title>
+<meta name="description" content="بوت تيليجرام عربي فيه ٢٢ أداة أمنية شغالة فعليًا: باسوردات، فحص تسريبات، كشف تصيد، 2FA، شبكات — وكمان أوامر إدارة جروبات كاملة.">
+<meta name="theme-color" content="#06080f">
+<meta property="og:title" content="سايبر تولز — بوت أدوات أمنية بالعربي">
+<meta property="og:description" content="٢٢ أداة أمنية + إدارة جروبات، في بوت تيليجرام واحد. مجاني، عربي، بدون تخزين.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#06080f;
+    --bg-soft:#0a0f1a;
+    --panel:#0d1322;
+    --panel-2:#111a2e;
+    --line:rgba(120,200,255,.14);
+    --line-strong:rgba(0,255,157,.35);
+    --text:#e8eefc;
+    --muted:#93a2c4;
+    --green:#00ff9d;
+    --cyan:#22d3ee;
+    --red:#ff4d6d;
+    --amber:#ffc857;
+    --radius:18px;
+    --mono:"SFMono-Regular",ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;
+    --sans:"Segoe UI","Noto Kufi Arabic",Tahoma,system-ui,-apple-system,"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;
+  }
+  *{box-sizing:border-box}
+  img,svg,video{max-width:100%}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+    line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(900px 500px at 85% -10%,rgba(0,255,157,.12),transparent 60%),
+      radial-gradient(800px 500px at 5% 0%,rgba(34,211,238,.12),transparent 60%),
+      radial-gradient(700px 700px at 50% 110%,rgba(120,60,255,.12),transparent 60%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
+    background-image:linear-gradient(rgba(120,200,255,.05) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,200,255,.05) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(circle at 50% 0%,#000 25%,transparent 78%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 20px}
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- شريط علوي ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+    background:rgba(6,8,15,.78);border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;gap:18px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+  .brand .mark{
+    width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;
+    background:linear-gradient(140deg,rgba(0,255,157,.2),rgba(34,211,238,.12));
+    border:1px solid var(--line-strong);box-shadow:0 0 22px rgba(0,255,157,.18);
+  }
+  .brand small{display:block;font-weight:600;font-size:11px;color:var(--muted);letter-spacing:0}
+  .nav-links{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+  .nav-links a{
+    font-size:13.5px;color:var(--muted);padding:8px 12px;border-radius:10px;transition:.18s;
+  }
+  .nav-links a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  @media(max-width:720px){.nav-links{display:none}}
+
+  /* ---------- الواجهة ---------- */
+  .hero{padding:64px 0 40px;text-align:center}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--green);
+    border:1px solid var(--line-strong);background:rgba(0,255,157,.07);
+    padding:7px 14px;border-radius:999px;margin-bottom:22px;
+  }
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  h1{
+    font-size:clamp(30px,5.6vw,54px);line-height:1.3;margin:0 0 16px;font-weight:900;
+  }
+  h1 .grad{
+    background:linear-gradient(100deg,var(--green),var(--cyan) 60%,#a78bfa);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{max-width:660px;margin:0 auto 28px;color:var(--muted);font-size:clamp(15px,2.2vw,18px)}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:14px;
+    font-weight:700;font-size:15px;border:1px solid transparent;transition:.2s;cursor:pointer;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--green),#0bd4a0);color:#04140d;
+    box-shadow:0 10px 30px rgba(0,255,157,.22);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,255,157,.32)}
+  .btn-ghost{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--text)}
+  .btn-ghost:hover{background:rgba(255,255,255,.08);transform:translateY(-2px)}
+  .stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:38px}
+  .stat{
+    min-width:132px;padding:14px 18px;border-radius:14px;background:rgba(13,19,34,.7);
+    border:1px solid var(--line);
+  }
+  .stat b{display:block;font-size:22px;color:var(--green);font-variant-numeric:tabular-nums}
+  .stat span{font-size:12.5px;color:var(--muted)}
+  @media(max-width:560px){
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin-inline:auto}
+    .stat{min-width:0}
+  }
+
+  /* ---------- عناوين الأقسام ---------- */
+  section{padding:56px 0;position:relative;z-index:1;scroll-margin-top:76px}
+  .sec-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:26px;flex-wrap:wrap}
+  .sec-head h2{font-size:clamp(22px,3.4vw,30px);margin:0;font-weight:900}
+  .sec-head p{margin:0;color:var(--muted);font-size:14px}
+  .sec-head .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);min-width:40px}
+
+  /* ---------- البحث ---------- */
+  .search{
+    display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:12px 16px;margin-bottom:22px;flex-wrap:wrap;
+  }
+  .search input{
+    flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font-family:var(--sans);font-size:15px;
+  }
+  .search input::placeholder{color:#5c6b8c}
+  .search .hint{font-size:12px;color:#5c6b8c}
+
+  /* ---------- كروت الأدوات ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+  .card{
+    background:linear-gradient(160deg,rgba(17,26,46,.9),rgba(10,15,26,.9));
+    border:1px solid var(--line);border-radius:var(--radius);padding:18px;
+    transition:.22s;position:relative;overflow:hidden;
+  }
+  .card::after{
+    content:"";position:absolute;inset:0;opacity:0;transition:.22s;pointer-events:none;
+    background:radial-gradient(340px 120px at 80% 0%,rgba(0,255,157,.13),transparent 70%);
+  }
+  .card:hover{transform:translateY(-3px);border-color:var(--line-strong)}
+  .card:hover::after{opacity:1}
+  .card-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .ico{
+    width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:0 0 auto;
+    background:rgba(0,255,157,.08);border:1px solid var(--line);
+  }
+  .card h3{margin:0;font-size:16px;font-weight:800}
+  .card p{margin:8px 0 14px;font-size:13.5px;color:var(--muted);min-height:44px}
+  .cmd{
+    display:flex;align-items:center;gap:8px;background:#070c16;border:1px solid var(--line);
+    border-radius:10px;padding:7px 10px;font-family:var(--mono);font-size:12.5px;color:var(--cyan);
+    direction:ltr;justify-content:space-between;
+  }
+  .cmd code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .copy{
+    background:none;border:0;color:#6d7ea3;cursor:pointer;font-size:13px;padding:2px 4px;border-radius:6px;transition:.15s;
+  }
+  .copy:hover{color:var(--green);background:rgba(0,255,157,.1)}
+  .copy.done{color:var(--green)}
+
+  /* ---------- جدول أوامر الجروب ---------- */
+  .admin-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+  .arow{
+    display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:12px 14px;font-size:13.5px;flex-wrap:wrap;
+  }
+  .arow code{
+    font-family:var(--mono);font-size:12.5px;color:var(--amber);background:#070c16;
+    border:1px solid var(--line);padding:3px 8px;border-radius:8px;direction:ltr;flex:0 0 auto;
+  }
+  .arow span{color:var(--muted);min-width:0}
+  .note{
+    margin-top:16px;padding:14px 16px;border-radius:14px;font-size:13.5px;
+    background:rgba(255,200,87,.07);border:1px solid rgba(255,200,87,.28);color:#f2dfae;
+  }
+
+  /* ---------- خطوات التنصيب ---------- */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .step{
+    background:linear-gradient(160deg,rgba(17,26,46,.85),rgba(10,15,26,.85));
+    border:1px solid var(--line);border-radius:var(--radius);padding:22px;position:relative;
+  }
+  .step .num{
+    position:absolute;top:-14px;inset-inline-start:20px;width:34px;height:34px;border-radius:11px;
+    display:grid;place-items:center;font-weight:900;font-size:15px;color:#04140d;
+    background:linear-gradient(135deg,var(--green),#0bd4a0);box-shadow:0 8px 20px rgba(0,255,157,.25);
+  }
+  .step h3{margin:14px 0 8px;font-size:17px}
+  .step p{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+  .step ol{margin:0;padding-inline-start:18px;color:var(--muted);font-size:13.5px}
+  .step li{margin-bottom:6px}
+  .step code{font-family:var(--mono);font-size:12.5px;color:var(--cyan);background:#070c16;padding:2px 6px;border-radius:6px;direction:ltr;display:inline-block}
+
+  /* ---------- الحدود والخصوصية ---------- */
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .box h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .box ul{margin:0;padding-inline-start:18px;color:var(--muted);font-size:13.5px}
+  .box li{margin-bottom:8px}
+  .box.good{border-color:rgba(0,255,157,.22)}
+  .box.warn{border-color:rgba(255,77,109,.22)}
+
+  /* ---------- الفوتر ---------- */
+  footer{
+    border-top:1px solid var(--line);margin-top:30px;padding:34px 0 50px;position:relative;z-index:1;
+  }
+  .foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+  .foot p{margin:0;color:var(--muted);font-size:13px}
+  .foot .links{display:flex;gap:16px;font-size:13.5px}
+  .foot .links a{color:var(--muted)}
+  .foot .links a:hover{color:var(--green)}
+  .toast{
+    position:fixed;bottom:24px;inset-inline-start:50%;transform:translateX(50%) translateY(20px);
+    background:var(--green);color:#04140d;font-weight:800;font-size:14px;padding:11px 20px;border-radius:12px;
+    opacity:0;transition:.25s;pointer-events:none;z-index:99;
+  }
+  .toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="brand">
+      <div class="mark">🛡</div>
+      <div>سايبر تولز<small>بوت أدوات أمنية · مهاب الجوكر</small></div>
+    </div>
+    <nav class="nav-links">
+      <a href="#tools">الأدوات</a>
+      <a href="#admin">أوامر الجروب</a>
+      <a href="#install">التنصيب</a>
+      <a href="#limits">الحدود</a>
+      <a data-bot href="#install">افتح البوت ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="pill"><span class="dot"></span> شغال الآن على تيليجرام · مجاني</div>
+    <h1>أدوات أمنية بالعربي،<br><span class="grad">جوه الشات اللي بتستخدمه</span></h1>
+    <p class="lede">
+      بوت تيليجرام فيه ٢٢ أداة شغالة فعلًا — مش شرح نظري. باسوردات، فحص تسريبات، كشف تصيد،
+      أكواد 2FA، تحليل لينكات، شبكات — وكمان أوامر إدارة جروب كاملة.
+    </p>
+    <div class="cta">
+      <a class="btn btn-primary" data-bot href="#install">🤖 افتح البوت على تيليجرام</a>
+      <a class="btn btn-ghost" href="https://mhab19742-web.github.io/mohab-security-app/">📱 نسخة التطبيق على المتصفح</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>٢٢</b><span>أداة أمنية</span></div>
+      <div class="stat"><b>١٦</b><span>أمر إدارة جروب</span></div>
+      <div class="stat"><b>0</b><span>بيانات محفوظة</span></div>
+      <div class="stat"><b>٢٤/٧</b><span>شغال طول الوقت</span></div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="sec-head">
+      <h2>الأدوات</h2>
+      <p>كل أمر بيرجّع نتيجة حقيقية في ثانية</p>
+      <div class="line"></div>
+    </div>
+
+    <div class="search">
+      <span>🔎</span>
+      <input id="q" type="search" placeholder="دوّر على أداة… (باسورد، لينك، تصيد، شبكة)" aria-label="بحث في الأدوات">
+      <span class="hint">اضغط على الأمر عشان ينتسخ</span>
+    </div>
+
+    <div class="grid" id="tools-grid"></div>
+  </section>
+
+  <section id="admin">
+    <div class="sec-head">
+      <h2>أوامر إدارة الجروب</h2>
+      <p>زي بوتات الأدمن على واتساب — بس بتشتغل على تيليجرام</p>
+      <div class="line"></div>
+    </div>
+    <div class="admin-list">
+      <div class="arow"><code>/kick</code><span>يطرد عضو (بالرد على رسالته)</span></div>
+      <div class="arow"><code>/ban 1d</code><span>حظر دائم أو مؤقت</span></div>
+      <div class="arow"><code>/unban</code><span>فك الحظر بالـID</span></div>
+      <div class="arow"><code>/mute 1h</code><span>كتم لمدة: 10m · 1h · 1d · 1w</span></div>
+      <div class="arow"><code>/unmute</code><span>فك الكتم</span></div>
+      <div class="arow"><code>/warn سبب</code><span>تحذير، وبعد ٣ كتم تلقائي</span></div>
+      <div class="arow"><code>/warns</code><span>عدد تحذيرات عضو</span></div>
+      <div class="arow"><code>/resetwarns</code><span>تصفير التحذيرات</span></div>
+      <div class="arow"><code>/setwelcome</code><span>رسالة ترحيب فيها {name} و {group}</span></div>
+      <div class="arow"><code>/welcome on</code><span>تشغيل أو إيقاف الترحيب</span></div>
+      <div class="arow"><code>/whois</code><span>معلومات عضو: ID، يوزرنيم، حالته، تحذيراته</span></div>
+      <div class="arow"><code>/id</code><span>ID الجروب والـID بتاعك</span></div>
+      <div class="arow"><code>/del</code><span>حذف الرسالة المردود عليها</span></div>
+      <div class="arow"><code>/pin</code><span>تثبيت رسالة</span></div>
+      <div class="arow"><code>/stats</code><span>عدد أعضاء الجروب</span></div>
+      <div class="arow"><code>/admin</code><span>قائمة كل أوامر الإدارة</span></div>
+    </div>
+    <div class="note">
+      ⚠️ الأوامر دي بتشتغل لما البوت يكون <b>أدمن في الجروب</b> بصلاحيات: حظر الأعضاء، تقييد الأعضاء، حذف الرسايل.
+      غير كده البوت هيقولك ناقصه إيه بالظبط.
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="sec-head">
+      <h2>التنصيب</h2>
+      <p>دقيقة واحدة للمستخدم · ١٠ دقايق لو انت اللي بترفعه</p>
+      <div class="line"></div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">١</div>
+        <h3>للمستخدم: افتح وابدأ</h3>
+        <p>مفيش تحميل ومفيش حساب جديد.</p>
+        <ol>
+          <li>دوس <b>افتح البوت</b>.</li>
+          <li>اشترك في القناة لو ظهرتلك البوابة، ودوس «تحققت».</li>
+          <li>اكتب <code>/start</code> واختار الأداة من القائمة.</li>
+        </ol>
+      </div>
+      <div class="step">
+        <div class="num">٢</div>
+        <h3>للجروب: ضيفه أدمن</h3>
+        <p>عشان أوامر الإدارة تشتغل.</p>
+        <ol>
+          <li>ضيف البوت للجروب.</li>
+          <li>ارفع صلاحيته لـ<b>أدمن</b>.</li>
+          <li>علّم على: حظر، تقييد، حذف رسايل.</li>
+          <li>اكتب <code>/admin</code> أو <code>/setwelcome</code>.</li>
+        </ol>
+      </div>
+      <div class="step">
+        <div class="num">٣</div>
+        <h3>للمطوّر: التشغيل</h3>
+        <p>البوت بيشتغل على GitHub Actions مجانًا، من غير سيرفر.</p>
+        <ol>
+          <li>بوت جديد من <b>@BotFather</b> وخد التوكن.</li>
+          <li>ارفع الملفات في ريبو <b>Public</b>.</li>
+          <li>حط التوكن في <code>TELEGRAM_BOT_TOKEN</code>.</li>
+          <li>Actions → <code>bot</code> → Run workflow.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note">
+      الخطوات كاملة بالتفصيل في ملف <b>SETUP_AR.md</b> اللي جوه الريبو — فيه حل المشاكل كمان.
+      التوكن عمره ما بيتحط في الشات ولا في الكود، مكانه GitHub Secrets بس.
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="sec-head">
+      <h2>الحدود والخصوصية</h2>
+      <p>بصراحة، عشان تعرف انت بتستخدم إيه</p>
+      <div class="line"></div>
+    </div>
+    <div class="two">
+      <div class="box good">
+        <h3>✅ اللي البوت بيعمله</h3>
+        <ul>
+          <li>أدوات دفاعية بس: توليد، فحص، تحقق، ترميز، تحليل.</li>
+          <li>كل الحسابات بتحصل على السيرفر في لحظتها، ومفيش تخزين لأي رسالة.</li>
+          <li>فحص التسريب بـ k-anonymity: أول ٥ حروف من البصمة بس اللي بتطلع.</li>
+          <li>أوامر إدارة بتشتغل بصلاحيات تيليجرام الرسمية، وبتحترم ترتيب الأدمنية.</li>
+        </ul>
+      </div>
+      <div class="box warn">
+        <h3>🚫 اللي البوت مابيعملهوش</h3>
+        <ul>
+          <li>مفيش أدوات اختراق ولا تخمين باسوردات ولا استغلال ثغرات.</li>
+          <li>مفيش رسايل جماعية ولا جمع أرقام أو أعضاء.</li>
+          <li>مابيشوفش رسايل الجروب ولا أرقام تليفونات — تيليجرام مش بيدي البوتات الحاجات دي.</li>
+          <li>مستحيل يتأكد إن حد مشترك في جروب واتساب؛ الزرار بتاعه معلومة، مش تحقق.</li>
+          <li>التحذيرات ورسالة الترحيب في الذاكرة، وبيتصفّروا مع كل إعادة تشغيل.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>سايبر تولز — بوت من تصميم <b>مهاب الجوكر</b> · كل الأدوات بالعربي</p>
+    <div class="links">
+      <a data-bot href="#install">تيليجرام</a>
+      <a href="https://mhab19742-web.github.io/mohab-security-app/">التطبيق</a>
+      <a href="https://github.com/mhab19742-web">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast">اتنسخ ✅</div>
+
+<script>
+  /* ══════════════════════════════════════════════════════════════
+     غيّر السطر ده بس: يوزرنيم البوت من BotFather (من غير @)
+     ══════════════════════════════════════════════════════════════ */
+  const BOT_USERNAME = "YOUR_BOT";
+
+  const TOOLS = [
+    { g: "باسوردات", i: "🔑", t: "مولّد باسوردات", c: "/pass 20", d: "باسورد عشوائي حقيقي من مولّد آمن، مع تقدير زمن الكسر." },
+    { g: "باسوردات", i: "📊", t: "مقياس القوة", c: "/strength", d: "تحليل الطول والتنوع والتسلسلات، ودرجة من ١٠٠." },
+    { g: "باسوردات", i: "🕵️", t: "فحص التسريب", c: "/breach", d: "هل الباسورد ظهر في اختراقات؟ بدون إرسال الباسورد نفسه." },
+    { g: "باسوردات", i: "🧩", t: "عبارة مرور", c: "/passphrase 5", d: "خمس كلمات عشوائية عربية — أسهل في الحفظ وأقوى." },
+    { g: "باسوردات", i: "🔢", t: "PIN", c: "/pin 6", d: "PIN لشاشة القفل أو الراوتر، من غير أنماط سهلة." },
+
+    { g: "تشفير وترميز", i: "#️⃣", t: "بصمة نص", c: "/hash", d: "MD5 وSHA-1 وSHA-256 وSHA-512 لأي نص." },
+    { g: "تشفير وترميز", i: "🧬", t: "ترميز", c: "/encode b64", d: "Base64 وHex وURL وBase32 وBase58 — بدعم كامل للعربي." },
+    { g: "تشفير وترميز", i: "🔓", t: "فك ترميز", c: "/decode", d: "بيكتشف النوع لوحده ويفكّه، ويوريك الاحتمالات التانية." },
+    { g: "تشفير وترميز", i: "🎫", t: "فك JWT", c: "/jwt", d: "محتوى التوكن + تحذير من التوقيع والانتهاء." },
+    { g: "تشفير وترميز", i: "🔎", t: "نوع البصمة", c: "/hashid", d: "بصمة مجهولة؟ يقولك نوعها وهل هي آمنة أصلًا." },
+    { g: "تشفير وترميز", i: "⏱", t: "أكواد 2FA", c: "/totp", d: "كود TOTP من السر أو من نص otpauth، وبيتغير كل ٣٠ ثانية." },
+
+    { g: "فحص وتصيد", i: "🔗", t: "فحص لينك", c: "/link", d: "دومين مزيف، punycode، ملفات خطر، http — من غير ما يفتحه." },
+    { g: "فحص وتصيد", i: "📧", t: "كاشف تصيد", c: "/phish", d: "الصق نص رسالة مشكوك فيها، يقولك علامات التصيد فيها." },
+    { g: "فحص وتصيد", i: "🩻", t: "قبل ما تنشر", c: "/prepublish", d: "أرقام، إيميلات، مفاتيح API، أرقام قومية — قبل ما تشارك." },
+    { g: "فحص وتصيد", i: "🖍", t: "إخفاء بيانات", c: "/redact", d: "يرجّعلك النص نفسه ببيانات مخفية جاهز للنشر." },
+    { g: "فحص وتصيد", i: "💳", t: "كارت و IBAN", c: "/card", d: "تحقق من صحة الرقم (Luhn / mod97) من غير أي اتصال ببنك." },
+
+    { g: "شبكة ووقت", i: "🌐", t: "حاسبة شبكة", c: "/subnet", d: "عنوان الشبكة، البث، القناع، وعدد الأجهزة المتاحة." },
+    { g: "شبكة ووقت", i: "🚪", t: "مرجع المنافذ", c: "/ports 3389", d: "أشهر المنافذ وخطورتها لو مفتوحة على النت." },
+    { g: "شبكة ووقت", i: "⏳", t: "محوّل وقت", c: "/timestamp", d: "Unix ↔ تاريخ مفهوم بتوقيت القاهرة وUTC." },
+    { g: "شبكة ووقت", i: "🎲", t: "UUID وعشوائي", c: "/uuid", d: "UUID v4 وبيانات عشوائية آمنة جاهزة للنسخ." },
+    { g: "شبكة ووقت", i: "🧾", t: "بصمة ملف", c: "ابعت الملف", d: "بصمات MD5 وSHA-256 للملف — للتأكد إنه ما اتغيرش." },
+    { g: "شبكة ووقت", i: "🆔", t: "المعرفات", c: "/id", d: "الـID بتاعك وبتاع الجروب — أول أمر في أي إعداد." },
+  ];
+
+  const grid = document.getElementById("tools-grid");
+  const toast = document.getElementById("toast");
+
+  function card(tool) {
+    const el = document.createElement("article");
+    el.className = "card";
+    el.dataset.search = (tool.t + " " + tool.c + " " + tool.d + " " + tool.g).toLowerCase();
+    el.innerHTML =
+      '<div class="card-top"><div class="ico">' + tool.i + '</div><h3>' + tool.t + '</h3></div>' +
+      '<p>' + tool.d + '</p>' +
+      '<div class="cmd"><code>' + tool.c + '</code>' +
+      '<button class="copy" title="انسخ الأمر" aria-label="انسخ الأمر">⧉</button></div>';
+    el.querySelector(".copy").addEventListener("click", function () {
+      copyText(tool.c, this);
+    });
+    return el;
+  }
+
+  function copyText(text, button) {
+    const done = () => {
+      button.classList.add("done");
+      button.textContent = "✓";
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1400);
+      setTimeout(() => { button.classList.remove("done"); button.textContent = "⧉"; }, 1600);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallback());
+    } else {
+      fallback();
+    }
+    function fallback() {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(area);
+    }
+  }
+
+  TOOLS.forEach(t => grid.appendChild(card(t)));
+
+  const q = document.getElementById("q");
+  q.addEventListener("input", () => {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    grid.querySelectorAll(".card").forEach(el => {
+      const hit = !term || el.dataset.search.includes(term);
+      el.style.display = hit ? "" : "none";
+      if (hit) shown++;
+    });
+    let empty = document.getElementById("empty");
+    if (!shown) {
+      if (!empty) {
+        empty = document.createElement("p");
+        empty.id = "empty";
+        empty.style.color = "var(--muted)";
+        empty.textContent = "مفيش أداة بالاسم ده. جرّب كلمة تانية.";
+        grid.appendChild(empty);
+      }
+    } else if (empty) {
+      empty.remove();
+    }
+  });
+
+  // كل اللينكات اللي بتودّي على البوت
+  const botUrl = "https://t.me/" + BOT_USERNAME;
+  document.querySelectorAll("[data-bot]").forEach(a => {
+    a.href = botUrl;
+    a.target = "_blank";
+    a.rel = "noopener";
+    if (BOT_USERNAME === "YOUR_BOT") {
+      a.addEventListener("click", e => {
+        e.preventDefault();
+        toast.textContent = "لسه محتاج تحط يوزرنيم البوت في index.html";
+        toast.classList.add("show");
+        setTimeout(() => {
+          toast.classList.remove("show");
+          setTimeout(() => toast.textContent = "اتنسخ ✅", 300);
+        }, 2600);
+      });
+    }
+  });
+</script>
+</body>
+</html>
