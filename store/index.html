@@ -433,10 +433,9 @@
    بوت جوكر — إعدادات المتجر
    ========================================================= */
 
-/* ⬇️ رابط التواصل مع المطور — ضع هنا رابط واتساب أو تيليجرام
-   مثال: "https://t.me/username"  أو  "https://t.me/username"
-   سيبه "#" لحد ما الرابط النهائي يتحدد. */
-const CONTACT_URL = "#";
+/* ⬇️ رابط التواصل مع المطور — كل أزرار «كلّم المطور» و«اسأل عن السعر» بتفتح الشات ده.
+   رابط واتساب مباشر على رقمه. غيّره هنا لو الرقم اتغير. */
+const CONTACT_URL = "https://t.me/MOHAB_EL_JOKER";
 
 const STORE = { name: "بوت جوكر" };
 
@@ -539,17 +538,18 @@ function toast(msg){
 }
 
 /* ---------- التواصل مع المطور ---------- */
-function openContact(text){
-  if (!CONTACT_URL || CONTACT_URL === "#"){ toast("رابط التواصل بيتضاف حالًا"); return; }
-  let url = CONTACT_URL;
-  if (text && (|| url.indexOf("t.me") > -1)){
-    url += (url.indexOf("?") > -1 ? "&" : "?") + "text=" + encodeURIComponent(text);
-  }
-  window.open(url, "_blank");
+function openContact(){
+  if (!CONTACT_URL || CONTACT_URL === "#"){ toast("رابط التواصل مش متحدد"); return; }
+  window.open(CONTACT_URL, "_blank");
+}
+/* نفس اللينك بس برسالة جاهزة — بيستخدمه زرار السلة بس */
+function contactWithText(text){
+  if (!CONTACT_URL || CONTACT_URL === "#"){ toast("رابط التواصل مش متحدد"); return; }
+  window.open(CONTACT_URL + "?text=" + encodeURIComponent(text), "_blank");
 }
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-contact]");
-  if (c){ e.preventDefault(); openContact("مرحبًا، عايز أستفسر عن بوت من " + STORE.name); }
+  if (c){ e.preventDefault(); openContact(); }
 });
 
 /* ---------- رسم الشبكة ---------- */
@@ -622,16 +622,16 @@ function closeBot(){ $("#overlay").classList.remove("on"); document.body.classLi
 /* ---------- الطلب ---------- */
 function checkout(){
   if (!cart.length){ toast("سلة الطلبات فاضية"); return; }
-  let msg = "طلب جديد من " + STORE.name + "\n\n";
-  cart.forEach((c, i) => { const b = byId(c.id); if (b) msg += (i + 1) + ") " + b.name + " — عدد: " + c.qty + "\n"; });
+  let msg = "السلام عليكم، عايز أطلب من " + STORE.name + ":\n";
+  cart.forEach(c => { const b = byId(c.id); if (b) msg += "• " + b.name + " — عدد: " + c.qty + "\n"; });
   msg += "\nعايز أعرف السعر وطريقة التشغيل.";
-  openContact(msg);
+  contactWithText(msg);
 }
 
 /* ---------- الأحداث ---------- */
 $("#grid").addEventListener("click", e => {
   const ask = e.target.closest("[data-ask]");
-  if (ask){ e.stopPropagation(); const b = byId(ask.dataset.ask); openContact("عايز أعرف سعر: " + b.name); return; }
+  if (ask){ e.stopPropagation(); openContact(); return; }
   const card = e.target.closest(".card");
   if (card) openBot(card.dataset.id);
 });
@@ -639,7 +639,7 @@ $("#grid").addEventListener("click", e => {
 $("#cats").addEventListener("click", e => {
   const btn = e.target.closest(".chip"); if (!btn) return;
   const cat = btn.dataset.cat;
-  if (cat === "contact"){ openContact("مرحبًا، عايز أستفسر عن بوتات " + STORE.name); return; }
+  if (cat === "contact"){ openContact(); return; }
   filter = cat;
   document.querySelectorAll("#cats .chip").forEach(c => c.classList.toggle("on", c === btn));
   renderGrid();
