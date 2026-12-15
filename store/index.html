@@ -170,7 +170,7 @@
   .price b i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);margin-inline-start:3px}
   .price s{font-size:12.5px;color:#6d6d7a}
   .card .add{
-    margin-top:4px;padding:11px;border-radius:11px;font-weight:800;font-size:13.5px;
+    display:block;text-align:center;margin-top:4px;padding:11px;border-radius:11px;font-weight:800;font-size:13.5px;
     background:rgba(255,255,255,.05);border:1px solid var(--line-2);color:#fff;transition:.18s;
   }
   .card .add:hover{background:var(--red);border-color:var(--red)}
@@ -320,7 +320,7 @@
       <p class="lead">أدوات وأمن وترفيه وإدارة جروبات — كلها بوتات تيليجرام مبنية بالعربي، بتشتغل ٢٤ ساعة، ومن غير سيرفر ولا إعدادات.</p>
       <div class="hero-cta">
         <a class="btn btn-red" href="#shop">اتفرج على البوتات ↓</a>
-        <button class="btn btn-ghost" data-contact>كلّم المطور</button>
+        <a class="btn btn-ghost" data-contact href="https://t.me/MOHAB_EL_JOKER" target="_blank" rel="noopener">كلّم المطور</a>
       </div>
       <div class="hero-stats">
         <div><b>+٨٠</b><span>أداة جوه البوتات</span></div>
@@ -337,7 +337,7 @@
       <button class="chip" data-cat="sec">أمن</button>
       <button class="chip" data-cat="fun">ترفيه</button>
       <button class="chip" data-cat="group">أدوات جروب</button>
-      <button class="chip" data-cat="contact">كلّم المطور</button>
+      <a class="chip" data-cat="contact" href="https://t.me/MOHAB_EL_JOKER" target="_blank" rel="noopener">كلّم المطور</a>
     </div>
   </nav>
 
@@ -376,8 +376,8 @@
       </div>
       <div>
         <h4>تواصل</h4>
-        <a href="#" data-contact>كلّم المطور</a>
-        <a href="#" data-contact>اسأل عن السعر</a>
+        <a href="https://t.me/MOHAB_EL_JOKER" data-contact target="_blank" rel="noopener">كلّم المطور</a>
+        <a href="https://t.me/MOHAB_EL_JOKER" data-contact target="_blank" rel="noopener">اسأل عن السعر</a>
         <p>القاهرة، مصر</p>
       </div>
     </div>
@@ -408,7 +408,7 @@
         </div>
       </div>
       <button class="btn btn-red" id="mAdd" style="margin-top:6px">أضف للسلة</button>
-      <button class="btn btn-ghost" data-contact style="padding:12px">كلّم المطور واسأل عن السعر</button>
+      <a class="btn btn-ghost" data-contact href="https://t.me/MOHAB_EL_JOKER" target="_blank" rel="noopener" style="padding:12px">كلّم المطور واسأل عن السعر</a>
     </div>
   </div>
 </div>
@@ -422,7 +422,7 @@
   <div class="items" id="cartItems"></div>
   <footer>
     <div class="totals"><span>عدد البوتات</span><b id="cartTotal">٠</b></div>
-    <button class="btn btn-red" id="checkout">ابعت الطلب للمطور</button>
+    <a class="btn btn-red" id="checkout" href="https://t.me/MOHAB_EL_JOKER" target="_blank" rel="noopener">ابعت الطلب للمطور</a>
     <small style="color:#7a7a88;font-size:11.5px;text-align:center">السعر بيتفق عليه مع المطور قبل التشغيل</small>
   </footer>
 </aside>
@@ -538,18 +538,24 @@ function toast(msg){
 }
 
 /* ---------- التواصل مع المطور ---------- */
-function openContact(){
-  if (!CONTACT_URL || CONTACT_URL === "#"){ toast("رابط التواصل مش متحدد"); return; }
-  window.open(CONTACT_URL, "_blank");
+/* كل أزرار التواصل لينكات حقيقية (a href) — بتشتغل حتى لو المتصفح بيمنع الـpopups،
+   زي متصفح تيليجرام الداخلي. الدالة دي بتزامن الـhref مع CONTACT_URL. */
+function syncContactLinks(){
+  document.querySelectorAll("[data-contact]").forEach(a => { a.href = CONTACT_URL; });
 }
-/* نفس اللينك برسالة جاهزة — بيستخدمه زرار السلة بس.
-   بيفتح الشات بالنص، وكمان بينسخ الطلب للكليبورد كاحتياط لو التطبيق مظهرش النص. */
-function contactWithText(text){
-  if (!CONTACT_URL || CONTACT_URL === "#"){ toast("رابط التواصل مش متحدد"); return; }
-  const link = CONTACT_URL + "?text=" + encodeURIComponent(text);
-  copyText(text);
-  window.open(link, "_blank");
-  toast("الطلب اتنسخ — لو مش لاقيه في الشات الزقه");
+/* رسالة الطلب الجاهزة */
+function orderText(){
+  if (!cart.length) return "";
+  let msg = "السلام عليكم، عايز أطلب من " + STORE.name + ":\n";
+  cart.forEach(c => { const b = byId(c.id); if (b) msg += "• " + b.name + " — عدد: " + c.qty + "\n"; });
+  msg += "\nعايز أعرف السعر وطريقة التشغيل.";
+  return msg;
+}
+/* بيحدّث href زرار السلة بالطلب الحالي — اللينك بيفتح لوحده بالتنقل العادي */
+function refreshOrderLink(){
+  const t = orderText();
+  const a = $("#checkout");
+  if (a) a.href = t ? CONTACT_URL + "?text=" + encodeURIComponent(t) : CONTACT_URL;
 }
 
 function copyText(text){
@@ -562,10 +568,6 @@ function copyText(text){
     document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
   } catch(e){}
 }
-document.addEventListener("click", e => {
-  const c = e.target.closest("[data-contact]");
-  if (c){ e.preventDefault(); openContact(); }
-});
 
 /* ---------- رسم الشبكة ---------- */
 function renderGrid(){
@@ -586,7 +588,7 @@ function renderGrid(){
         + '<h3>' + b.name + '</h3>'
         + '<p class="desc">' + b.short + '</p>'
         + '<div class="sizes">' + b.features.map(f => '<span>' + f + '</span>').join("") + '</div>'
-        + '<button class="add" data-ask="' + b.id + '">اسأل عن السعر</button>'
+        + '<a class="add" data-ask href="' + CONTACT_URL + '" target="_blank" rel="noopener">اسأل عن السعر</a>'
       + '</div></article>';
   }).join("");
 }
@@ -610,6 +612,7 @@ function renderCart(){
     }).join("");
   }
   $("#cartTotal").textContent = n;
+  refreshOrderLink();
   saveCart();
 }
 
@@ -635,18 +638,16 @@ function openBot(id){
 function closeBot(){ $("#overlay").classList.remove("on"); document.body.classList.remove("locked"); }
 
 /* ---------- الطلب ---------- */
-function checkout(){
-  if (!cart.length){ toast("سلة الطلبات فاضية"); return; }
-  let msg = "السلام عليكم، عايز أطلب من " + STORE.name + ":\n";
-  cart.forEach(c => { const b = byId(c.id); if (b) msg += "• " + b.name + " — عدد: " + c.qty + "\n"; });
-  msg += "\nعايز أعرف السعر وطريقة التشغيل.";
-  contactWithText(msg);
+function prepareOrder(){
+  refreshOrderLink();
+  copyText(orderText());
+  setTimeout(() => toast("الطلب اتنسخ كمان — لو الشات فتح فاضي الزقه"), 1200);
 }
 
 /* ---------- الأحداث ---------- */
 $("#grid").addEventListener("click", e => {
   const ask = e.target.closest("[data-ask]");
-  if (ask){ e.stopPropagation(); openContact(); return; }
+  if (ask){ e.stopPropagation(); return; }   /* اللينك بيفتح لوحده */
   const card = e.target.closest(".card");
   if (card) openBot(card.dataset.id);
 });
@@ -654,7 +655,7 @@ $("#grid").addEventListener("click", e => {
 $("#cats").addEventListener("click", e => {
   const btn = e.target.closest(".chip"); if (!btn) return;
   const cat = btn.dataset.cat;
-  if (cat === "contact"){ openContact(); return; }
+  if (cat === "contact"){ return; }   /* اللينك بيفتح لوحده */
   filter = cat;
   document.querySelectorAll("#cats .chip").forEach(c => c.classList.toggle("on", c === btn));
   renderGrid();
@@ -681,13 +682,17 @@ $("#cartItems").addEventListener("click", e => {
   if (dec){ const i = +dec.dataset.dec; cart[i].qty--; if (cart[i].qty < 1) cart.splice(i, 1); renderCart(); }
   if (rm){ cart.splice(+rm.dataset.rm, 1); renderCart(); }
 });
-$("#checkout").addEventListener("click", checkout);
+$("#checkout").addEventListener("click", e => {
+  if (!cart.length){ e.preventDefault(); toast("سلة الطلبات فاضية"); return; }
+  prepareOrder();          /* مفيش preventDefault — اللينك بيفتح بالتنقل العادي */
+});
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   closeBot(); $("#drawer").classList.remove("on"); document.body.classList.remove("locked");
 });
 
 /* تشغيل */
+syncContactLinks();
 renderGrid();
 renderCart();
 </script>
