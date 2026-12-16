@@ -9,8 +9,8 @@
     "id": "/mohab-tools-bot/hacker/",
     "display": "standalone",
     "orientation": "portrait",
-    "background_color": "#05080a",
-    "theme_color": "#05080a",
+    "background_color": "#0b0507",
+    "theme_color": "#0b0507",
     "categories": ["education", "security"],
     "icons": [
         { "src": "icons/icon-joker-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
