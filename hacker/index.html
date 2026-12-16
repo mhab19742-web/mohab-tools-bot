@@ -82,6 +82,7 @@
         <button class="tab" type="button" data-view="quiz">كويز</button>
         <button class="tab" type="button" data-view="glossary">قاموس</button>
         <button class="tab" type="button" data-view="path">مسار</button>
+        <button class="tab" type="button" data-view="audit">افحص</button>
         <button class="tab" type="button" data-view="me">حسابي</button>
         <button class="tab" type="button" data-view="contact">تواصل</button>
     </nav>
@@ -185,6 +186,13 @@
         </section>
 
 
+
+        <section class="view" id="view-audit" aria-labelledby="audit-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">./audit.sh --me</span></p>
+            <h2 class="h2" id="audit-title">افحص أمانك</h2>
+            <p class="lead">12 سؤال على وضعك إنت. جاوب بصراحة، وهتلاقي درجة من 100 وخطوة عملية لكل حاجة ناقصة. كله على جهازك.</p>
+            <div class="audit" id="audit"></div>
+        </section>
         <section class="view" id="view-me" aria-labelledby="me-title">
             <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">cat profile.json</span></p>
             <h2 class="h2" id="me-title">حسابي</h2>
