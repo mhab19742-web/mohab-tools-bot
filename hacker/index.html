@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مهاب جوكر</title>
+<meta name="description" content="مهاب جوكر — حكايات أشهر اختراقات العالم بالعامية المصرية، وشرح أنواع الهجمات وإزاي تحمي نفسك، وتدريب شرعي.">
+<meta name="theme-color" content="#05080a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-joker-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-joker-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مهاب جوكر">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="crt" aria-hidden="true"></div>
+
+<!-- ================= شاشة القفل ================= -->
+<div class="lock" id="lock">
+    <div class="lock-card">
+        <div class="lock-mark" aria-hidden="true">
+            <svg viewBox="0 0 100 100" focusable="false"><path d="M50 0 61.5 38.5 100 50 61.5 61.5 50 100 38.5 61.5 0 50 38.5 38.5Z" fill="currentColor"/></svg>
+            <span>J</span>
+        </div>
+
+        <pre class="lock-banner" dir="ltr" aria-hidden="true">┌───────────────────────────┐
+│  M O H A B    J O K E R   │
+│  ───────────────────────  │
+│  access : restricted      │
+└───────────────────────────┘</pre>
+
+        <h1 class="lock-title">مهاب جوكر</h1>
+        <p class="lock-sub">اكتب كود الدخول (٤ أرقام)</p>
+
+        <div class="lock-log" id="lock-log" aria-live="polite"></div>
+
+        <form class="lock-form" id="lock-form" autocomplete="off" novalidate>
+            <label class="sr-only" for="pin">كود الدخول</label>
+            <input class="pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pin-hint">
+            <button class="btn btn-primary" type="submit">دخول</button>
+        </form>
+
+        <div class="keypad" id="keypad" role="group" aria-label="لوحة الأرقام"></div>
+
+        <p class="pin-hint" id="pin-hint">الكود ٤ أرقام. لو نسيته، كلم مهاب على تليجرام.</p>
+    </div>
+</div>
+
+<!-- ================= التطبيق ================= -->
+<div class="app" id="app" hidden>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">J</span>
+            <div class="brand-text">
+                <span class="brand-name">مهاب جوكر</span>
+                <span class="brand-handle" dir="ltr">@MOHAB_EL_JOKER</span>
+            </div>
+        </div>
+        <button class="btn-lock" id="lock-again" type="button" aria-label="اقفل التطبيق">قفل</button>
+    </header>
+
+    <nav class="tabs" id="tabs" aria-label="أقسام التطبيق">
+        <button class="tab is-on" type="button" data-view="home">الرئيسية</button>
+        <button class="tab" type="button" data-view="stories">الاختراقات</button>
+        <button class="tab" type="button" data-view="attacks">الهجمات</button>
+        <button class="tab" type="button" data-view="train">تدريب</button>
+        <button class="tab" type="button" data-view="contact">تواصل</button>
+    </nav>
+
+    <main class="views" id="views">
+
+        <section class="view is-on" id="view-home" aria-labelledby="home-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">whoami</span><span class="caret" aria-hidden="true"></span></p>
+
+            <h1 class="h1" id="home-title">أهلاً يا مهاب</h1>
+            <p class="lead">التطبيق ده فيه حكايات أشهر اختراقات العالم بالعامية المصرية، وشرح بسيط لكل نوع هجوم بيحصل حوالينا، وإزاي تسدّ الباب قبل ما حد يخش. كله تعليم وحماية — مفيش هنا أي أداة تتستخدم ضد حد.</p>
+
+            <div class="stats" id="stats"></div>
+            <div class="quick" id="quick"></div>
+        </section>
+
+        <section class="view" id="view-stories" aria-labelledby="stories-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">cat stories.log</span></p>
+            <h2 class="h2" id="stories-title">أشهر اختراقات العالم</h2>
+            <p class="lead">كل قصة: إيه اللي حصل، إزاي حصل، وإيه الدرس اللي يخصك إنت.</p>
+            <div class="stories" id="stories"></div>
+        </section>
+
+        <section class="view" id="view-attacks" aria-labelledby="attacks-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">nmap --explain</span></p>
+            <h2 class="h2" id="attacks-title">إزاي الهجوم بيحصل</h2>
+            <p class="lead">ستة أنواع بتغطي أغلب اللي بيحصل. اقرا كل واحد وشوف ازاي تقفل بابه.</p>
+            <div class="attacks" id="attacks"></div>
+        </section>
+
+        <section class="view" id="view-train" aria-labelledby="train-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">open --training</span></p>
+            <h2 class="h2" id="train-title">تدرّب بشكل قانوني</h2>
+            <p class="lead">دي منصات بتديك أجهزة وتحديات مخصصة للتدريب، فبتتعلم من غير ما تلمس حاجة مش بتاعتك.</p>
+            <div class="platforms" id="train"></div>
+
+            <div class="note">
+                <p class="note-title">قبل ما تبدأ</p>
+                <ul class="bullets">
+                    <li>اتدرّب على أجهزة المنصات أو أجهزة عندك إنت بس. الدخول على جهاز أو حساب مش بتاعك من غير إذن مكتوب جريمة، وفي مصر قانون مكافحة جرائم تقنية المعلومات بيعاقب عليه.</li>
+                    <li>مفيش هنا أي أداة هجوم ولا مالوير — القصص والشرح للفهم والحماية.</li>
+                    <li>ابدأ من الأساسيات: شبكات، لينكس، ويب. الأدوات بعدين.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="view" id="view-contact" aria-labelledby="contact-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">ping mohab</span></p>
+            <h2 class="h2" id="contact-title">تواصل معايا</h2>
+            <p class="lead">أي سؤال، أو عايز تطبيق زي ده، ابعتلي على أي واحد من دول.</p>
+            <div class="links" id="contact"></div>
+        </section>
+
+    </main>
+
+    <footer class="foot">
+        <p>اتعمل بالعامية المصرية للمتعة والتعلم. مفيش هنا أي أداة هجوم أو ضرر — تعليم وحماية بس.</p>
+        <p class="foot-dim">القفل هنا شكلي: كود الصفحة مفتوح لأي حد يفتحها. القفل الحقيقي هو إنك تحمي حساباتك بباسورد قوي وتحقق بخطوتين.</p>
+    </footer>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

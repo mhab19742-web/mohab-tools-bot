@@ -1,0 +1,20 @@
+{
+    "name": "مهاب جوكر",
+    "short_name": "مهاب جوكر",
+    "description": "حكايات أشهر الاختراقات بالعامية المصرية، وأنواع الهجمات وإزاي تحمي نفسك، وتدريب شرعي.",
+    "lang": "ar",
+    "dir": "rtl",
+    "start_url": "/mohab-tools-bot/hacker/",
+    "scope": "/mohab-tools-bot/hacker/",
+    "id": "/mohab-tools-bot/hacker/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#05080a",
+    "theme_color": "#05080a",
+    "categories": ["education", "security"],
+    "icons": [
+        { "src": "icons/icon-joker-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "icons/icon-joker-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "icons/maskable-joker-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}
