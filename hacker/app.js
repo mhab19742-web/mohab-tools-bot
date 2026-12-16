@@ -4734,15 +4734,17 @@ function renderAudit() {
     if (!box) return;
     const answers = auditAnswers();
     const score = auditScore();
+    const answeredCount = Object.keys(answers).length;
+    const started = answeredCount > 0;
     const band = score.pct >= 80 ? 'قوي' : (score.pct >= 50 ? 'متوسط' : 'محتاج شغل');
-    const answeredAll = Object.keys(answers).length >= AUDIT.length;
+    const answeredAll = answeredCount >= AUDIT.length;
 
     box.innerHTML =
         '<div class="audit-head">' +
-            '<div class="audit-score"><b>' + score.pct + '</b><span>من 100</span></div>' +
+            '<div class="audit-score"><b>' + (started ? score.pct : '—') + '</b><span>من 100</span></div>' +
             '<div class="audit-summary">' +
-                '<p class="audit-band">مستواك: ' + band + '</p>' +
-                '<p class="audit-count">' + score.yes + ' من ' + score.total + ' نقطة متظبطة</p>' +
+                '<p class="audit-band">' + (started ? 'مستواك: ' + band : 'لسه ما بدأتش') + '</p>' +
+                '<p class="audit-count">' + (started ? score.yes + ' من ' + score.total + ' نقطة متظبطة' : 'جاوبت 0 من ' + AUDIT.length + ' سؤال') + '</p>' +
                 (answeredAll ? '<p class="audit-done">خلصت الفحص — ظبط اللي ناقص وارجع أعد الفحص بعد أسبوع.</p>' : '') +
             '</div>' +
         '</div>' +
