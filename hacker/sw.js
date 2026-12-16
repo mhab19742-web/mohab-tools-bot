@@ -1,5 +1,5 @@
 // كاش خاص بتطبيق «مهاب جوكر» لوحده، عشان ميتلخبطش مع كاش الستور ولا البروفايل.
-const CACHE = 'mohab-joker-hacker-v10';
+const CACHE = 'mohab-joker-hacker-v11';
 const ASSETS = [
     './',
     './index.html',
@@ -31,6 +31,8 @@ self.addEventListener('activate', (event) => {
     );
 });
 
+// الشل من الكاش فورًا، وفي نفس الوقت بنجيب نسخة جديدة من الشبكة ونحدّث الكاش
+// عشان التطبيق يفتح أوفلاين ويبقى محدّث أول ما النت يرجع.
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.method !== 'GET') return;
@@ -38,28 +40,45 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
 
-    // الصفحة نفسها: من الشبكة الأول عشان التحديثات توصل، ومن الكاش لو مفيش نت.
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    const copy = response.clone();
-                    caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
-                    return response;
-                })
-                .catch(() => caches.match('./index.html'))
+            caches.match('./index.html').then((cached) => {
+                const network = fetch(request)
+                    .then((response) => {
+                        const copy = response.clone();
+                        caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+                        return response;
+                    })
+                    .catch(() => cached);
+                return cached || network;
+            })
         );
         return;
     }
 
     event.respondWith(
         caches.match(request).then((cached) => {
-            if (cached) return cached;
-            return fetch(request).then((response) => {
-                const copy = response.clone();
-                caches.open(CACHE).then((cache) => cache.put(request, copy));
-                return response;
-            });
+            const network = fetch(request)
+                .then((response) => {
+                    const copy = response.clone();
+                    caches.open(CACHE).then((cache) => cache.put(request, copy));
+                    return response;
+                })
+                .catch(() => cached);
+            return cached || network;
+        })
+    );
+});
+
+// تذكير يومي: بيتبعت من الصفحة نفسها وهي مفتوحة (مفيش سيرفر push)
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+            for (const client of list) {
+                if ('focus' in client) return client.focus();
+            }
+            if (self.clients.openWindow) return self.clients.openWindow('./');
         })
     );
 });

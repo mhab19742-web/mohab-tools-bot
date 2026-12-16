@@ -60,6 +60,8 @@
 <!-- ================= التطبيق ================= -->
 <div class="app" id="app" hidden>
 
+    <div class="offline-bar" id="offline-bar" hidden>مفيش نت دلوقتي — التطبيق شغال من الكاش المحلي، وكل حاجة متاحة.</div>
+
     <header class="topbar">
         <div class="brand">
             <span class="brand-mark" aria-hidden="true">J</span>
@@ -80,6 +82,7 @@
         <button class="tab" type="button" data-view="quiz">كويز</button>
         <button class="tab" type="button" data-view="glossary">قاموس</button>
         <button class="tab" type="button" data-view="path">مسار</button>
+        <button class="tab" type="button" data-view="me">حسابي</button>
         <button class="tab" type="button" data-view="contact">تواصل</button>
     </nav>
 
@@ -92,6 +95,12 @@
             <p class="lead">التطبيق ده فيه حكايات أشهر اختراقات العالم بالعامية المصرية، وشرح بسيط لكل نوع هجوم بيحصل حوالينا، وإزاي تسدّ الباب قبل ما حد يخش. كله تعليم وحماية — مفيش هنا أي أداة تتستخدم ضد حد.</p>
 
             <div class="stats" id="stats"></div>
+
+            <div class="install" id="install-box">
+                <button class="btn btn-primary" id="install-btn" type="button" hidden>ثبّت التطبيق</button>
+                <p class="install-hint" id="install-hint" hidden></p>
+            </div>
+
             <div class="quick" id="quick"></div>
         </section>
 
@@ -175,6 +184,18 @@
             </div>
         </section>
 
+
+        <section class="view" id="view-me" aria-labelledby="me-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">cat profile.json</span></p>
+            <h2 class="h2" id="me-title">حسابي</h2>
+            <p class="lead">تحدّي اليوم، نقاطك وشاراتك، الشهادة، وترتيبك المحلي. كله محفوظ على جهازك إنت، ومفيش أي حاجة بتتبعت لأي سيرفر.</p>
+
+            <div class="panel-block" id="daily"></div>
+            <div class="panel-block" id="achievements"></div>
+            <div class="panel-block" id="cert"></div>
+            <div class="panel-block" id="board"></div>
+            <div class="panel-block" id="notify"></div>
+        </section>
         <section class="view" id="view-contact" aria-labelledby="contact-title">
             <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">ping mohab</span></p>
             <h2 class="h2" id="contact-title">تواصل معايا</h2>

@@ -2729,6 +2729,7 @@ const QUICK = [
     { view: 'quiz', glyph: '?', title: 'اختبر نفسك', sub: QUIZ.length + ' سؤال في ' + QUIZ_TOPICS.length + ' مواضيع بتصحيح فوري' },
     { view: 'glossary', glyph: '¶', title: 'قاموس المصطلحات', sub: GLOSSARY.length + ' مصطلح أمني بالعربي وشرحهم' },
     { view: 'path', glyph: '↗', title: 'مسار تعلم', sub: 'خطة ' + PATH.length + ' شهور من الصفر بمصادر مجانية' },
+    { view: 'me', glyph: '★', title: 'حسابي', sub: 'تحدّي اليوم والنقاط والشارات والشهادة' },
     { view: 'contact', glyph: '✆', title: 'تواصل معايا', sub: 'تليجرام وروم وقناة واتساب' }
 ];
 
@@ -3016,7 +3017,8 @@ function initLock() {
 
 function initServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
-    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+    const localHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (location.protocol !== 'https:' && !localHost) return;
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
@@ -3212,6 +3214,7 @@ function quizStart(topic) {
     quizAnswered = false;
     quizScreen = 'run';
     quizClearProgress();
+    meMarkTopic(topic);
     renderQuiz();
 }
 
@@ -3266,6 +3269,7 @@ function initQuiz() {
                 quizSaveBest(quizTopic, quizScore);
                 quizClearProgress();
                 quizScreen = 'result';
+                meFinishAttempt(quizTopic, quizScore, pool.length);
             } else {
                 quizIndex += 1;
                 quizAnswered = false;
@@ -3284,6 +3288,7 @@ function initQuiz() {
         const chosen = Number(opt.dataset.opt);
         const right = chosen === item.answer;
         if (right) quizScore += 1;
+        meBump(right);
 
         Array.prototype.forEach.call(box.querySelectorAll('[data-opt]'), (btn) => {
             const i = Number(btn.dataset.opt);
@@ -3353,6 +3358,652 @@ function renderPath() {
     )).join('');
 }
 
+/* ============================================================
+   المرحلة ١: التحدّي اليومي، النقاط والشارات، الشهادة، الترتيب،
+   التثبيت، والتذكير اليومي. كله محلي على الجهاز.
+   ============================================================ */
+
+const STORE_KEYS = {
+    stats: 'mohab-joker-stats',
+    daily: 'mohab-joker-daily',
+    attempts: 'mohab-joker-attempts',
+    name: 'mohab-joker-cert-name',
+    notif: 'mohab-joker-notif'
+};
+
+const EMPTY_STATS = {
+    points: 0,
+    correct: 0,
+    answered: 0,
+    topicsDone: [],
+    topicsTried: [],
+    perfect: 0
+};
+
+function meStats() {
+    const saved = quizGet(STORE_KEYS.stats, null);
+    const stats = Object.assign({}, EMPTY_STATS, saved || {});
+    if (!Array.isArray(stats.topicsDone)) stats.topicsDone = [];
+    if (!Array.isArray(stats.topicsTried)) stats.topicsTried = [];
+    return stats;
+}
+
+function meSaveStats(stats) {
+    quizSet(STORE_KEYS.stats, stats);
+}
+
+function meAttempts() {
+    const list = quizGet(STORE_KEYS.attempts, []);
+    return Array.isArray(list) ? list : [];
+}
+
+function meSaveAttempts(list) {
+    quizSet(STORE_KEYS.attempts, list.slice(0, 60));
+}
+
+function meBump(right) {
+    const stats = meStats();
+    stats.answered += 1;
+    if (right) {
+        stats.correct += 1;
+        stats.points += 1;
+    }
+    meSaveStats(stats);
+}
+
+function meMarkTopic(topic) {
+    if (topic === 'all') return;
+    const stats = meStats();
+    if (stats.topicsTried.indexOf(topic) === -1) {
+        stats.topicsTried.push(topic);
+        meSaveStats(stats);
+    }
+}
+
+function meFinishAttempt(topic, score, total) {
+    const stats = meStats();
+    if (topic !== 'all' && stats.topicsDone.indexOf(topic) === -1) {
+        stats.topicsDone.push(topic);
+    }
+    if (total > 0 && score === total) stats.perfect += 1;
+    meSaveStats(stats);
+
+    const list = meAttempts();
+    list.unshift({
+        t: topic,
+        score: score,
+        total: total,
+        pct: total ? Math.round((score / total) * 100) : 0,
+        date: dayKey()
+    });
+    meSaveAttempts(list);
+    renderMe();
+}
+
+/* ---------------------- التحدّي اليومي ---------------------- */
+
+const DAILY_COUNT = 5;
+let dailyScreen = 'start';
+let dailyIndex = 0;
+let dailyScore = 0;
+let dailyAnswered = false;
+let dailyTick = null;
+
+function dayKey(date) {
+    const d = date || new Date();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + month + '-' + day;
+}
+
+function seedOf(text) {
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i += 1) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+}
+
+function dailyQuestions() {
+    const state = { s: seedOf(dayKey()) };
+    const next = () => {
+        state.s = (state.s * 1664525 + 1013904223) >>> 0;
+        return state.s / 4294967296;
+    };
+    const pool = QUIZ.map((item, i) => i);
+    for (let i = pool.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(next() * (i + 1));
+        const tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+    }
+    return pool.slice(0, DAILY_COUNT).map((i) => QUIZ[i]);
+}
+
+function dailyState() {
+    const saved = quizGet(STORE_KEYS.daily, null);
+    const today = dayKey();
+    const base = { day: today, score: 0, done: false, streak: 0, lastDone: '' };
+    if (!saved || typeof saved !== 'object') return base;
+    return Object.assign(base, saved);
+}
+
+function dailyDoneToday() {
+    const state = dailyState();
+    return state.done && state.day === dayKey();
+}
+
+function dailySave(score) {
+    const today = dayKey();
+    const yesterday = dayKey(new Date(Date.now() - 86400000));
+    const state = dailyState();
+    let streak = Number(state.streak) || 0;
+    if (state.lastDone === today) {
+        streak = Math.max(streak, 1);
+    } else if (state.lastDone === yesterday) {
+        streak += 1;
+    } else {
+        streak = 1;
+    }
+    quizSet(STORE_KEYS.daily, { day: today, score: score, done: true, streak: streak, lastDone: today });
+}
+
+function untilMidnight() {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+    const diff = Math.max(0, next - now);
+    const hours = Math.floor(diff / 3600000);
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+    return hours + ' ساعة و' + minutes + ' دقيقة و' + seconds + ' ثانية';
+}
+
+function renderDaily() {
+    const box = $('#daily');
+    if (!box) return;
+    const state = dailyState();
+    const done = dailyDoneToday();
+    const streak = Number(state.streak) || 0;
+
+    let body = '';
+    if (dailyScreen === 'run') {
+        const list = dailyQuestions();
+        const item = list[dailyIndex];
+        body =
+            '<div class="daily-top"><span>سؤال ' + (dailyIndex + 1) + ' من ' + DAILY_COUNT + '</span><span>نقاطك: ' + dailyScore + '</span></div>' +
+            '<p class="quiz-q">' + esc(item.q) + '</p>' +
+            '<div class="quiz-opts">' + item.options.map((opt, i) => (
+                '<button class="quiz-opt" type="button" data-daily-opt="' + i + '">' + esc(opt) + '</button>'
+            )).join('') + '</div>' +
+            '<div class="quiz-fb" id="daily-fb" aria-live="polite"></div>';
+    } else if (dailyScreen === 'result' || done) {
+        const score = dailyScreen === 'result' ? dailyScore : Number(state.score) || 0;
+        body =
+            '<p class="daily-score">' + score + ' من ' + DAILY_COUNT + '</p>' +
+            '<p class="daily-line">عدّاد الأيام المتتالية: <b>' + streak + '</b> يوم</p>' +
+            '<p class="daily-line muted">التحدي الجديد بعد ' + untilMidnight() + '</p>';
+    } else {
+        body =
+            '<p class="daily-line">كل يوم 5 أسئلة مختلفة من نفس البنك، ومحاولة واحدة بس في اليوم.</p>' +
+            (streak ? '<p class="daily-line">عدّادك الحالي: <b>' + streak + '</b> يوم ورا بعض.</p>' : '') +
+            '<button class="btn btn-primary" type="button" data-daily-start>ابدأ تحدّي النهاردة</button>';
+    }
+
+    box.innerHTML =
+        '<h3 class="block-title">تحدّي اليوم</h3>' +
+        '<div class="daily-card">' + body + '</div>';
+}
+
+/* ---------------------- النقاط والشارات ---------------------- */
+
+const BADGES = [
+    { id: 'first10', name: 'أول 10 إجابات صح', hint: 'جاوب 10 إجابات صح', test: (s) => s.correct >= 10 },
+    { id: 'topic', name: 'خلّص موضوع كامل', hint: 'خلّص أي موضوع من أوله لآخره', test: (s) => s.topicsDone.length >= 1 },
+    { id: 'streak7', name: '7 أيام متتالية', hint: 'حل التحدي اليومي 7 أيام ورا بعض', test: () => (Number(dailyState().streak) || 0) >= 7 },
+    { id: 'q100', name: '100 سؤال', hint: 'جاوب 100 سؤال في الكويز أو التحدي', test: (s) => s.answered >= 100 },
+    { id: 'alltopics', name: 'لف على كل المواضيع', hint: 'جرّب كل المواضيع السبعة', test: (s) => s.topicsTried.length >= QUIZ_TOPICS.length },
+    { id: 'perfect', name: 'علامة كاملة', hint: 'خلّص موضوع من غير ولا غلطة', test: (s) => s.perfect >= 1 },
+    { id: 'cert', name: 'أول شهادة', hint: 'افتح الشهادة', test: () => certUnlocked() }
+];
+
+function meBadges() {
+    const stats = meStats();
+    return BADGES.map((badge) => ({ id: badge.id, name: badge.name, hint: badge.hint, on: badge.test(stats) }));
+}
+
+function renderAchievements() {
+    const box = $('#achievements');
+    if (!box) return;
+    const stats = meStats();
+    const badges = meBadges();
+    const on = badges.filter((b) => b.on).length;
+    box.innerHTML =
+        '<h3 class="block-title">النقاط والشارات</h3>' +
+        '<div class="ach-head">' +
+            '<div class="ach-stat"><b>' + stats.points + '</b><span>نقطة</span></div>' +
+            '<div class="ach-stat"><b>' + stats.correct + '</b><span>إجابة صح</span></div>' +
+            '<div class="ach-stat"><b>' + stats.answered + '</b><span>سؤال اتجاوب</span></div>' +
+            '<div class="ach-stat"><b>' + on + '/' + badges.length + '</b><span>شارة</span></div>' +
+        '</div>' +
+        '<div class="ach-grid">' + badges.map((badge) => (
+            '<div class="ach-card' + (badge.on ? ' is-on' : ' is-locked') + '">' +
+                '<b>' + esc(badge.name) + '</b>' +
+                '<span>' + (badge.on ? 'اتفتحت' : esc(badge.hint)) + '</span>' +
+            '</div>'
+        )).join('') + '</div>';
+}
+
+/* ---------------------- الشهادة ---------------------- */
+
+function certUnlocked() {
+    const stats = meStats();
+    if (stats.answered >= 50) return true;
+    return meAttempts().some((item) => item.total >= 5 && (item.score / item.total) >= 0.7);
+}
+
+function certName() {
+    const saved = quizGet(STORE_KEYS.name, '');
+    return (typeof saved === 'string' && saved.trim()) ? saved.trim() : 'مهاب الجوكر';
+}
+
+function certAccuracy() {
+    const stats = meStats();
+    if (!stats.answered) return 0;
+    return Math.round((stats.correct / stats.answered) * 100);
+}
+
+function drawCertificate(canvas) {
+    const dpr = 2;
+    const width = 1000;
+    const height = 700;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+
+    ctx.fillStyle = '#05080a';
+    ctx.fillRect(0, 0, width, height);
+
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, '#0a1a12');
+    grad.addColorStop(1, '#05080a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = '#22ff88';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(26, 26, width - 52, height - 52);
+    ctx.strokeStyle = 'rgba(34,255,136,0.35)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(40, 40, width - 80, height - 80);
+
+    ctx.fillStyle = '#8dffc4';
+    ctx.font = 'bold 26px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('مهاب جوكر', width / 2, 105);
+
+    ctx.fillStyle = '#22ff88';
+    ctx.font = 'bold 52px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('شهادة إتمام', width / 2, 180);
+
+    ctx.fillStyle = '#d8ffe9';
+    ctx.font = '24px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('بتتشهد إن', width / 2, 240);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 44px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText(certName(), width / 2, 305);
+
+    ctx.fillStyle = '#d8ffe9';
+    ctx.font = '24px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('خلص تحديات تطبيق مهاب جوكر في أمن المعلومات', width / 2, 355);
+
+    const stats = meStats();
+    ctx.fillStyle = '#8dffc4';
+    ctx.font = 'bold 26px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('النقاط: ' + stats.points, width / 2, 425);
+    ctx.fillText('نسبة الإجابات الصح: ' + certAccuracy() + '%', width / 2, 470);
+    ctx.fillText('عدد الأسئلة اللي اتجاوبت: ' + stats.answered, width / 2, 515);
+
+    ctx.fillStyle = '#74a189';
+    ctx.font = '20px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('التاريخ: ' + dayKey(), width / 2, 575);
+
+    ctx.fillStyle = '#0f7a44';
+    ctx.font = '17px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('اتعمل على تطبيق مهاب جوكر — تعليم وحماية بس', width / 2, 630);
+}
+
+function renderCert() {
+    const box = $('#cert');
+    if (!box) return;
+    const unlocked = certUnlocked();
+    box.innerHTML =
+        '<h3 class="block-title">الشهادة</h3>' +
+        '<div class="cert-card' + (unlocked ? '' : ' is-locked') + '">' +
+            (unlocked
+                ? '<canvas class="cert-canvas" id="cert-canvas" aria-label="شهادة إتمام"></canvas>' +
+                  '<label class="cert-label" for="cert-name">الاسم على الشهادة</label>' +
+                  '<input class="cert-input" id="cert-name" type="text" maxlength="28" value="' + esc(certName()) + '">' +
+                  '<div class="cert-actions">' +
+                      '<button class="btn btn-primary" type="button" data-cert-download>نزّل الشهادة PNG</button>' +
+                  '</div>'
+                : '<p class="cert-locked">الشهادة بتتفتح لما تجاوب 50 سؤال، أو تاخد 70% أو أكتر في موضوع كامل.</p>' +
+                  '<p class="cert-progress">جاوبت ' + meStats().answered + ' سؤال لحد دلوقتي.</p>') +
+        '</div>';
+
+    if (!unlocked) return;
+    const canvas = $('#cert-canvas');
+    if (canvas) drawCertificate(canvas);
+}
+
+/* ---------------------- الترتيب المحلي ---------------------- */
+
+function renderBoard() {
+    const box = $('#board');
+    if (!box) return;
+    const attempts = meAttempts();
+    if (!attempts.length) {
+        box.innerHTML =
+            '<h3 class="block-title">ترتيبك المحلي</h3>' +
+            '<div class="board-card"><p class="muted">لسه مفيش محاولات. خلّص أي موضوع في الكويز وهتلاقي ترتيبك هنا.</p></div>';
+        return;
+    }
+    const sorted = attempts.slice().sort((a, b) => (b.pct - a.pct) || (b.score - a.score)).slice(0, 10);
+    const best = {};
+    attempts.forEach((item) => {
+        const label = quizTopicLabel(item.t);
+        if (!best[label] || item.pct > best[label].pct) best[label] = item;
+    });
+
+    box.innerHTML =
+        '<h3 class="block-title">ترتيبك المحلي</h3>' +
+        '<div class="board-card">' +
+            '<table class="board-table">' +
+                '<thead><tr><th>#</th><th>الموضوع</th><th>النتيجة</th><th>التاريخ</th></tr></thead>' +
+                '<tbody>' + sorted.map((item, i) => (
+                    '<tr><td>' + (i + 1) + '</td>' +
+                    '<td>' + esc(quizTopicLabel(item.t)) + '</td>' +
+                    '<td>' + item.score + '/' + item.total + ' (' + item.pct + '%)</td>' +
+                    '<td>' + esc(item.date) + '</td></tr>'
+                )).join('') + '</tbody>' +
+            '</table>' +
+            '<p class="board-best">أفضل نتيجة في كل موضوع: ' +
+                Object.keys(best).map((label) => esc(label) + ' ' + best[label].score + '/' + best[label].total).join(' · ') +
+            '</p>' +
+        '</div>';
+}
+
+/* ---------------------- التذكير اليومي ---------------------- */
+
+function notifState() {
+    const saved = quizGet(STORE_KEYS.notif, {});
+    return Object.assign({ on: false, shown: '' }, saved || {});
+}
+
+function notifSupported() {
+    return 'Notification' in window && 'serviceWorker' in navigator;
+}
+
+function renderNotify() {
+    const box = $('#notify');
+    if (!box) return;
+    const state = notifState();
+    const permission = notifSupported() ? Notification.permission : 'unsupported';
+    let note;
+    if (!notifSupported()) {
+        note = 'المتصفح ده مش بيدعم الإشعارات.';
+    } else if (permission === 'denied') {
+        note = 'الإشعارات مرفوضة من إعدادات المتصفح. لازم تسمح بيها من إعدادات الموقع الأول.';
+    } else if (state.on) {
+        note = 'التذكير شغال. هيوصلك إشعار الساعة 8 بالليل لو التطبيق مفتوح في الخلفية.';
+    } else {
+        note = 'شغّل تذكير يومي بسيط بموعد تحدّي النهاردة.';
+    }
+    box.innerHTML =
+        '<h3 class="block-title">التذكير اليومي</h3>' +
+        '<div class="notify-card">' +
+            '<p class="muted">' + esc(note) + '</p>' +
+            '<button class="btn ' + (state.on ? 'btn-ghost' : 'btn-primary') + '" type="button" data-notif-toggle>' +
+                (state.on ? 'اقفل التذكير' : 'شغّل التذكير اليومي') +
+            '</button>' +
+            '<p class="notify-note">بصراحة: ده مش إشعار مضمون زي تطبيقات الموبايل. من غير سيرفر push، الإشعار بيطلع بس والتطبيق مفتوح (ولو في الخلفية) وقت الميعاد. لو التطبيق مقفول تمامًا، مش هيوصلك.</p>' +
+        '</div>';
+}
+
+function notifToggle() {
+    if (!notifSupported()) return;
+    const state = notifState();
+    if (state.on) {
+        quizSet(STORE_KEYS.notif, { on: false, shown: state.shown });
+        renderNotify();
+        return;
+    }
+    Notification.requestPermission().then((permission) => {
+        if (permission === 'granted') {
+            quizSet(STORE_KEYS.notif, { on: true, shown: '' });
+        }
+        renderNotify();
+    }).catch(() => renderNotify());
+}
+
+function notifTick() {
+    const state = notifState();
+    if (!state.on || !notifSupported() || Notification.permission !== 'granted') return;
+    const now = new Date();
+    const today = dayKey();
+    if (now.getHours() < 20) return;
+    if (state.shown === today) return;
+    navigator.serviceWorker.ready.then((reg) => {
+        reg.showNotification('مهاب جوكر', {
+            body: dailyDoneToday() ? 'تحدّي النهاردة خلص — بكرة فيه 5 أسئلة جديدة.' : 'تحدّي النهاردة مستنيك: 5 أسئلة.',
+            icon: 'icons/icon-192.png',
+            badge: 'icons/icon-192.png',
+            tag: 'joker-daily'
+        });
+        quizSet(STORE_KEYS.notif, { on: true, shown: today });
+    }).catch(() => {});
+}
+
+/* ---------------------- الرندر الكلي للقسم ---------------------- */
+
+function renderMe() {
+    renderDaily();
+    renderAchievements();
+    renderCert();
+    renderBoard();
+    renderNotify();
+}
+
+function initMe() {
+    renderMe();
+    if (dailyTick) window.clearInterval(dailyTick);
+    dailyTick = window.setInterval(() => {
+        const meView = document.getElementById('view-me');
+        if (meView && meView.classList.contains('is-on') && dailyScreen !== 'run') renderDaily();
+        notifTick();
+    }, 1000);
+
+    const daily = $('#daily');
+    if (daily) {
+        daily.addEventListener('click', (event) => {
+            if (event.target.closest('[data-daily-start]')) {
+                dailyScreen = 'run';
+                dailyIndex = 0;
+                dailyScore = 0;
+                dailyAnswered = false;
+                renderDaily();
+                return;
+            }
+            const next = event.target.closest('[data-daily-next]');
+            if (next) {
+                if (dailyIndex + 1 >= DAILY_COUNT) {
+                    dailySave(dailyScore);
+                    dailyScreen = 'result';
+                } else {
+                    dailyIndex += 1;
+                    dailyAnswered = false;
+                }
+                renderDaily();
+                return;
+            }
+            const opt = event.target.closest('[data-daily-opt]');
+            if (!opt || dailyAnswered) return;
+            dailyAnswered = true;
+            const item = dailyQuestions()[dailyIndex];
+            const chosen = Number(opt.dataset.dailyOpt);
+            const right = chosen === item.answer;
+            if (right) dailyScore += 1;
+            meBump(right);
+            Array.prototype.forEach.call(daily.querySelectorAll('[data-daily-opt]'), (btn) => {
+                const i = Number(btn.dataset.dailyOpt);
+                btn.disabled = true;
+                if (i === item.answer) btn.classList.add('is-right');
+                else if (i === chosen) btn.classList.add('is-wrong');
+            });
+            const fb = $('#daily-fb', daily);
+            if (fb) {
+                fb.innerHTML =
+                    '<p class="fb-line ' + (right ? 'ok' : 'no') + '">' + (right ? 'صح' : 'غلط') + '</p>' +
+                    '<p class="fb-why">' + esc(item.why) + '</p>' +
+                    '<button class="btn btn-primary" type="button" data-daily-next>' +
+                        (dailyIndex + 1 >= DAILY_COUNT ? 'شوف النتيجة' : 'السؤال اللي بعده') +
+                    '</button>';
+            }
+            renderAchievements();
+        });
+    }
+
+    const cert = $('#cert');
+    if (cert) {
+        cert.addEventListener('input', (event) => {
+            if (event.target.id !== 'cert-name') return;
+            quizSet(STORE_KEYS.name, event.target.value);
+            const canvas = $('#cert-canvas');
+            if (canvas) drawCertificate(canvas);
+        });
+        cert.addEventListener('click', (event) => {
+            if (!event.target.closest('[data-cert-download]')) return;
+            const canvas = $('#cert-canvas');
+            if (!canvas) return;
+            const link = document.createElement('a');
+            link.download = 'mohab-joker-certificate.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    }
+
+    const notify = $('#notify');
+    if (notify) {
+        notify.addEventListener('click', (event) => {
+            if (event.target.closest('[data-notif-toggle]')) notifToggle();
+        });
+    }
+}
+
+/* ---------------------- التثبيت على الشاشة ---------------------- */
+
+let installPrompt = null;
+let installedAlready = false;
+
+function installHintText() {
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(ua)) {
+        return 'على الآيفون: افتح الصفحة في سفاري، دوس على زرار المشاركة (المربع اللي فوقه سهم)، وبعدين «إضافة إلى الشاشة الرئيسية».';
+    }
+    if (/Android/i.test(ua)) {
+        return 'على أندرويد في كروم: دوس على النقط التلاتة (⋮) فوق على اليمين، وبعدين «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».';
+    }
+    return 'على الكمبيوتر في كروم أو إيدج: دوس على أيقونة التثبيت (شكل شاشة صغيرة) جنب عنوان الصفحة، أو من القائمة اختار «تثبيت».';
+}
+
+function initInstall() {
+    const button = $('#install-btn');
+    const hint = $('#install-hint');
+    if (!button) return;
+
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (standalone || installedAlready) {
+        button.hidden = true;
+        if (hint) hint.hidden = true;
+        return;
+    }
+    button.hidden = false;
+
+    button.addEventListener('click', () => {
+        const showHint = () => {
+            const box = document.getElementById('install-hint');
+            if (!box) return;
+            box.textContent = installHintText();
+            box.hidden = false;
+        };
+
+        if (!installPrompt) {
+            showHint();
+            return;
+        }
+
+        try {
+            const promptEvent = installPrompt;
+            installPrompt = null;
+            promptEvent.prompt();
+            // لو المتصفح مبعتش رد في ثانية ونص، بنعرض التعليمات اليدوية بدل ما الزرار يبان مش شغال
+            const timer = window.setTimeout(showHint, 1600);
+            Promise.resolve(promptEvent.userChoice)
+                .then((choice) => {
+                    window.clearTimeout(timer);
+                    if (choice && choice.outcome === 'accepted') {
+                        button.hidden = true;
+                    } else {
+                        showHint();
+                    }
+                })
+                .catch(() => {
+                    window.clearTimeout(timer);
+                    showHint();
+                });
+        } catch (error) {
+            installPrompt = null;
+            showHint();
+        }
+    });
+}
+
+function initInstallEvents() {
+    window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        installPrompt = event;
+    });
+    window.addEventListener('appinstalled', () => {
+        installedAlready = true;
+        installPrompt = null;
+        const button = $('#install-btn');
+        const hint = $('#install-hint');
+        if (button) button.hidden = true;
+        if (hint) hint.hidden = true;
+    });
+}
+
+/* ---------------------- حالة الشبكة ---------------------- */
+
+function initNetwork() {
+    const bar = $('#offline-bar');
+    if (!bar) return;
+    const update = () => { bar.hidden = navigator.onLine; };
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    update();
+}
+
+function initExtras() {
+    initInstallEvents();
+    initInstall();
+    initNetwork();
+    initMe();
+}
+
 /* ---------------------- التشغيل ---------------------- */
 
 renderCounts();
@@ -3367,5 +4018,6 @@ initQuiz();
 initGlossary();
 renderPath();
 initTabs();
+initExtras();
 initLock();
 initServiceWorker();
