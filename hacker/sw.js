@@ -1,5 +1,5 @@
 // كاش خاص بتطبيق «مهاب جوكر» لوحده، عشان ميتلخبطش مع كاش الستور ولا البروفايل.
-const CACHE = 'mohab-joker-hacker-v5';
+const CACHE = 'mohab-joker-hacker-v7';
 const ASSETS = [
     './',
     './index.html',
@@ -8,7 +8,10 @@ const ASSETS = [
     './manifest.webmanifest',
     './icons/icon-192.png',
     './icons/icon-512.png',
-    './icons/maskable-512.png'
+    './icons/maskable-512.png',
+    './img/stories-mask.webp',
+    './img/attacks-shield.webp',
+    './img/train-card.webp'
 ];
 
 self.addEventListener('install', (event) => {

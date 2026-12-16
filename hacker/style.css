@@ -826,3 +826,50 @@ body.locked .crt {
 .lock .lock-help { background: rgba(255, 59, 75, 0.05); }
 .lock .lock-help:hover { background: rgba(255, 59, 75, 0.11); border-color: var(--acc); color: var(--acc); }
 .lock .lock-help:focus-visible { outline-color: rgba(255, 59, 75, 0.45); }
+
+
+/* ============================================================
+   خلفيات الأقسام: المقنّع ورا «الاختراقات»، والدرع والمفتاح ورا «الهجمات»
+   (الصور مش بتتحمّل غير لما القسم يتفتح، لأن القسم المخفي مش بيترسم)
+   ============================================================ */
+
+#view-stories::before,
+#view-attacks::before,
+#view-train::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-position: center 26%;
+    background-size: cover;
+}
+
+#view-stories::before {
+    background-image:
+        linear-gradient(180deg, rgba(4, 10, 7, 0.80) 0%, rgba(4, 10, 7, 0.70) 42%, rgba(4, 10, 7, 0.88) 100%),
+        url("img/stories-mask.webp");
+}
+
+#view-attacks::before {
+    background-image:
+        linear-gradient(180deg, rgba(4, 10, 7, 0.80) 0%, rgba(4, 10, 7, 0.72) 42%, rgba(4, 10, 7, 0.88) 100%),
+        url("img/attacks-shield.webp");
+}
+
+#view-train::before {
+    background-image:
+        linear-gradient(180deg, rgba(4, 10, 7, 0.86) 0%, rgba(4, 10, 7, 0.80) 42%, rgba(4, 10, 7, 0.90) 100%),
+        url("img/train-card.webp");
+}
+
+/* الكروت بتبقى شفافة شوية عشان الخلفية تبان من وراها والنص يفضل مقروء */
+#view-stories .story,
+#view-attacks .attack,
+#view-train .platform,
+#view-train .note {
+    background: linear-gradient(180deg, rgba(10, 26, 18, 0.94), rgba(8, 18, 12, 0.96));
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
