@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الجوكر الأبيض</title>
+<meta name="description" content="الجوكر الأبيض — ببني بوتات على تليجرام بتفهم مصري وبتخلص الشغل اللي بيتكرر كل يوم.">
+<meta name="theme-color" content="#0b0a0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الجوكر الأبيض">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="file-card">
+
+    <!-- خلفية المشهد: زينة بس، مفيش فيها نص يتقري -->
+    <div class="jk-scene" aria-hidden="true">
+        <div class="jk-scene-photo">
+            <picture>
+                <source media="(max-width: 767px)" srcset="photos/scene-mobile.webp">
+                <img src="photos/scene-desktop.webp" alt="" decoding="async">
+            </picture>
+        </div>
+        <span class="jk-scene-fog"></span>
+        <span class="jk-scene-vignette"></span>
+    </div>
+    <div class="jk-rain" aria-hidden="true"><canvas id="jk-rain-canvas"></canvas></div>
+
+    <section class="jk-hero">
+        <svg class="jk-hero-star" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 0 61.5 38.5 100 50 61.5 61.5 50 100 38.5 61.5 0 50 38.5 38.5Z" fill="currentColor"/></svg>
+        <div class="jk-bigcard" aria-hidden="true">
+            <span class="jk-bigcard-index"><b>J</b><svg class="jk-bigcard-tiny" viewBox="0 0 100 100" focusable="false"><path d="M50 0 61.5 38.5 100 50 61.5 61.5 50 100 38.5 61.5 0 50 38.5 38.5Z" fill="currentColor"/></svg></span>
+            <svg class="jk-bigcard-pip" viewBox="0 0 100 100" focusable="false"><path d="M50 0 61.5 38.5 100 50 61.5 61.5 50 100 38.5 61.5 0 50 38.5 38.5Z" fill="currentColor"/></svg>
+            <span class="jk-bigcard-index is-flip"><b>J</b><svg class="jk-bigcard-tiny" viewBox="0 0 100 100" focusable="false"><path d="M50 0 61.5 38.5 100 50 61.5 61.5 50 100 38.5 61.5 0 50 38.5 38.5Z" fill="currentColor"/></svg></span>
+        </div>
+        <div class="jk-hero-top">
+            <div class="jk-mark" aria-hidden="true">
+                <span>J</span>
+                <svg class="jk-mark-pip" viewBox="0 0 100 100" focusable="false"><path d="M50 0 61.5 38.5 100 50 61.5 61.5 50 100 38.5 61.5 0 50 38.5 38.5Z" fill="currentColor"/></svg>
+            </div>
+            <p class="jk-kicker">القاهرة · بوتات تليجرام</p>
+        </div>
+        <div class="jk-hero-main">
+            <h1 class="jk-name">الجوكر<br>الأبيض</h1>
+            <p class="jk-tagline">ببني بوتات بتشتغل بدالك.</p>
+        </div>
+        <div class="jk-hero-foot">
+            <span class="jk-handle">@MOHAB_EL_JOKER</span>
+            <button type="button" class="jk-sound" id="jk-sound" aria-pressed="true" aria-label="كتم موسيقى الصفحة" title="كتم الموسيقى">
+                <svg class="jk-icon-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3.5 9.5h3.2L11 6.2v11.6l-4.3-3.3H3.5z" fill="currentColor" stroke="none"/>
+                    <path d="M14.6 9.2a4.2 4.2 0 0 1 0 5.6"/>
+                    <path d="M17.4 6.6a8 8 0 0 1 0 10.8"/>
+                </svg>
+                <svg class="jk-icon-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3.5 9.5h3.2L11 6.2v11.6l-4.3-3.3H3.5z" fill="currentColor" stroke="none"/>
+                    <path d="M15.4 9.6l4.2 4.8M19.6 9.6l-4.2 4.8"/>
+                </svg>
+            </button>
+            <span class="jk-scroll">انزل تحت</span>
+        </div>
+    </section>
+
+    <section class="jk-section">
+        <div class="jk-head">
+            <p class="jk-label"><svg class="jk-pip" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 0 61.5 38.5 100 50 61.5 61.5 50 100 38.5 61.5 0 50 38.5 38.5Z" fill="currentColor"/></svg>عني</p>
+            <h2 class="jk-h2">مين الجوكر الأبيض؟</h2>
+        </div>
+        <div class="jk-body">
+            <p class="jk-p">اسمي الجوكر الأبيض. ببني بوتات على تليجرام بتفهم مصري، وبتخلص الشغل اللي بيتكرر كل يوم.</p>
+            <p class="jk-p">الشغل بسيط في شكله: بوت تفتحه، تدوس زرار، وتلاقي اللي انت عايزه خلص. عندي <span id="jk-bot-count">7</span> بوتات على تليجرام، وتقدر تجرب اللي يناسبك من الصفحة دي.</p>
+        </div>
+    </section>
+
+    <section class="jk-section">
+        <div class="jk-head">
+            <p class="jk-label"><svg class="jk-pip" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 0 61.5 38.5 100 50 61.5 61.5 50 100 38.5 61.5 0 50 38.5 38.5Z" fill="currentColor"/></svg>اختار</p>
+            <h2 class="jk-h2">أنهي بوت يناسبك؟</h2>
+        </div>
+        <div class="jk-body">
+            <p class="jk-p jk-hint">دوس على أي كارت، وشوف البوت بيعمل إيه.</p>
+            <div class="jk-cards" id="jk-cards"></div>
+            <div class="jk-result" id="jk-result" aria-live="polite">
+                <p class="jk-result-empty">لسه مختارتيش. دوس على كارت فوق، والتفاصيل هتظهر هنا.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="jk-section jk-contact">
+        <div class="jk-head">
+            <p class="jk-label"><svg class="jk-pip" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 0 61.5 38.5 100 50 61.5 61.5 50 100 38.5 61.5 0 50 38.5 38.5Z" fill="currentColor"/></svg>تليجرام</p>
+            <h2 class="jk-h2">كلمني</h2>
+        </div>
+        <div class="jk-body">
+            <p class="jk-p">لو محتاج بوت لشغلك، أو عندك فكرة عايز تتنفذ، ابعتلي على تليجرام.</p>
+            <p class="jk-handle jk-handle-big">@MOHAB_EL_JOKER</p>
+            <span class="jk-cta">
+                <a class="file-button" data-variant="primary" href="https://t.me/MOHAB_EL_JOKER" target="_blank" rel="noopener">افتح تليجرام<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5 11.5 4.5M11.5 4.5H6M11.5 4.5v5.5"/></svg></a>
+            </span>
+        </div>
+    </section>
+
+    <p class="file-closing">مفيش فورم على الصفحة دي. كل الكلام بيتم على تليجرام.</p>
+</main>
+<script src="app.js" defer></script>
+</body>
+</html>

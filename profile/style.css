@@ -1,0 +1,465 @@
+/* ===== أساس الصفحة — بديل بسيط لأساس المكتبة اللي الصفحة الأصلية كانت شغالة عليه ===== */
+:root {
+    --ds-font-text: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "Noto Sans Arabic", system-ui, sans-serif;
+    --file-font-text: var(--ds-font-text);
+    /* مفيش خطوط مرخّصة هنا: العربي بيرندر بخط الجهاز، زي ما كان في النسخة الأصلية. */
+    --file-font-display: "Noto Sans Arabic", "Noto Kufi Arabic", "Noto Naskh Arabic", -apple-system, system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0;
+    background: #0b0a0c;
+    color: #f3ede6;
+    font-family: var(--file-font-text);
+    -webkit-font-smoothing: antialiased;
+}
+.file-card {
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--file-font-text);
+    font-size: 16px;
+    line-height: 24px;
+    overflow-wrap: break-word;
+}
+@media (min-width: 768px) {
+    .file-card { padding: 32px 40px 56px; }
+}
+.file-closing { margin: 0; }
+
+/* زر على شكل لينك — نفس شكل زر المكتبة اللي الصفحة كانت بتستعمله */
+.file-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 16px;
+    border: 1px solid rgba(243, 237, 230, 0.14);
+    border-radius: 4px;
+    background: #141216;
+    color: #f3ede6;
+    font: inherit;
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    align-self: flex-start;
+    max-width: 100%;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+.file-button svg { flex: none; width: 16px; height: 16px; }
+.jk-sound .jk-icon-off { display: none; }
+.jk-sound.is-off .jk-icon-on { display: none; }
+.jk-sound.is-off .jk-icon-off { display: inline; }
+html, body, #root { margin: 0; min-height: 100%; }
+body { background: #0b0a0c; }
+
+/* The page is a dark card, so it overrides the kit's paper surface and ink. */
+.file-card {
+    --jk-bg: #0b0a0c;
+    --jk-panel: #141216;
+    --jk-line: rgba(243, 237, 230, 0.14);
+    --jk-line-strong: rgba(243, 237, 230, 0.28);
+    --jk-text: #f3ede6;
+    --jk-mute: #9d948f;
+    --jk-red: #e2402f;
+    --jk-cream: #efe4d2;
+    gap: 56px;
+    background: var(--jk-bg);
+    color: var(--jk-text);
+}
+
+.file-card :focus-visible { outline: 2px solid var(--jk-red); outline-offset: 3px; }
+.file-card .file-closing { color: var(--jk-mute); font-size: 12px; line-height: 1.9; }
+
+/* Hero */
+.jk-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    min-height: 560px;
+    padding-block: 4px 2px;
+    overflow: hidden;
+}
+.jk-hero-star {
+    position: absolute;
+    top: -46px;
+    inset-inline-end: -104px;
+    width: 280px;
+    height: 280px;
+    color: var(--jk-red);
+    opacity: 0.05;
+    pointer-events: none;
+    display: none;
+}
+.jk-bigcard { display: none; }
+.jk-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.jk-mark {
+    flex: none;
+    width: 44px;
+    height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0 7px;
+    border: 1px solid var(--jk-line-strong);
+    border-radius: 7px;
+    background: rgba(239, 228, 210, 0.04);
+    color: var(--jk-cream);
+}
+.jk-mark span { font-family: var(--ds-font-text); font-size: 14px; font-weight: 600; line-height: 1; }
+.jk-mark-pip { width: 10px; height: 10px; color: var(--jk-red); }
+.jk-kicker { margin: 0; padding-top: 5px; font-size: 12px; line-height: 1.6; color: var(--jk-mute); text-align: end; }
+.jk-hero-main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-block: auto;
+}
+.jk-name {
+    margin: 0;
+    font-family: var(--file-font-display);
+    font-size: clamp(76px, 24vw, 136px);
+    font-weight: 800;
+    /* الاسم بقى سطرين، فالسطور محتاجة مساحة لنزول الحروف. */
+    line-height: 1.02;
+    color: var(--jk-text);
+}
+.jk-tagline {
+    margin: 0;
+    max-width: 30ch;
+    font-size: clamp(19px, 5vw, 26px);
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--jk-cream);
+}
+.jk-hero-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--jk-line);
+}
+/* Small, quiet control for the page tune. 44px hit area, 19px glyph. */
+.jk-sound {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--jk-line);
+    border-radius: 999px;
+    background: rgba(239, 228, 210, 0.04);
+    color: var(--jk-cream);
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+.jk-sound:hover { border-color: var(--jk-line-strong); background: rgba(239, 228, 210, 0.08); }
+.jk-sound.is-off { color: var(--jk-mute); }
+.jk-sound svg { width: 19px; height: 19px; }
+.jk-handle {
+    font-family: var(--ds-font-text);
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--jk-mute);
+}
+
+/* Sections */
+.jk-section { display: flex; flex-direction: column; gap: 16px; }
+.jk-head { display: flex; flex-direction: column; gap: 14px; }
+.jk-body { display: flex; flex-direction: column; gap: 14px; }
+.jk-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--jk-mute);
+}
+.jk-label::after { content: ""; flex: 1; height: 1px; background: var(--jk-line); }
+.jk-pip { flex: none; width: 9px; height: 9px; color: var(--jk-red); }
+.jk-h2 {
+    margin: 0;
+    font-family: var(--file-font-display);
+    font-size: clamp(28px, 7vw, 40px);
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: normal;
+    color: var(--jk-text);
+}
+.jk-p {
+    margin: 0;
+    max-width: 46ch;
+    font-size: 16px;
+    line-height: 1.95;
+    color: rgba(243, 237, 230, 0.84);
+}
+.jk-hint { font-size: 14px; color: var(--jk-mute); }
+
+/* The picker */
+.jk-cards { display: grid; gap: 12px; margin-top: 4px; }
+.jk-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 44px;
+    padding: 18px 18px 20px;
+    border: 1px solid var(--jk-line);
+    border-radius: 14px;
+    background: var(--jk-panel);
+    color: var(--jk-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+.jk-card:hover { border-color: var(--jk-line-strong); }
+.jk-card.is-on { border-color: var(--jk-red); background: #1a1013; }
+.jk-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.jk-card-tag { font-size: 11px; letter-spacing: 0.08em; color: var(--jk-mute); }
+.jk-card-pip { width: 10px; height: 10px; color: var(--jk-red); }
+.jk-card-name { font-size: 20px; font-weight: 700; line-height: 1.4; }
+.jk-card-line { font-size: 14px; line-height: 1.85; color: rgba(243, 237, 230, 0.66); }
+
+.jk-result {
+    margin-top: 6px;
+    padding: 20px;
+    border: 1px solid var(--jk-line);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.015);
+}
+.jk-result.is-on { border-color: rgba(226, 64, 47, 0.5); background: #150f11; }
+.jk-result-empty { margin: 0; font-size: 14px; line-height: 1.9; color: var(--jk-mute); }
+.jk-result-body { display: flex; flex-direction: column; gap: 12px; animation: jk-rise 280ms ease both; }
+.jk-result-name { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.4; }
+.jk-result-text { margin: 0; font-size: 15px; line-height: 1.9; color: rgba(243, 237, 230, 0.84); }
+@keyframes jk-rise { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .jk-result-body { animation: none; } }
+
+/* Buttons */
+.jk-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.jk-cta .file-button[data-variant="primary"] {
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: var(--jk-red);
+    border-color: var(--jk-red);
+    color: #fff7f3;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: none;
+}
+.jk-cta .file-button[data-variant="primary"]:hover { background: #c8382a; border-color: #c8382a; }
+/* اللينك التاني جنب «افتح البوت»: نفس المقاس بس هادي ومتخطط. */
+.jk-cta .file-button[data-variant="secondary"] {
+    height: 48px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: transparent;
+    border-color: var(--jk-line-strong);
+    color: var(--jk-cream);
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: none;
+}
+.jk-cta .file-button[data-variant="secondary"]:hover { border-color: var(--jk-red); color: var(--jk-red); }
+
+/* Contact */
+.jk-contact {
+    padding: 22px 20px 24px;
+    border: 1px solid var(--jk-line);
+    border-radius: 18px;
+    background: #121014;
+}
+.jk-handle-big { font-size: 15px; letter-spacing: 0.06em; color: var(--jk-cream); }
+
+@media (min-width: 768px) {
+    .file-card { gap: 72px; }
+    .jk-hero { min-height: 620px; padding-block: 8px 6px; }
+    .jk-hero-star { top: -80px; inset-inline-end: -110px; width: 380px; height: 380px; }
+    .jk-p { max-width: 54ch; font-size: 17px; }
+    .jk-cards { grid-template-columns: 1fr 1fr; gap: 16px; }
+    /* Odd counts (three bots, five bots) leave one card alone in its row; let it
+       run the full width so the grid never ends on a half-empty line. */
+    .jk-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .jk-card { padding: 24px 22px 26px; }
+    .jk-result { padding: 26px; }
+    .jk-contact { padding: 32px; }
+}
+
+/* From here the sections take an editorial two-column shape: the label and
+   heading at the start edge, the reading matter beside them. */
+@media (min-width: 900px) {
+    .jk-hero { min-height: 580px; }
+    .jk-hero-main { max-width: 62%; }
+    .jk-mark { display: none; }
+    .jk-hero-star { display: none; }
+    .jk-bigcard {
+        display: block;
+        position: absolute;
+        inset-inline-end: 24px;
+        top: 50%;
+        width: 236px;
+        height: 330px;
+        padding: 0;
+        border: 1px solid rgba(239, 228, 210, 0.26);
+        border-radius: 16px;
+        background: linear-gradient(160deg, rgba(239, 228, 210, 0.07), rgba(239, 228, 210, 0.015));
+        transform: translateY(-50%) rotate(-7deg);
+        pointer-events: none;
+    }
+    .jk-bigcard::before {
+        content: "";
+        position: absolute;
+        inset: 9px;
+        border: 1px solid rgba(239, 228, 210, 0.12);
+        border-radius: 10px;
+    }
+    .jk-bigcard-index {
+        position: absolute;
+        inset-block-start: 18px;
+        inset-inline-start: 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        color: var(--jk-cream);
+    }
+    .jk-bigcard-index.is-flip {
+        inset-block-start: auto;
+        inset-inline-start: auto;
+        inset-block-end: 18px;
+        inset-inline-end: 18px;
+        transform: rotate(180deg);
+    }
+    .jk-bigcard-index b { font-family: var(--ds-font-text); font-size: 15px; font-weight: 600; line-height: 1; }
+    .jk-bigcard-tiny { width: 9px; height: 9px; color: var(--jk-red); }
+    .jk-bigcard-pip {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        width: 74px;
+        height: 74px;
+        margin-block-start: -37px;
+        margin-inline-start: -37px;
+        color: var(--jk-red);
+        opacity: 0.9;
+    }
+    .jk-section { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 8px 56px; align-items: start; }
+    .jk-head { gap: 16px; }
+    .jk-body { gap: 16px; }
+    .jk-h2 { font-size: clamp(26px, 3.2vw, 34px); }
+    .jk-contact { padding: 36px; }
+}
+
+/* الخلفيات كلها بتقعد ورا المحتوى جوه الـ stacking context بتاع الكارت:
+   المشهد (-3) ورا، الكود النازل (-1) قدامه، والمحتوى فوقهم. عشان كده النص
+   والكروت محتفظين بتباينهم زي ما هم. */
+.file-card { position: relative; isolation: isolate; }
+
+.jk-scene {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+/* الصورة بتملا أول الصفحة، وتدرّج تحتها بيدوّبها في لون الكارت نفسه
+   (#0b0a0c) قبل ما المحتوى التاني يبدأ. */
+.jk-scene-photo {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+    right: 0;
+    height: 620px;
+}
+.jk-scene-photo picture { display: block; height: 100%; }
+.jk-scene-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 33% 22%;
+}
+.jk-scene-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(11, 10, 12, 0.66) 0%,
+        rgba(11, 10, 12, 0.2) 15%,
+        rgba(11, 10, 12, 0.08) 36%,
+        rgba(11, 10, 12, 0.5) 68%,
+        rgba(11, 10, 12, 0.9) 88%,
+        #0b0a0c 100%
+    );
+}
+/* ضباب بارد بيدب براحة تحت الصورة. transform بس، مفيش repaint. */
+.jk-scene-fog {
+    position: absolute;
+    inset-block-start: 26%;
+    left: -10%;
+    right: -10%;
+    height: 58%;
+    background:
+        radial-gradient(48% 44% at 22% 58%, rgba(226, 64, 47, 0.08), transparent 72%),
+        radial-gradient(56% 50% at 74% 42%, rgba(198, 198, 208, 0.045), transparent 74%);
+    transform: scale(1.1);
+    animation: jk-drift 130s ease-in-out infinite alternate;
+}
+@keyframes jk-drift {
+    from { transform: scale(1.1) translate3d(0, 0, 0); }
+    to { transform: scale(1.1) translate3d(-2.5%, 1.6%, 0); }
+}
+.jk-scene-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(135% 72% at 50% 20%, transparent 34%, rgba(4, 3, 4, 0.62) 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+    .jk-scene-fog { animation: none; }
+}
+
+/* الكود النازل فوق المشهد، أهدى من الأول عشان الخلفية تبقى هي البطل. */
+.jk-rain {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0.17;
+}
+.jk-rain canvas { display: block; width: 100%; height: 100%; }
+
+@media (max-width: 767px) {
+    .jk-scene-photo { height: 540px; }
+    .jk-scene-photo img { object-position: 36% 12%; }
+    .jk-scene-fog {
+        inset-block-start: 18%;
+        height: 46%;
+        background: radial-gradient(70% 48% at 30% 50%, rgba(226, 64, 47, 0.07), transparent 74%);
+    }
+    .jk-rain { opacity: 0.13; }
+}
+@media (min-width: 768px) {
+    .jk-scene-photo { height: 880px; }
+    .jk-scene-photo img { object-position: 33% 22%; }
+}
