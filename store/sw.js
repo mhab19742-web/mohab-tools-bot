@@ -2,15 +2,15 @@
    index.html: network-first (عشان التحديثات توصل على طول)
    الأيقونات والملفات الثابتة: cache-first
 */
-const CACHE = "white-joker-v3";
+const CACHE = "white-joker-v4";
 const SCOPE = self.registration.scope;
 const SHELL = [
   SCOPE,
   SCOPE + "index.html",
   SCOPE + "manifest.webmanifest",
-  SCOPE + "icons/icon-192.png?v=3",
-  SCOPE + "icons/icon-512.png?v=3",
-  SCOPE + "icons/maskable-512.png?v=3"
+  SCOPE + "icons/icon-joker-192.png",
+  SCOPE + "icons/icon-joker-512.png",
+  SCOPE + "icons/maskable-joker-512.png"
 ];
 
 self.addEventListener("install", e => {
