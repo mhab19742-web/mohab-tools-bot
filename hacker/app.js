@@ -478,7 +478,7 @@ function initLock() {
             window.setTimeout(openApp, 420);
             return;
         }
-        logLines([{ text: '[ !! ] access denied', kind: 'bad' }, { text: 'الكود غلط، جرّب تاني.', kind: 'bad ar' }]);
+        logLines([{ text: '[ !! ] access denied', kind: 'bad' }, { text: 'تواصل مع الجوكر الأكبر علشان تاخد الباسورد', kind: 'bad ar' }]);
         input.value = '';
         if (card) {
             card.classList.remove('is-shaking');
