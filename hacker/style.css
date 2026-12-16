@@ -873,3 +873,255 @@ body.locked .crt {
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
 }
+
+/* ============================================================
+   الأقسام الجديدة: الأدوات، الكويز، القاموس، مسار التعلم
+   ============================================================ */
+
+/* التبويبات بقت أكتر، فبنصغّرها شوية عشان تنزّل في السطر بشكل نضيف */
+.tab {
+    font-size: 12.5px;
+    padding: 8px 12px;
+}
+
+/* الإحصائيات: ٤ خانات في سطر واحد على الموبايل */
+.stats {
+    grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+}
+
+.tool-note {
+    display: block;
+    margin-top: 6px;
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: var(--amber);
+}
+
+/* ---------- الكويز ---------- */
+.quiz {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+    padding: 16px 14px;
+}
+
+.quiz-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--mute);
+    margin-bottom: 8px;
+}
+
+.quiz-score { color: var(--acc); }
+
+.quiz-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(34, 255, 136, 0.12);
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.quiz-bar i {
+    display: block;
+    height: 100%;
+    background: var(--acc);
+    transition: width 0.25s ease;
+}
+
+.quiz-q {
+    margin: 0 0 14px;
+    font-size: 15.5px;
+    line-height: 1.8;
+    color: var(--text);
+}
+
+.quiz-opts { display: grid; gap: 8px; }
+
+.quiz-opt {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--text);
+    background: rgba(34, 255, 136, 0.05);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.quiz-opt:hover:not(:disabled) { border-color: var(--acc); }
+.quiz-opt:disabled { cursor: default; opacity: 0.92; }
+
+.quiz-opt.is-right {
+    border-color: var(--acc);
+    background: rgba(34, 255, 136, 0.16);
+    color: var(--acc);
+}
+
+.quiz-opt.is-wrong {
+    border-color: var(--red, #ff4d5e);
+    background: rgba(255, 77, 94, 0.14);
+    color: #ffb3ba;
+}
+
+.quiz-fb { margin-top: 12px; }
+.quiz-fb:empty { display: none; }
+
+.fb-line {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.fb-line.ok { color: var(--acc); }
+.fb-line.no { color: #ff8a95; }
+
+.fb-why {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: rgba(216, 255, 233, 0.84);
+}
+
+.quiz-result { text-align: center; padding: 6px 0 2px; }
+
+.quiz-final {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--acc);
+}
+
+.quiz-pct {
+    margin: 4px 0 10px;
+    font-size: 13px;
+    color: var(--mute);
+}
+
+.quiz-msg {
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+}
+
+.quiz-best {
+    margin: 0 0 14px;
+    font-size: 11.5px;
+    color: var(--acc-dim);
+}
+
+/* ---------- القاموس ---------- */
+.gsearch { margin: 0 0 12px; }
+
+.gsearch input {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    outline: none;
+}
+
+.gsearch input::placeholder { color: var(--acc-dim); }
+.gsearch input:focus { border-color: var(--acc); }
+
+.gloss { display: grid; gap: 10px; }
+
+.term {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    padding: 12px 13px;
+}
+
+.term h3 {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--acc-soft);
+}
+
+.term .sub {
+    display: block;
+    font-size: 11px;
+    color: var(--mute);
+    direction: ltr;
+    text-align: right;
+    margin-top: 2px;
+}
+
+.term p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.85;
+    color: rgba(216, 255, 233, 0.84);
+}
+
+.empty {
+    font-size: 13px;
+    color: var(--mute);
+    padding: 10px 2px;
+}
+
+/* ---------- مسار التعلم ---------- */
+.path { display: grid; gap: 12px; }
+
+.month {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+    padding: 13px 14px;
+}
+
+.month-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.month-n {
+    font-size: 11px;
+    color: var(--acc);
+    border: 1px solid var(--acc-dim);
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+}
+
+.month h3 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--acc-soft);
+}
+
+.month .bullets { margin-top: 10px; }
+
+.month-src {
+    display: block;
+    margin-top: 10px;
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: var(--acc-dim);
+    text-decoration: none;
+    border-top: 1px dashed var(--line);
+    padding-top: 8px;
+}
+
+.month-src .ms-name {
+    display: block;
+    color: var(--acc-dim);
+    text-align: right;
+    word-break: break-word;
+}
+
+.month-src:hover { color: var(--acc); }

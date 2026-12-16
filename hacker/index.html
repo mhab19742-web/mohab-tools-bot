@@ -75,7 +75,11 @@
         <button class="tab is-on" type="button" data-view="home">الرئيسية</button>
         <button class="tab" type="button" data-view="stories">الاختراقات</button>
         <button class="tab" type="button" data-view="attacks">الهجمات</button>
+        <button class="tab" type="button" data-view="tools">أدوات</button>
         <button class="tab" type="button" data-view="train">تدريب</button>
+        <button class="tab" type="button" data-view="quiz">كويز</button>
+        <button class="tab" type="button" data-view="glossary">قاموس</button>
+        <button class="tab" type="button" data-view="path">مسار</button>
         <button class="tab" type="button" data-view="contact">تواصل</button>
     </nav>
 
@@ -101,7 +105,7 @@
         <section class="view" id="view-attacks" aria-labelledby="attacks-title">
             <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">nmap --explain</span></p>
             <h2 class="h2" id="attacks-title">إزاي الهجوم بيحصل</h2>
-            <p class="lead">دول ١٢ نوع بيغطوا أغلب اللي بيحصل. اقرا كل واحد وشوف ازاي تقفل بابه.</p>
+            <p class="lead">دول ٢٢ نوع بيغطوا أغلب اللي بيحصل. اقرا كل واحد وشوف ازاي تقفل بابه.</p>
             <div class="attacks" id="attacks"></div>
         </section>
 
@@ -117,6 +121,56 @@
                     <li>اتدرّب على أجهزة المنصات أو أجهزة عندك إنت بس. الدخول على جهاز أو حساب مش بتاعك من غير إذن مكتوب جريمة، وفي مصر قانون مكافحة جرائم تقنية المعلومات بيعاقب عليه.</li>
                     <li>مفيش هنا أي أداة هجوم ولا مالوير — القصص والشرح للفهم والحماية.</li>
                     <li>ابدأ من الأساسيات: شبكات، لينكس، ويب. الأدوات بعدين.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="view" id="view-tools" aria-labelledby="tools-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">ls tools/</span></p>
+            <h2 class="h2" id="tools-title">١٠ أدوات</h2>
+            <p class="lead">الأدوات اللي بتبدأ بيها فعلًا، وكل واحدة بسطر بسيط بتعمل إيه.</p>
+            <div class="platforms" id="tools"></div>
+
+            <div class="note">
+                <p class="note-title">قبل ما تنزّل أي أداة</p>
+                <ul class="bullets">
+                    <li>استخدمها على أجهزة إنت مالكها أو في مختبر وهمي بس. أي جهاز أو شبكة مش بتاعتك = جريمة، حتى لو الأداة نفسها قانونية.</li>
+                    <li>مفيش هنا أي أداة لكسر واي فاي حد، ولا برامج تحكم عن بعد، ولا سرقة بيانات، ولا هجمات إغراق.</li>
+                    <li>ابدأ بـVirtualBox وجهاز وهمي، وجرّب فيه براحتك.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="view" id="view-quiz" aria-labelledby="quiz-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">./quiz.sh</span></p>
+            <h2 class="h2" id="quiz-title">اختبر نفسك</h2>
+            <p class="lead">١٥ سؤال، سؤال واحد في المرة، وكل إجابة بتشرح نفسها. أفضل نتيجة بتتخزن على جهازك.</p>
+            <div class="quiz" id="quiz"></div>
+        </section>
+
+        <section class="view" id="view-glossary" aria-labelledby="glossary-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">grep terms.txt</span></p>
+            <h2 class="h2" id="glossary-title">قاموس المصطلحات</h2>
+            <p class="lead">٢٠ مصطلح بتسمعهم كتير، بشرح سطرين بالعربي.</p>
+            <div class="gsearch">
+                <label class="sr-only" for="gsearch">ابحث في القاموس</label>
+                <input id="gsearch" type="search" placeholder="ابحث عن مصطلح…" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="gloss" id="glossary"></div>
+        </section>
+
+        <section class="view" id="view-path" aria-labelledby="path-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">cat roadmap.md</span></p>
+            <h2 class="h2" id="path-title">مسار تعلم ٦ شهور</h2>
+            <p class="lead">خطة من الصفر، شهر ورا شهر، بمصادر مجانية. مش وعود — شغل بسيط كل يوم.</p>
+            <div class="path" id="path"></div>
+
+            <div class="note">
+                <p class="note-title">بصراحة</p>
+                <ul class="bullets">
+                    <li>٦ شهور بيعملوا أساس قوي وفهم حقيقي، مش خبير. الخبرة بتيجي من ساعات تدريب بعدهم.</li>
+                    <li>ساعة كل يوم أحسن من ٨ ساعات يوم الجمعة. التكرار هو اللي بيثبّت.</li>
+                    <li>لو حسيت إنك ضايع، ارجع للشهر اللي قبله. الأساسيات هي اللي بتفضل معاك.</li>
                 </ul>
             </div>
         </section>
