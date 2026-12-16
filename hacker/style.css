@@ -917,7 +917,7 @@ body.locked .crt {
     padding: 8px 12px;
 }
 
-/* الإحصائيات: ٤ خانات في سطر واحد على الموبايل */
+/* الإحصائيات: 4 خانات في سطر واحد على الموبايل */
 .stats {
     grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
 }
@@ -1250,3 +1250,24 @@ body.locked .crt {
 }
 
 .month-src:hover { color: var(--acc); }
+
+/* ============================================================
+   منع السحب-للتحديث (pull-to-refresh) بتاع كروم على الموبايل
+   السكرول نفسه شغال عادي، بس السحب لتحت في أول الصفحة مبيفعّلش ريفريش
+   ============================================================ */
+
+html,
+body {
+    overscroll-behavior-y: contain;
+    overscroll-behavior-x: none;
+}
+
+/* أي كونتينر بيسكرول لوحده كمان */
+.views,
+#views,
+.tabs,
+.quiz,
+.gloss,
+.path {
+    overscroll-behavior: contain;
+}
