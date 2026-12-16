@@ -1,5 +1,5 @@
 // كاش خاص بالصفحة دي لوحدها، عشان ميتلخبطش مع كاش الموقع أو البوت.
-const CACHE = 'white-joker-profile-v1';
+const CACHE = 'white-joker-profile-v2';
 const ASSETS = [
     './',
     './index.html',
@@ -9,9 +9,9 @@ const ASSETS = [
     './photos/scene-desktop.webp',
     './photos/scene-mobile.webp',
     './audio/joker-loop.mp3',
-    './icons/icon-192.png',
-    './icons/icon-512.png',
-    './icons/maskable-512.png'
+    './icons/icon-192.png?v=1',
+    './icons/icon-512.png?v=1',
+    './icons/maskable-512.png?v=1'
 ];
 
 self.addEventListener('install', (event) => {
