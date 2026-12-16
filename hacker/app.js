@@ -2722,15 +2722,36 @@ const ICONS = {
 };
 
 const QUICK = [
-    { view: 'stories', glyph: '☠', title: 'قصص الاختراقات', sub: 'من دودة ١٩٨٨ لتويتر ٢٠٢٠، وإيه الدرس' },
+    { view: 'stories', glyph: '☠', title: 'قصص الاختراقات', sub: 'من دودة ' + STORIES[0].y + ' لـ' + STORIES[STORIES.length - 1].y + '، وإيه الدرس' },
     { view: 'attacks', glyph: '⚡', title: 'إزاي الهجوم بيحصل', sub: 'تصيد، باسوردات، واي فاي، هندسة اجتماعية' },
-    { view: 'tools', glyph: '⌘', title: '١٠ أدوات', sub: 'أدوات التعلم الأساسية واستخدامها الصح' },
+    { view: 'tools', glyph: '⌘', title: TOOLS.length + ' أدوات', sub: 'أدوات التعلم الأساسية واستخدامها الصح' },
     { view: 'train', glyph: '▶', title: 'تدرّب بشكل قانوني', sub: 'منصات تدريب شرعية وتحديات آمنة' },
-    { view: 'quiz', glyph: '?', title: 'اختبر نفسك', sub: '١٥٠ سؤال في ٧ مواضيع بتصحيح فوري' },
-    { view: 'glossary', glyph: '¶', title: 'قاموس المصطلحات', sub: '٢٠ مصطلح أمني بالعربي وشرحهم' },
-    { view: 'path', glyph: '↗', title: 'مسار تعلم', sub: 'خطة ٦ شهور من الصفر بمصادر مجانية' },
+    { view: 'quiz', glyph: '?', title: 'اختبر نفسك', sub: QUIZ.length + ' سؤال في ' + QUIZ_TOPICS.length + ' مواضيع بتصحيح فوري' },
+    { view: 'glossary', glyph: '¶', title: 'قاموس المصطلحات', sub: GLOSSARY.length + ' مصطلح أمني بالعربي وشرحهم' },
+    { view: 'path', glyph: '↗', title: 'مسار تعلم', sub: 'خطة ' + PATH.length + ' شهور من الصفر بمصادر مجانية' },
     { view: 'contact', glyph: '✆', title: 'تواصل معايا', sub: 'تليجرام وروم وقناة واتساب' }
 ];
+
+/* ---------------------- الأرقام في النصوص ---------------------- */
+
+/* أي رقم مكتوب في عنوان أو سطر تعريفي بيتحسب من الداتا نفسها،
+   عشان ميحصلش إن النص يقول رقم والواقع رقم تاني. */
+function renderCounts() {
+    const numbers = {
+        stories: STORIES.length,
+        attacks: ATTACKS.length,
+        platforms: PLATFORMS.length,
+        tools: TOOLS.length,
+        quiz: QUIZ.length,
+        topics: QUIZ_TOPICS.length,
+        glossary: GLOSSARY.length,
+        path: PATH.length
+    };
+    document.querySelectorAll('[data-n]').forEach((node) => {
+        const value = numbers[node.dataset.n];
+        if (typeof value === 'number') node.textContent = String(value);
+    });
+}
 
 /* ---------------------- أدوات صغيرة ---------------------- */
 
@@ -3334,6 +3355,7 @@ function renderPath() {
 
 /* ---------------------- التشغيل ---------------------- */
 
+renderCounts();
 renderStats();
 renderQuick();
 renderStories();
