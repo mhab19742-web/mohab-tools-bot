@@ -1,4 +1,4 @@
-/* بوت جوكر — service worker
+/* الجوكر الأبيض — service worker
    index.html: network-first (عشان التحديثات توصل على طول)
    الأيقونات والملفات الثابتة: cache-first
 */
