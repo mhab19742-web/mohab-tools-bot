@@ -2,7 +2,7 @@ name: cv-bot
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   # الـ push مقصور على ملفات cv-bot بس، عشان تعديلات بوت تاني في نفس الريبو
   # ما تعملش restart لبوت السيرة الذاتية (والـ commit اللي بيعمله البوت نفسه
