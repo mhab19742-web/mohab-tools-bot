@@ -41,7 +41,7 @@ const T = {
     sideAbout:'عن المنصة', sidePrivacy:'سياسة الخصوصية', trailerNote:'تريلر رسمي من يوتيوب — محتاج نت',
     animeCount:'أنمي', epCount:'حلقة', watchedCount:'حلقة اتفرجت',
     shareCard:'شارك كارت', yourRate:'تقييمك', rateIt:'قيّم بالنجوم', dailyTag:'اختيار اليوم', newTitle:'جديد على المنصة',
-    statsTitle:'إحصائياتك', stEps:'حلقة اتفرجت', stDone2:'أنمي خلّصته', stMinutes:'دقيقة مشاهدة', stStreak:'أطول streak (أيام)',
+    statsTitle:'إحصائياتك', stEps:'حلقة اتفرجت', stDone2:'أنمي خلّصته', stMinutes:'دقيقة مشاهدة', stStreak:'أطول سلسلة (أيام)',
     badgesTitle:'إنجازاتك', bFirst:'أول حلقة', bTen:'10 حلقات', bHundred:'100 حلقة', bDone:'أول أنمي خلّصته', bFav:'5 مفضلة', bStreak:'3 أيام ورا بعض',
     cardSaved:'الكارت اتحمّل ✅', sectionsShort:'الأقسام',
   },
