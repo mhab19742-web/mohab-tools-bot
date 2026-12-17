@@ -1,5 +1,5 @@
 // كاش خاص بتطبيق «مهاب جوكر» لوحده، عشان ميتلخبطش مع كاش الستور ولا البروفايل.
-const CACHE = 'mohab-joker-hacker-v30';
+const CACHE = 'mohab-joker-hacker-v31';
 const ASSETS = [
     './',
     './index.html',
@@ -43,17 +43,16 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== self.location.origin) return;
 
     if (request.mode === 'navigate') {
+        // الصفحة نفسها: بنجيبها من الشبكة الأول عشان أي تحديث يبان فورًا،
+        // ولو مفيش نت بنفتح من الكاش (أوفلاين).
         event.respondWith(
-            caches.match('./index.html').then((cached) => {
-                const network = fetch(request)
-                    .then((response) => {
-                        const copy = response.clone();
-                        caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
-                        return response;
-                    })
-                    .catch(() => cached);
-                return cached || network;
-            })
+            fetch(request)
+                .then((response) => {
+                    const copy = response.clone();
+                    caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+                    return response;
+                })
+                .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
         );
         return;
     }
