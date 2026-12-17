@@ -2382,3 +2382,5 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     color: #cfe9dd; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14);
 }
 .path-done-btn.on { color: #04120b; background: #35ff9b; border-color: #35ff9b; font-weight: 700; }
+
+.quiz-fav{margin:0 0 10px;}

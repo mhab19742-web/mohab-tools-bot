@@ -3646,7 +3646,7 @@ function renderStories() {
 function renderAttacks() {
     const box = $('#attacks');
     if (!box) return;
-    box.innerHTML = ATTACKS.map((attack) => (
+    box.innerHTML = ATTACKS.map((attack, index) => (
         '<article class="attack">' +
             '<div class="attack-head">' +
                 '<span class="attack-glyph" aria-hidden="true">' + attack.glyph + '</span>' +
@@ -3657,6 +3657,9 @@ function renderAttacks() {
             '<ul class="bullets">' + attack.how.map((line) => '<li>' + esc(line) + '</li>').join('') + '</ul>' +
             '<p class="sect">تحمي نفسك</p>' +
             '<ul class="bullets check">' + attack.fix.map((line) => '<li>' + esc(line) + '</li>').join('') + '</ul>' +
+            '<button class="fav-btn' + (isFav('attack', index) ? ' is-on' : '') + '" type="button" data-fav-attack="' + index + '">' +
+                (isFav('attack', index) ? '★ محفوظ للمراجعة' : '☆ احفظ للمراجعة') +
+            '</button>' +
         '</article>'
     )).join('');
 }
@@ -4000,6 +4003,9 @@ function renderQuizRun(box) {
         '</div>' +
         '<div class="quiz-bar"><i style="width:' + pct + '%"></i></div>' +
         '<p class="quiz-q">' + esc(item.q) + '</p>' +
+        '<button class="fav-btn quiz-fav' + (isFav('quiz', QUIZ.indexOf(item)) ? ' is-on' : '') + '" type="button" data-fav-quiz="' + QUIZ.indexOf(item) + '">' +
+            (isFav('quiz', QUIZ.indexOf(item)) ? '★ محفوظ' : '☆ احفظ السؤال') +
+        '</button>' +
         '<div class="quiz-opts">' + item.options.map((opt, i) => (
             '<button class="quiz-opt" type="button" data-opt="' + i + '">' + esc(opt) + '</button>'
         )).join('') + '</div>' +
@@ -6246,11 +6252,14 @@ function initStoriesSeg() {
 
 const FAV_KEY = 'mohab-joker-fav';
 
+const FAV_MAP = { story: 'stories', gloss: 'gloss', attack: 'attacks', quiz: 'quiz' };
+
 function favStore() {
     const raw = quizGet(FAV_KEY, null);
-    const safe = { stories: [], gloss: [] };
-    if (raw && Array.isArray(raw.stories)) safe.stories = raw.stories.filter((n) => typeof n === 'number');
-    if (raw && Array.isArray(raw.gloss)) safe.gloss = raw.gloss.filter((n) => typeof n === 'number');
+    const safe = { stories: [], gloss: [], attacks: [], quiz: [] };
+    Object.keys(safe).forEach((key) => {
+        if (raw && Array.isArray(raw[key])) safe[key] = raw[key].filter((n) => typeof n === 'number');
+    });
     return safe;
 }
 
@@ -6260,12 +6269,13 @@ function favSave(store) {
 
 function isFav(kind, index) {
     const store = favStore();
-    return (kind === 'story' ? store.stories : store.gloss).indexOf(index) > -1;
+    const list = store[FAV_MAP[kind] || 'gloss'];
+    return list.indexOf(index) > -1;
 }
 
 function toggleFav(kind, index) {
     const store = favStore();
-    const list = kind === 'story' ? store.stories : store.gloss;
+    const list = store[FAV_MAP[kind] || 'gloss'];
     const at = list.indexOf(index);
     if (at > -1) list.splice(at, 1);
     else list.push(index);
@@ -6285,6 +6295,16 @@ function refreshFavButtons() {
         btn.classList.toggle('is-on', on);
         btn.textContent = on ? '★' : '☆';
     });
+    document.querySelectorAll('[data-fav-attack]').forEach((btn) => {
+        const on = isFav('attack', Number(btn.dataset.favAttack));
+        btn.classList.toggle('is-on', on);
+        btn.textContent = on ? '★ محفوظ للمراجعة' : '☆ احفظ للمراجعة';
+    });
+    document.querySelectorAll('[data-fav-quiz]').forEach((btn) => {
+        const on = isFav('quiz', Number(btn.dataset.favQuiz));
+        btn.classList.toggle('is-on', on);
+        btn.textContent = on ? '★ محفوظ' : '☆ احفظ السؤال';
+    });
 }
 
 function renderFavSheet() {
@@ -6302,8 +6322,18 @@ function renderFavSheet() {
         if (!term) return;
         rows.push({ kind: 'مصطلح', kindKey: 'gloss', index: i, title: term.ar + ' — ' + term.en, sub: term.desc });
     });
+    store.attacks.forEach((i) => {
+        const attack = ATTACKS[i];
+        if (!attack) return;
+        rows.push({ kind: 'درس', kindKey: 'attack', index: i, title: attack.title, sub: attack.sub });
+    });
+    store.quiz.forEach((i) => {
+        const item = QUIZ[i];
+        if (!item) return;
+        rows.push({ kind: 'سؤال', kindKey: 'quiz', index: i, title: item.q, sub: 'الإجابة: ' + item.options[item.answer] });
+    });
     if (!rows.length) {
-        box.innerHTML = '<p class="sheet-empty">مفيش حاجة في المفضلة لسه. دوس ☆ جنب أي قصة أو مصطلح وهو يتسجل هنا.</p>';
+        box.innerHTML = '<p class="sheet-empty">مفيش حاجة في المفضلة لسه. دوس ☆ جنب أي قصة أو درس أو مصطلح أو سؤال وهو يتسجل هنا.</p>';
         return;
     }
     box.innerHTML = rows.map((row) => (
@@ -6525,6 +6555,16 @@ function initSearch() {
         const term = event.target.closest('[data-fav-gloss]');
         if (term) {
             toggleFav('gloss', Number(term.dataset.favGloss));
+            return;
+        }
+        const attackFav = event.target.closest('[data-fav-attack]');
+        if (attackFav) {
+            toggleFav('attack', Number(attackFav.dataset.favAttack));
+            return;
+        }
+        const quizFav = event.target.closest('[data-fav-quiz]');
+        if (quizFav) {
+            toggleFav('quiz', Number(quizFav.dataset.favQuiz));
             return;
         }
         const remove = event.target.closest('[data-fav-remove]');
