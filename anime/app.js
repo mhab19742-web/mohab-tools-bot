@@ -486,7 +486,8 @@ function bindApp() {
     }
   });
   $('#modal').addEventListener('click', (e) => {
-    if (e.target.id === 'modal' || e.target.id === 'modal-x') closeTrailer();
+    // closest عشان لو الضغط وقع على النص/الأيقونة جوه الزرار
+    if (e.target.closest('#modal-x') || e.target.id === 'modal') closeTrailer();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modal').hidden) closeTrailer(); });
 }
