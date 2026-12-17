@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """بوت «السيرة الذاتية» — تيليجرام.
 
-الأسئلة → معاينة مجانية → تحميل PDF مدفوع (فودافون كاش + موافقة يدوية من صاحب البوت).
+الأسئلة → معاينة مجانية → تحميل PDF مدفوع (تحويل على المحفظة + موافقة يدوية من صاحب البوت).
 الحالة كلها متخزنة في data/state.json والـ workflow بيعمل commit ليها بعد كل تشغيل.
 """
 from __future__ import annotations
@@ -131,8 +131,8 @@ T = {
         "btn_restart": "🔄 ابدأ من جديد",
         "btn_back": "🔙 رجوع",
         "edit_menu": "اختار اللي عايز تعدله:",
-        "pay_head": "تحميل الـ PDF بـ {price} جنيه على فودافون كاش 📲\n\n",
-        "pay_number": "رقم المحفظة: {number}\n\nحوّل المبلغ وبعدين ابعت صورة التحويل هنا.",
+        "pay_head": "تحميل الـ PDF بـ {price} جنيه على المحفظة (فودافون كاش / اتصالات كاش) 📲\n\n",
+        "pay_number": "حوّل المبلغ على المحفظة دي: {number}\n\nوبعد التحويل ابعت صورة التحويل هنا.",
         "pay_none": "الدفع مش متظبط لحد دلوقتي. كلّم صاحب البوت وهو هيظبطهولك.",
         "btn_pay_proof": "📤 ابعت صورة التحويل",
         "choose_tpl": "اختار شكل السيرة 👇",
@@ -147,7 +147,7 @@ T = {
             "/start — تعمل سيرة جديدة\n"
             "/cv — تستلم السيرة PDF (لو التحميل مفتوح)\n"
             "/help — المساعدة\n\n"
-            "السيرة والمعاينة مجانًا. تحميل الـ PDF بـ {price} جنيه على فودافون كاش."
+            "السيرة والمعاينة مجانًا. تحميل الـ PDF بـ {price} جنيه على المحفظة (فودافون كاش / اتصالات كاش)."
         ),
         "cv_none": "مفيش سيرة محفوظة ليك. اكتب /start ونبدأ.",
         "cv_locked": "السيرة جاهزة، بس التحميل لسه مقفول. اكتب /start واختار «نزّل PDF» عشان تشوف طريقة الدفع.",
@@ -172,8 +172,8 @@ T = {
         "btn_restart": "🔄 Start over",
         "btn_back": "🔙 Back",
         "edit_menu": "Pick what to edit:",
-        "pay_head": "The PDF costs {price} EGP on Vodafone Cash 📲\n\n",
-        "pay_number": "Wallet number: {number}\n\nSend the amount, then send the transfer screenshot here.",
+        "pay_head": "The PDF costs {price} EGP on a mobile wallet (Vodafone Cash / Etisalat Cash) 📲\n\n",
+        "pay_number": "Send the amount to this wallet number: {number}\n\nThen send the transfer screenshot here.",
         "pay_none": "Payment isn't set up yet. Message the bot owner and they'll sort it out.",
         "btn_pay_proof": "📤 Send the transfer screenshot",
         "choose_tpl": "Pick a design 👇",
@@ -188,7 +188,7 @@ T = {
             "/start — build a new CV\n"
             "/cv — get your CV as PDF (once unlocked)\n"
             "/help — this message\n\n"
-            "The CV and the preview are free. The PDF costs {price} EGP on Vodafone Cash."
+            "The CV and the preview are free. The PDF costs {price} EGP on a mobile wallet (Vodafone Cash / Etisalat Cash)."
         ),
         "cv_none": "No saved CV for you yet. Send /start to begin.",
         "cv_locked": "Your CV is ready, but the download is still locked. Send /start and tap “Download PDF” to see payment.",

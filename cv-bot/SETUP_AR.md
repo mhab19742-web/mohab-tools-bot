@@ -29,7 +29,7 @@ cv-bot/data/state.json
 |---|---|
 | `CV_BOT_TOKEN` | التوكن من BotFather |
 | `OWNER_ID` | رقمك في تيليجرام (من @userinfobot) |
-| `VODAFONE_CASH_NUMBER` | رقم محفظة فودافون كاش |
+| `VODAFONE_CASH_NUMBER` | رقم المحفظة اللي الفلوس توصل عليها (فودافون كاش أو اتصالات كاش). سيب اسم المتغير زي ما هو |
 | `PRICE` | سعر التحميل بالجنيه (مثال: 15) |
 
 ## ٥) اسمح للـ workflow يكتب في الريبو (خطوة مهمة)
