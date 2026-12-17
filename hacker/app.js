@@ -6705,11 +6705,33 @@ function drawShareCard(canvas) {
     ctx.font = '30px system-ui, "Segoe UI", Tahoma, sans-serif';
     ctx.fillText('التاريخ: ' + dayKey(), width / 2, y + 90);
 
-    ctx.fillStyle = '#0f7a44';
-    ctx.font = '28px system-ui, "Segoe UI", Tahoma, sans-serif';
-    ctx.fillText('تعليم وحماية بس — مفيش هنا أي أداة هجوم', width / 2, height - 150);
+    // قناة الجوكر — عشان أي حد يشوف الكارت في ستوري يعرف يوصل
+    ctx.fillStyle = 'rgba(34,255,136,0.10)';
+    ctx.fillRect(120, height - 420, width - 240, 210);
+    ctx.strokeStyle = 'rgba(34,255,136,0.45)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(120, height - 420, width - 240, 210);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#8dffc4';
+    ctx.font = 'bold 34px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('قناة الجوكر', width / 2, height - 362);
+
+    ctx.save();
+    ctx.direction = 'ltr';
     ctx.fillStyle = '#22ff88';
-    ctx.font = 'bold 30px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.font = 'bold 52px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('@mohab_jokr', width / 2, height - 292);
+    ctx.fillStyle = '#8dffc4';
+    ctx.font = 'bold 34px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('t.me/mohab_jokr', width / 2, height - 236);
+    ctx.restore();
+
+    ctx.fillStyle = '#0f7a44';
+    ctx.font = '26px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('تعليم وحماية بس — مفيش هنا أي أداة هجوم', width / 2, height - 150);
+    ctx.fillStyle = '#1f9e63';
+    ctx.font = 'bold 26px system-ui, "Segoe UI", Tahoma, sans-serif';
     ctx.fillText('mohab-tools-bot/hacker', width / 2, height - 100);
 }
 
