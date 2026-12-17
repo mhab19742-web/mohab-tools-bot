@@ -117,6 +117,7 @@ def load_state() -> dict:
     st.setdefault("users", {})
     st.setdefault("payments", [])
     st.setdefault("price", DEFAULT_PRICE)
+    st.setdefault("wallet", "")
     st.setdefault("created_at", now_iso())
     return st
 
@@ -172,6 +173,12 @@ def commit() -> None:
     save_state(STATE)
 
 
+def current_wallet() -> str:
+    """رقم المحفظة: اللي متحفظ في الـ state الأول، وإلا متغير البيئة."""
+    saved = (STATE.get("wallet") or "").strip()
+    return saved or VODAFONE
+
+
 # --------------------------------------------------------------------------- نصوص
 T = {
     "ar": {
@@ -214,6 +221,18 @@ T = {
         "owner_new": "🔔 طلب تحميل جديد\n\nالاسم: {name}\nuser_id: {uid}\nيوزر: {username}\nالطلب رقم: {rid}\n\nللفتح: /unlock {uid}",
         "owner_proof": "📸 بعت دليل تحويل\n\nuser_id: {uid}\nالطلب رقم: {rid}\n\nللفتح: /unlock {uid}",
         "restart_done": "مسحنا اللي فات. نبدأ من الأول:",
+        "owner_help": (
+            "\n\n— أوامر صاحب البوت —\n"
+            "/pending — الطلبات المستنية\n"
+            "/unlock <user_id> — يفتح التحميل لمستخدم\n"
+            "/price <رقم> — سعر التحميل\n"
+            "/wallet <رقم> — رقم المحفظة اللي الفلوس توصل عليه\n"
+            "/stats — الإحصائيات"
+        ),
+        "wallet_set": "تم. رقم المحفظة بقى: {number}",
+        "wallet_show": "رقم المحفظة الحالي: {number}",
+        "wallet_usage": "اكتب: /wallet 01xxxxxxxxx",
+        "wallet_bad": "الرقم مش مظبوط. اكتب: /wallet 01xxxxxxxxx",
     },
     "en": {
         "choose_lang": "Welcome 👋\n\nI'll build you a clean CV you can send to any company.\n\nArabic or English?",
@@ -255,6 +274,18 @@ T = {
         "owner_new": "🔔 New download request\n\nName: {name}\nuser_id: {uid}\nusername: {username}\nrequest: {rid}\n\nTo unlock: /unlock {uid}",
         "owner_proof": "📸 Transfer proof received\n\nuser_id: {uid}\nrequest: {rid}\n\nTo unlock: /unlock {uid}",
         "restart_done": "Cleared. Starting over:",
+        "owner_help": (
+            "\n\n— Owner commands —\n"
+            "/pending — pending requests\n"
+            "/unlock <user_id> — unlock one user\n"
+            "/price <number> — PDF price\n"
+            "/wallet <number> — the wallet number that receives payments\n"
+            "/stats — statistics"
+        ),
+        "wallet_set": "Done. Wallet number is now: {number}",
+        "wallet_show": "Current wallet number: {number}",
+        "wallet_usage": "Send: /wallet 01xxxxxxxxx",
+        "wallet_bad": "That number doesn't look right. Send: /wallet 01xxxxxxxxx",
     },
 }
 
@@ -416,10 +447,11 @@ def _ask(uid: int, u: dict) -> list:
 def _pay_actions(uid: int, u: dict) -> list:
     price = STATE.get("price", DEFAULT_PRICE)
     head = tr(u, "pay_head", price=price)
-    if VODAFONE:
+    wallet = current_wallet()
+    if wallet:
         u["step"] = {"t": "pay"}
         kb = [[(tr(u, "btn_pay_proof"), "pay:proof")], [(tr(u, "btn_back"), "nav:back")]]
-        return [act_text(head + tr(u, "pay_number", number=VODAFONE), kb)]
+        return [act_text(head + tr(u, "pay_number", number=wallet), kb)]
     return [act_text(head + tr(u, "pay_none"), [[(tr(u, "btn_back"), "nav:back")]])]
 
 
@@ -1129,8 +1161,11 @@ async def cmd_start(update, context):
 
 async def cmd_help(update, context):
     uid = _remember(update)
-    await _send(context.bot, uid, [act_text(tr(get_user(uid), "help",
-                                              price=STATE.get("price", DEFAULT_PRICE)))])
+    u = get_user(uid)
+    text = tr(u, "help", price=STATE.get("price", DEFAULT_PRICE))
+    if update.effective_user.id == OWNER_ID:
+        text += tr(u, "owner_help")
+    await _send(context.bot, uid, [act_text(text)])
 
 
 async def cmd_id(update, context):
@@ -1198,6 +1233,28 @@ async def cmd_price(update, context):
     STATE["price"] = int(args[0])
     commit()
     await _send(context.bot, OWNER_ID, [act_text(f"السعر بقى {STATE['price']} جنيه ✅")])
+
+
+async def cmd_wallet(update, context):
+    if update.effective_user.id != OWNER_ID:
+        return
+    u = get_user(OWNER_ID)
+    args = context.args or []
+    raw = " ".join(args).strip()
+    if not raw:
+        wallet = current_wallet()
+        await _send(context.bot, OWNER_ID,
+                    [act_text(tr(u, "wallet_show", number=wallet) if wallet else tr(u, "wallet_usage"))])
+        return
+    digits = _digits(raw)
+    if len(digits) < 8:
+        await _send(context.bot, OWNER_ID, [act_text(tr(u, "wallet_bad"))])
+        return
+    if digits.startswith("20") and len(digits) > 10:
+        digits = "0" + digits[2:]
+    STATE["wallet"] = digits
+    commit()
+    await _send(context.bot, OWNER_ID, [act_text(tr(u, "wallet_set", number=digits))])
 
 
 async def cmd_stats(update, context):
@@ -1270,6 +1327,7 @@ def main() -> None:
     app.add_handler(CommandHandler("pending", cmd_pending))
     app.add_handler(CommandHandler("unlock", cmd_unlock))
     app.add_handler(CommandHandler("price", cmd_price))
+    app.add_handler(CommandHandler("wallet", cmd_wallet))
     app.add_handler(CommandHandler("stats", cmd_stats))
     app.add_handler(CallbackQueryHandler(on_callback))
     app.add_handler(MessageHandler(filters.PHOTO, on_photo))
