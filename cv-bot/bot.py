@@ -22,6 +22,9 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATE_PATH = os.environ.get("STATE_PATH") or os.path.join(BASE_DIR, "data", "state.json")
 BOT_TOKEN = (os.environ.get("BOT_TOKEN") or "").strip()
 VODAFONE = (os.environ.get("VODAFONE_CASH_NUMBER") or "").strip()
+# مفتاح تشفير ملف الحالة. الريبو عام، فالحالة لازم تتخزن مشفّرة.
+# المفتاح = Fernet key (32 بايت base64) جاي من GitHub Secret اسمه STATE_KEY.
+STATE_KEY = (os.environ.get("STATE_KEY") or "").strip()
 
 
 def _int_env(name: str, default: int) -> int:
@@ -51,11 +54,38 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _fernet():
+    """يرجّع كائن Fernet لو المفتاح متظبط، وإلا None."""
+    if not STATE_KEY:
+        return None
+    try:
+        from cryptography.fernet import Fernet
+    except ImportError:
+        LOG.error("مكتبة cryptography مش متسطبة — مش هقدر أفك تشفير الحالة")
+        return None
+    try:
+        return Fernet(STATE_KEY.encode("utf-8"))
+    except Exception as exc:
+        LOG.error("STATE_KEY مش مفتاح Fernet صالح (%s)", type(exc).__name__)
+        return None
+
+
+def _read_state_bytes() -> bytes:
+    with open(STATE_PATH, "rb") as f:
+        return f.read()
+
+
 def load_state() -> dict:
     st = {}
     try:
-        with open(STATE_PATH, encoding="utf-8") as f:
-            st = json.load(f)
+        raw = _read_state_bytes()
+        # الحالة المتخزنة في الريبو مشفّرة (بتبدأ بـgAAAAA من Fernet)
+        if raw[:6] == b"gAAAAA":
+            box = _fernet()
+            if box is None:
+                raise SystemExit("الحالة مشفّرة ومحتاج STATE_KEY صح عشان تتفتح")
+            raw = box.decrypt(raw)
+        st = json.loads(raw.decode("utf-8"))
     except FileNotFoundError:
         LOG.info("state file not found, starting fresh: %s", STATE_PATH)
     except Exception as exc:  # تالف أو مش JSON
@@ -72,9 +102,13 @@ def load_state() -> dict:
 def save_state(st: dict) -> None:
     folder = os.path.dirname(STATE_PATH) or "."
     os.makedirs(folder, exist_ok=True)
+    payload = json.dumps(st, ensure_ascii=False, indent=1, sort_keys=True).encode("utf-8")
+    box = _fernet()
+    if box is not None:
+        payload = box.encrypt(payload)
     tmp = STATE_PATH + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(st, f, ensure_ascii=False, indent=1, sort_keys=True)
+    with open(tmp, "wb") as f:
+        f.write(payload)
     os.replace(tmp, STATE_PATH)
 
 
@@ -1196,8 +1230,8 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     if not BOT_TOKEN:
         raise SystemExit("BOT_TOKEN مش متظبط")
-    LOG.info("state=%s owner=%s price=%s run_minutes=%s", STATE_PATH, OWNER_ID,
-             STATE.get("price"), RUN_MINUTES)
+    LOG.info("state=%s owner=%s price=%s run_minutes=%s encrypt=%s", STATE_PATH, OWNER_ID,
+             STATE.get("price"), RUN_MINUTES, "on" if STATE_KEY else "OFF")
     async def _post_init(application):
         async def _stop_later():
             await asyncio.sleep(max(1, RUN_MINUTES) * 60)

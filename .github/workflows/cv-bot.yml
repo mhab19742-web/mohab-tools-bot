@@ -55,11 +55,21 @@ jobs:
           PRICE: ${{ secrets.PRICE }}
           RUN_MINUTES: "330"
           STATE_PATH: data/state.json
+          STATE_KEY: ${{ secrets.STATE_KEY }}
         run: python bot.py
 
       - name: حفظ البيانات في الريبو
         if: always()
         run: |
+          # الريبو عام: ممنوع نرفع حالة مش مشفّرة فيها بيانات مستخدمين.
+          if [ ! -f cv-bot/data/state.json ]; then
+            echo "مفيش ملف حالة — مش هرفع حاجة"
+            exit 0
+          fi
+          if [ "$(head -c 6 cv-bot/data/state.json)" != "gAAAAA" ]; then
+            echo "الحالة مش مشفّرة (STATE_KEY مش متظبط؟) — مش هرفعها للريبو العام"
+            exit 0
+          fi
           git config user.name "cv-bot"
           git config user.email "cv-bot@users.noreply.github.com"
           git add cv-bot/data/state.json
