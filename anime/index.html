@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#12021c">
 <meta name="description" content="أنمي — مكتبة 50 أنمي بترتيب المشاهدة، تريلر رسمي، وتقدّمك محفوظ">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>أنمي — مكتبتك</title>
@@ -59,7 +60,6 @@
       <span class="brand-txt">أنمي</span>
     </div>
     <div class="top-actions">
-      <button class="chip" id="btn-music" type="button" aria-label="Music" aria-pressed="false">♪</button>
       <button class="chip" id="btn-lang" type="button" aria-label="Language">EN</button>
       <button class="chip" id="btn-theme" type="button" aria-label="Theme">☾</button>
       <button class="chip" id="btn-lock" type="button" aria-label="Lock">🔒</button>
@@ -127,7 +127,8 @@
   </div>
 </div>
 
-<audio id="bg-music" loop preload="none" src="media/ambient.ogg"></audio>
+<!-- الموسيقى: بدّل الملف media/ambient.ogg بملف جديد بنفس الاسم وخلاص -->
+<audio id="bg-music" loop preload="auto" src="media/ambient.ogg"></audio>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

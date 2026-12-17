@@ -2,7 +2,7 @@
 const PASSCODE = '2026';   // ← الباسورد من هنا
 const LS = {
   lang: 'anime:lang', theme: 'anime:theme', fav: 'anime:fav', later: 'anime:later',
-  watched: 'anime:watched', unlocked: 'anime:unlocked', music: 'anime:music'
+  watched: 'anime:watched', unlocked: 'anime:unlocked'
 };
 
 const T = {
@@ -21,7 +21,6 @@ const T = {
     epWatched: 'شوفت', epNot: 'شوفت الحلقة', minutes: '≈ 24 دقيقة',
     progressBar: 'اتفرجت {a} من {b}', trailerNote: 'تريلر رسمي من يوتيوب — محتاج نت',
     langBtn: 'EN', total: 'إجمالي', filterAll: 'الكل',
-    musicOn: 'الموسيقى شغالة — دوس توقفها', musicOff: 'شغّل الموسيقى'
   },
   en: {
     lockSub: 'Your private library — enter the passcode',
@@ -38,7 +37,6 @@ const T = {
     epWatched: 'Watched', epNot: 'Mark watched', minutes: '≈ 24 min',
     progressBar: '{a} of {b} watched', trailerNote: 'Official trailer on YouTube — needs internet',
     langBtn: 'ع', total: 'Total', filterAll: 'All',
-    musicOn: 'Music is on — tap to stop', musicOff: 'Play background music'
   }
 };
 
@@ -101,7 +99,6 @@ function applyLang() {
   $('#title-later').textContent = t('later');
   $('#title-progress').textContent = t('progress');
   $('#btn-lang').textContent = t('langBtn');
-  paintMusic();
   $('#grid-empty').textContent = t('emptySearch');
   $('#empty-fav').textContent = t('emptyFav');
   $('#empty-later').textContent = t('emptyLater');
@@ -281,32 +278,32 @@ function showView(name) {
 }
 
 /* ==================== الموسيقى ==================== */
-const MUSIC_VOLUME = 0.35;
-let musicOn = localStorage.getItem(LS.music) === '1';
-
-function paintMusic() {
-  const b = $('#btn-music');
-  if (!b) return;
-  b.textContent = musicOn ? '♫' : '♪';
-  b.classList.toggle('is-on', musicOn);
-  b.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
-  b.title = musicOn ? t('musicOn') : t('musicOff');
-}
+const MUSIC_VOLUME = 0.35;   // ← مستوى الصوت من هنا
+let musicRetryArmed = false;
 
 function playMusic() {
   const m = $('#bg-music');
   if (!m) return;
   m.volume = MUSIC_VOLUME;
   const p = m.play();
-  if (p && p.catch) p.catch(() => {});
+  if (p && p.catch) p.catch(() => armMusicRetry());
 }
 
-function setMusic(on) {
-  musicOn = on;
-  localStorage.setItem(LS.music, on ? '1' : '0');
-  const m = $('#bg-music');
-  if (on) playMusic(); else if (m) m.pause();
-  paintMusic();
+// لو المتصفح رفض التشغيل التلقائي: أول لمسة على الشاشة تشغّلها
+function armMusicRetry() {
+  if (musicRetryArmed) return;
+  musicRetryArmed = true;
+  const events = ['pointerdown', 'touchstart', 'keydown', 'click'];
+  const tryOnce = () => {
+    const m = $('#bg-music');
+    if (!m) return;
+    m.volume = MUSIC_VOLUME;
+    m.play().then(() => {
+      musicRetryArmed = false;
+      events.forEach((ev) => document.removeEventListener(ev, tryOnce, true));
+    }).catch(() => {});
+  };
+  events.forEach((ev) => document.addEventListener(ev, tryOnce, true));
 }
 
 /* ==================== القفل ==================== */
@@ -321,7 +318,7 @@ function tryUnlock() {
     $('#lock').classList.add('is-open');
     setTimeout(() => {
       $('#lock').hidden = true; $('#app').hidden = false; startBg();
-      if (musicOn) playMusic();
+      playMusic();   // نفس ضغطة فك القفل = user gesture
     }, 420);
   } else {
     $('#lock-msg').textContent = t('lockWrong');
@@ -362,14 +359,13 @@ function startBg() {
       if (m) m.pause();
     } else {
       v.play().catch(() => {});
-      if (musicOn && m) playMusic();
+      playMusic();
     }
   });
 }
 
 /* ==================== ربط الأحداث ==================== */
 function bindApp() {
-  $('#btn-music').addEventListener('click', () => setMusic(!musicOn));
   $('#btn-lang').addEventListener('click', () => {
     state.lang = state.lang === 'ar' ? 'en' : 'ar';
     localStorage.setItem(LS.lang, state.lang);
@@ -456,12 +452,11 @@ function boot() {
   bindLock();
   bindApp();
   applyLang();
-  paintMusic();
   if (sessionStorage.getItem(LS.unlocked) === '1') {
     $('#lock').hidden = true;
     $('#app').hidden = false;
     startBg();
-    if (musicOn) playMusic();
+    playMusic();
   }
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
