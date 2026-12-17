@@ -5190,6 +5190,501 @@ function initSafety() {
     window.addEventListener('hashchange', safetyFromHash);
 }
 
+/* ==================== صندوق الأدوات (دفاعي بالكامل) ==================== */
+
+const CHECK_KEY = 'mohab-joker-checklist';
+
+const CHECK_ITEMS = [
+    'فعّلت التحقق بخطوتين على الإيميل',
+    'كل حساب مهم ليه باسورد مختلف',
+    'مثبّت مدير باسوردات وبستخدمه',
+    'الموبايل والكمبيوتر على آخر تحديث',
+    'راجعت الأجهزة المتصلة بحساباتي وشيلت الغريب',
+    'الباك أب شغال، وفيه نسخة أوفلاين',
+    'قفل الشاشة + تشفير على الموبايل',
+    'باسورد الراوتر اتغير عن الافتراضي',
+    'راجعت صلاحيات التطبيقات على الموبايل',
+    'عارف أبلّغ فين لو حصل تصيّد أو احتيال (البنك/المنصة)'
+];
+
+const PHONE_TYPE_AR = {
+    MOBILE: 'موبايل',
+    FIXED_LINE: 'أرضي',
+    FIXED_LINE_OR_MOBILE: 'أرضي أو موبايل',
+    TOLL_FREE: 'رقم مجاني',
+    PREMIUM_RATE: 'رقم مدفوع',
+    SHARED_COST: 'رقم مشترك التكلفة',
+    VOIP: 'VoIP',
+    PERSONAL_NUMBER: 'رقم شخصي',
+    PAGER: 'بيجر',
+    UAN: 'رقم موحّد',
+    VOICEMAIL: 'بريد صوتي'
+};
+
+const SHORTENERS = ['bit.ly', 't.co', 'tinyurl.com', 'cutt.ly', 'rb.gy', 'is.gd', 'shorturl.at', 'ow.ly', 'goo.gl', 'bit.do', 't.ly', 'rebrand.ly', 's.id', 'tiny.cc', 'lnkd.in', 'trib.al', 'shorte.st', 'adf.ly'];
+
+const RISKY_TLDS = ['zip', 'mov', 'top', 'xyz', 'click', 'link', 'live', 'rest', 'mom', 'cam', 'quest', 'cf', 'tk', 'ml', 'ga', 'gq', 'work', 'loan', 'support', 'zip'];
+
+const BRANDS = ['google.com', 'facebook.com', 'instagram.com', 'whatsapp.com', 'telegram.org', 'paypal.com', 'netflix.com', 'microsoft.com', 'apple.com', 'amazon.com', 'youtube.com', 'tiktok.com', 'binance.com', 'vodafone.com', 'orange.com', 'etisalat.eg', 'instapay.com', 'steampowered.com', 'twitter.com', 'x.com'];
+
+function countryName(region) {
+    try {
+        const dn = new Intl.DisplayNames(['ar'], { type: 'region' });
+        const name = dn.of(region);
+        if (name && name !== region) return name;
+    } catch (err) {
+        /* المتصفح مش داعم Intl.DisplayNames */
+    }
+    return region;
+}
+
+function flagOf(region) {
+    if (!region || region.length !== 2) return '🏳';
+    return String.fromCodePoint(0x1f1e6 + region.charCodeAt(0) - 65, 0x1f1e6 + region.charCodeAt(1) - 65);
+}
+
+function phoneRow(label, value) {
+    if (!value) return '';
+    return '<div class="tr-row"><span class="tr-k">' + esc(label) + '</span><span class="tr-v" dir="ltr">' + esc(value) + '</span></div>';
+}
+
+function phoneCheck() {
+    const input = $('#phone-in');
+    const out = $('#phone-out');
+    if (!input || !out) return;
+    const raw = input.value.trim();
+    if (!raw) {
+        out.innerHTML = '<p class="tr-empty">اكتب رقم الأول.</p>';
+        return;
+    }
+    const lib = window.libphonenumber;
+    if (!lib) {
+        out.innerHTML = '<p class="tr-empty">مكتبة التحقق مش محمّلة. جرّب تحدّث الصفحة.</p>';
+        return;
+    }
+    const region = $('#phone-country') ? $('#phone-country').value : 'EG';
+    let phone = null;
+    try {
+        phone = lib.parsePhoneNumberFromString(raw, region);
+    } catch (err) {
+        phone = null;
+    }
+    if (!phone) {
+        out.innerHTML = '<p class="tr-bad">❌ ده مش رقم صالح. راجع عدد الأرقام أو اكتب الرقم بعلامة + وكود الدولة.</p>';
+        return;
+    }
+    if (!phone.isValid()) {
+        out.innerHTML = '<p class="tr-bad">❌ الرقم مش صالح' + (phone.country ? ' (' + esc(countryName(phone.country)) + ')' : '') + '. يعني عدد الأرقام أو بدايته غلط — مش رقم حقيقي مستخدم.</p>';
+        return;
+    }
+    const country = phone.country || '';
+    const typeKey = phone.getType ? phone.getType() : '';
+    const type = PHONE_TYPE_AR[typeKey] || '';
+    let nat = '';
+    try {
+        nat = phone.formatNational();
+    } catch (err) {
+        nat = '';
+    }
+    out.innerHTML =
+        '<div class="tr-card">' +
+            '<div class="tr-head">' +
+                '<span class="tr-flag" aria-hidden="true">' + flagOf(country) + '</span>' +
+                '<div><b>' + esc(countryName(country)) + '</b><small>' + esc(country) + ' · +' + esc(String(phone.countryCallingCode)) + '</small></div>' +
+                '<span class="tr-ok">رقم صالح</span>' +
+            '</div>' +
+            (type ? phoneRow('نوع الخط', type) : '') +
+            phoneRow('الصيغة الدولية (E.164)', phone.number) +
+            phoneRow('الصيغة الدولية', phone.formatInternational()) +
+            (nat ? phoneRow('الصيغة المحلية', nat) : '') +
+        '</div>' +
+        '<p class="tr-note">البيانات دي من مكتبة libphonenumber (نفس اللي جوجل بتستخدمها). مفيش هنا اسم صاحب الرقم ولا مشغّل — البيانات دي مش متاحة من الرقم نفسه، ومش بنخمّنها.</p>';
+}
+
+function phoneTips() {
+    return '<div class="tr-tips">' +
+        '<p class="tr-tips-t">إزاي تعرف إن رقم مشبوه؟</p>' +
+        '<ul class="bullets">' +
+            '<li>رقم بيبعتلك لينك أو كود تحقق من غير ما إنت طالب حاجة = احتيال، مهما كان مين.</li>' +
+            '<li>أرقام بريفكس غريب أو دولي معروف بالاحتيال (مثل +234, +92, +375) بترنّ وتقفل عشان تتصل تاني وتتكلف.</li>' +
+            '<li>رقم «البنك» اللي بيتصل ويطلب بيانات = مش البنك. البنك مش بيطلب باسورد ولا كود.</li>' +
+            '<li>بص على الصيغة: الرقم المصري المحمول 11 رقم بيبدأ 010/011/012/015. أي حاجة تانية مش محمول مصري.</li>' +
+        '</ul>' +
+        '<p class="tr-tips-t">إزاي تحمي رقمك؟</p>' +
+        '<ul class="bullets">' +
+            '<li>متنشرش رقمك علنًا؛ استخدم رقم تاني للحسابات المهمة لو تقدر.</li>' +
+            '<li>فعّل قفل الشريحة (SIM PIN) عند المشغّل — بيمنع نقل الخط بدون علمك.</li>' +
+            '<li>لو حسيت إن الخط اتسرق: اتصل بالمشغّل فورًا وبلّغ البنك.</li>' +
+        '</ul>' +
+    '</div>';
+}
+
+/* ---------- مولّد باسورد ---------- */
+function suiteGen() {
+    const out = $('#sg-out');
+    if (!out) return;
+    const len = Number($('#sg-len') ? $('#sg-len').value : 16);
+    const upper = $('#sg-upper') ? $('#sg-upper').checked : true;
+    const lower = $('#sg-lower') ? $('#sg-lower').checked : true;
+    const digits = $('#sg-digits') ? $('#sg-digits').checked : true;
+    const symbols = $('#sg-symbols') ? $('#sg-symbols').checked : true;
+    let pool = '';
+    if (upper) pool += 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    if (lower) pool += 'abcdefghijkmnopqrstuvwxyz';
+    if (digits) pool += '23456789';
+    if (symbols) pool += '!@#$%^&*()-_=+[]{}?';
+    if (!pool) {
+        out.textContent = 'اختار نوع واحد على الأقل';
+        return;
+    }
+    const bytes = new Uint32Array(len);
+    window.crypto.getRandomValues(bytes);
+    let pw = '';
+    for (let i = 0; i < len; i += 1) pw += pool[bytes[i] % pool.length];
+    out.textContent = pw;
+    const meter = $('#sg-meter');
+    if (meter && typeof pwCheck === 'function') {
+        const res = pwCheck(pw);
+        meter.textContent = 'القوة: ' + res.label;
+        meter.className = 'pw-label ' + res.cls;
+    }
+}
+
+function suiteCopy() {
+    const out = $('#sg-out');
+    if (!out || !out.textContent) return;
+    const text = out.textContent;
+    const done = () => {
+        const btn = $('#sg-copy');
+        if (btn) {
+            const old = btn.textContent;
+            btn.textContent = 'اتنسخ ✓';
+            window.setTimeout(() => { btn.textContent = old; }, 1500);
+        }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {});
+    } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (err) { /* المتصفح مش سامح */ }
+        document.body.removeChild(ta);
+    }
+}
+
+/* ---------- فحص تسريب الباسورد (k-anonymity) ---------- */
+async function sha1Hex(text) {
+    const data = new TextEncoder().encode(text);
+    const buf = await window.crypto.subtle.digest('SHA-1', data);
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+async function breachCheck() {
+    const input = $('#br-in');
+    const out = $('#br-out');
+    if (!input || !out) return;
+    const value = input.value;
+    if (!value) {
+        out.innerHTML = '<p class="tr-empty">اكتب الباسورد اللي عايز تتأكد منه.</p>';
+        return;
+    }
+    if (!window.crypto || !window.crypto.subtle) {
+        out.innerHTML = '<p class="tr-empty">المتصفح ده مش بيسمح بالفحص من غير اتصال آمن (https).</p>';
+        return;
+    }
+    out.innerHTML = '<p class="tr-empty">بنجهّز الهاش…</p>';
+    let hash = '';
+    try {
+        hash = await sha1Hex(value);
+    } catch (err) {
+        out.innerHTML = '<p class="tr-empty">حصلت مشكلة في حساب الهاش.</p>';
+        return;
+    }
+    const prefix = hash.slice(0, 5);
+    const suffix = hash.slice(5);
+    out.innerHTML = '<p class="tr-empty">بنسأل قاعدة Pwned Passwords عن أول 5 حروف بس (' + prefix + ')…</p>';
+    let text = '';
+    try {
+        const res = await fetch('https://api.pwnedpasswords.com/range/' + prefix, { headers: { 'Add-Padding': 'true' } });
+        if (!res.ok) throw new Error('status ' + res.status);
+        text = await res.text();
+    } catch (err) {
+        out.innerHTML = '<p class="tr-empty">مفيش نت دلوقتي، فالفحص مش هيشتغل. (الباسورد نفسه مش بيتبعت لأي مكان، بس القاعدة محتاجة اتصال.)</p>';
+        return;
+    }
+    let count = 0;
+    text.split('\n').forEach((line) => {
+        const parts = line.trim().split(':');
+        if (parts[0] === suffix) count = Number(parts[1]) || 0;
+    });
+    if (count > 0) {
+        out.innerHTML = '<p class="tr-bad">⚠️ الباسورد ده ظهر في تسريبات معروفة <b>' + count.toLocaleString('en-US') + '</b> مرة. غيّره فورًا في أي حساب بيستخدمه.</p>' +
+            '<p class="tr-note">الفحص ده بيستخدم k-anonymity: بنبعت أول 5 حروف من الهاش بس، والباسورد نفسه مبيتبعتش ولا بيتحفظ.</p>';
+    } else {
+        out.innerHTML = '<p class="tr-ok-line">✅ الباسورد ده مش موجود في قاعدة التسريبات المعروفة. لسه مهم يكون طويل ومختلف لكل حساب.</p>' +
+            '<p class="tr-note">الفحص ده بيستخدم k-anonymity: بنبعت أول 5 حروف من الهاش بس، والباسورد نفسه مبيتبعتش ولا بيتحفظ.</p>';
+    }
+}
+
+/* ---------- فاحص اللينكات (تحليل محلي) ---------- */
+function editDistance(a, b) {
+    const m = a.length;
+    const n = b.length;
+    const row = [];
+    for (let j = 0; j <= n; j += 1) row[j] = j;
+    for (let i = 1; i <= m; i += 1) {
+        let prev = row[0];
+        row[0] = i;
+        for (let j = 1; j <= n; j += 1) {
+            const tmp = row[j];
+            row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+            prev = tmp;
+        }
+    }
+    return row[n];
+}
+
+function linkCheck() {
+    const input = $('#lk-in');
+    const out = $('#lk-out');
+    if (!input || !out) return;
+    let raw = input.value.trim();
+    if (!raw) {
+        out.innerHTML = '<p class="tr-empty">الصق لينك الأول.</p>';
+        return;
+    }
+    if (!/^[a-z]+:\/\//i.test(raw)) raw = 'http://' + raw;
+    let url = null;
+    try {
+        url = new URL(raw);
+    } catch (err) {
+        out.innerHTML = '<p class="tr-bad">❌ اللينك مش مفهوم أصلًا. راجعه.</p>';
+        return;
+    }
+    const flags = [];
+    const host = url.hostname.toLowerCase();
+    const full = url.href;
+    if (url.protocol === 'http:') flags.push(['bad', 'الاتصال مش مشفّر (http مش https) — أي حد على الشبكة يقدر يشوف اللي بتكتبه.']);
+    else flags.push(['ok', 'الاتصال مشفّر (https).']);
+    if (host.indexOf('xn--') > -1) flags.push(['bad', 'الدومين فيه حروف مش عربية/إنجليزية مشفّرة (punycode) — أسلوب شائع لتقليد مواقع.']);
+    if (/[^\x00-\x7F]/.test(host)) flags.push(['bad', 'الدومين فيه حروف غير إنجليزية — ممكن تكون حروف شبه الأصلية (مثال: а بدل a).']);
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) flags.push(['bad', 'الدومين عنوان IP مش اسم موقع — المواقع الحقيقية نادرًا بتعمل كده.']);
+    if (full.indexOf('@') > -1 && full.indexOf('@') < full.indexOf(host) + 8) flags.push(['bad', 'فيه @ في اللينك — حيلة بتخلي المتصفح يروح لدومين تاني غير اللي باين.']);
+    const dots = host.split('.').length - 1;
+    if (dots >= 4) flags.push(['warn', 'عدد نقاط كتير في الدومين (' + (dots + 1) + ' أجزاء) — غالبًا دومين فرعي طويل بيخفي الدومين الحقيقي.']);
+    if (full.length > 110) flags.push(['warn', 'اللينك طويل جدًا — الطول الزيادة بتستخدم لتغطية الدومين الحقيقي.']);
+    const tld = host.split('.').pop();
+    if (RISKY_TLDS.indexOf(tld) > -1) flags.push(['warn', 'امتداد الدومين (.' + tld + ') من الامتدادات اللي بيتستخدمها المحتالين كتير — مش معناه احتيال، بس خد بالك.']);
+    if (SHORTENERS.indexOf(host) > -1) flags.push(['warn', 'ده لينك مختصر — الوجهة الحقيقية مخفية. افتحه من متصفح بيوريك العنوان النهائي أو اسأل اللي بعته.']);
+    const base = host.replace(/^www\./, '');
+    BRANDS.forEach((brand) => {
+        if (base === brand) return;
+        if (base.indexOf(brand) > -1) flags.push(['bad', 'الدومين فيه اسم "' + brand + '" بس هو مش الموقع الرسمي — ده أسلوب تقليد مشهور.']);
+        else if (editDistance(base, brand) === 1) flags.push(['bad', 'الدومين قريب جدًا من "' + brand + '" بحرف واحد — احتمال تقليد عالي.']);
+    });
+    const digitsSwap = base.replace(/0/g, 'o').replace(/1/g, 'l').replace(/3/g, 'e').replace(/5/g, 's');
+    BRANDS.forEach((brand) => {
+        if (base !== brand && digitsSwap === brand) flags.push(['bad', 'الدومين نفس اسم "' + brand + '" بس بأرقام بدل حروف — تقليد واضح.']);
+    });
+    const bad = flags.filter((f) => f[0] === 'bad').length;
+    const warn = flags.filter((f) => f[0] === 'warn').length;
+    const verdict = bad > 0
+        ? ['bad', '⚠️ فيه ' + bad + ' علامة خطر واضحة. متدخلش بياناتك على اللينك ده.']
+        : (warn > 0
+            ? ['warn', 'فيه ' + warn + ' حاجة تستاهل الحذر. لو اللينك جه من حد مش متوقع، متفتحوش.']
+            : ['ok', 'مفيش علامات خطر معروفة في اللينك. ده مش ضمان — لسه بص على الدومين بنفسك قبل أي بيانات.']);
+    out.innerHTML =
+        '<div class="tr-card">' +
+            '<div class="tr-head"><div><b dir="ltr">' + esc(host) + '</b><small dir="ltr">' + esc(url.protocol) + '</small></div></div>' +
+            '<ul class="lk-flags">' + flags.map((f) => (
+                '<li class="lk-' + f[0] + '">' + esc(f[1]) + '</li>'
+            )).join('') + '</ul>' +
+            '<p class="lk-verdict lk-' + verdict[0] + '">' + esc(verdict[1]) + '</p>' +
+        '</div>' +
+        '<p class="tr-note">التحليل ده محلي بالكامل في متصفحك — مفيش لينك بيتبعت لأي سيرفر. وهو تحليل إرشادي، مش حكم نهائي.</p>';
+}
+
+/* ---------- QR ---------- */
+function qrMake() {
+    const input = $('#qr-in');
+    const box = $('#qr-out');
+    if (!input || !box || typeof window.QRCode !== 'function') return;
+    const text = input.value.trim();
+    box.innerHTML = '';
+    if (!text) {
+        box.innerHTML = '<p class="tr-empty">اكتب نص أو لينك الأول.</p>';
+        return;
+    }
+    if (text.length > 900) {
+        box.innerHTML = '<p class="tr-empty">النص طويل جدًا على QR واضح. اختصره شوية.</p>';
+        return;
+    }
+    try {
+        new window.QRCode(box, { text: text, width: 220, height: 220, colorDark: '#04120b', colorLight: '#eafff4', correctLevel: window.QRCode.CorrectLevel.M });
+    } catch (err) {
+        box.innerHTML = '<p class="tr-empty">حصلت مشكلة في توليد الكود. جرّب نص أقصر.</p>';
+    }
+}
+
+/* ---------- checklist ---------- */
+function checkState() {
+    const raw = quizGet(CHECK_KEY, []);
+    return Array.isArray(raw) ? raw.map(Number) : [];
+}
+
+function renderChecklist() {
+    const box = $('#ck-list');
+    if (!box) return;
+    const done = checkState();
+    box.innerHTML = CHECK_ITEMS.map((item, i) => (
+        '<label class="ck-row' + (done.indexOf(i) > -1 ? ' is-on' : '') + '">' +
+            '<input type="checkbox" data-ck="' + i + '"' + (done.indexOf(i) > -1 ? ' checked' : '') + '>' +
+            '<span>' + esc(item) + '</span>' +
+        '</label>'
+    )).join('');
+    const bar = $('#ck-bar');
+    const label = $('#ck-label');
+    const pct = Math.round((done.length / CHECK_ITEMS.length) * 100);
+    if (bar) bar.style.width = pct + '%';
+    if (label) label.textContent = 'خلصت ' + done.length + ' من ' + CHECK_ITEMS.length + ' (' + pct + '%)';
+}
+
+function toggleCheck(index) {
+    const done = checkState();
+    const at = done.indexOf(index);
+    if (at > -1) done.splice(at, 1);
+    else done.push(index);
+    quizSet(CHECK_KEY, done);
+    renderChecklist();
+}
+
+function toolSuiteHTML() {
+    return '' +
+    '<div class="ts-grid">' +
+
+        '<section class="ts-card" id="ts-phone">' +
+            '<h3>📞 فاحص أرقام</h3>' +
+            '<p class="ts-sub">اكتب الرقم بأي صيغة: 01001234567 أو +20… أو 0020…</p>' +
+            '<div class="ts-row">' +
+                '<select class="ts-input" id="phone-country" aria-label="دولة الرقم"></select>' +
+            '</div>' +
+            '<div class="ts-row">' +
+                '<input class="ts-input" id="phone-in" type="tel" inputmode="tel" placeholder="01001234567" dir="ltr" autocomplete="off">' +
+                '<button class="btn btn-primary ts-btn" type="button" id="phone-go">افحص</button>' +
+            '</div>' +
+            '<div class="ts-out" id="phone-out"></div>' +
+            phoneTips() +
+        '</section>' +
+
+        '<section class="ts-card" id="ts-gen">' +
+            '<h3>🔐 مولّد باسورد</h3>' +
+            '<p class="ts-sub">بيتولّد جوه المتصفح بـ crypto، ومش بيتبعت ولا بيتحفظ.</p>' +
+            '<div class="ts-row"><span class="gen-label">الطول</span><input class="ts-range" id="sg-len" type="range" min="8" max="40" value="16"><b id="sg-len-v">16</b></div>' +
+            '<div class="ts-checks">' +
+                '<label><input type="checkbox" id="sg-upper" checked> حروف كبيرة</label>' +
+                '<label><input type="checkbox" id="sg-lower" checked> حروف صغيرة</label>' +
+                '<label><input type="checkbox" id="sg-digits" checked> أرقام</label>' +
+                '<label><input type="checkbox" id="sg-symbols" checked> رموز</label>' +
+            '</div>' +
+            '<div class="ts-row"><code class="sg-out" id="sg-out" dir="ltr">—</code></div>' +
+            '<p class="pw-label" id="sg-meter"></p>' +
+            '<div class="ts-row">' +
+                '<button class="btn btn-primary ts-btn" type="button" id="sg-go">ولّد جديد</button>' +
+                '<button class="btn ts-btn" type="button" id="sg-copy">انسخ</button>' +
+            '</div>' +
+        '</section>' +
+
+        '<section class="ts-card" id="ts-breach">' +
+            '<h3>🕵️ فحص تسريب باسورد</h3>' +
+            '<p class="ts-sub">بيتشيك على قاعدة Pwned Passwords بأول 5 حروف من الهاش بس — الباسورد نفسه مبيتبعتش ولا بيتحفظ.</p>' +
+            '<div class="ts-row">' +
+                '<input class="ts-input" id="br-in" type="password" placeholder="اكتب باسورد للتأكد منه" autocomplete="off" spellcheck="false">' +
+                '<button class="btn btn-primary ts-btn" type="button" id="br-go">افحص</button>' +
+            '</div>' +
+            '<div class="ts-out" id="br-out"></div>' +
+        '</section>' +
+
+        '<section class="ts-card" id="ts-link">' +
+            '<h3>🔗 فاحص لينكات</h3>' +
+            '<p class="ts-sub">تحليل محلي بالكود: الدومين، الاتصال، الحروف المشابهة، والاختصارات.</p>' +
+            '<div class="ts-row">' +
+                '<input class="ts-input" id="lk-in" type="url" placeholder="https://example.com/login" dir="ltr" autocomplete="off">' +
+                '<button class="btn btn-primary ts-btn" type="button" id="lk-go">افحص</button>' +
+            '</div>' +
+            '<div class="ts-out" id="lk-out"></div>' +
+        '</section>' +
+
+        '<section class="ts-card" id="ts-qr">' +
+            '<h3>▦ مولّد QR</h3>' +
+            '<p class="ts-sub">لأي نص أو لينك. التوليد محلي، مفيش بيانات بتطلع من الجهاز.</p>' +
+            '<div class="ts-row">' +
+                '<input class="ts-input" id="qr-in" type="text" placeholder="https://t.me/mohab_jokr" dir="ltr" autocomplete="off">' +
+                '<button class="btn btn-primary ts-btn" type="button" id="qr-go">ولّد</button>' +
+            '</div>' +
+            '<div class="qr-out" id="qr-out"></div>' +
+        '</section>' +
+
+        '<section class="ts-card" id="ts-check">' +
+            '<h3>✅ تشيك ليست أمانك</h3>' +
+            '<p class="ts-sub">10 خطوات. علّم اللي خلصته، وحالتك بتتحفظ على جهازك.</p>' +
+            '<div class="ck-bar"><i id="ck-bar"></i></div>' +
+            '<p class="ck-label" id="ck-label"></p>' +
+            '<div class="ck-list" id="ck-list"></div>' +
+        '</section>' +
+
+    '</div>';
+}
+
+function initToolSuite() {
+    const box = $('#tool-suite');
+    if (!box) return;
+    box.innerHTML = toolSuiteHTML();
+
+    const sel = $('#phone-country');
+    const lib = window.libphonenumber;
+    if (sel && lib && lib.getCountries) {
+        const codes = lib.getCountries().slice().sort((a, b) => countryName(a).localeCompare(countryName(b), 'ar'));
+        sel.innerHTML = codes.map((code) => (
+            '<option value="' + code + '"' + (code === 'EG' ? ' selected' : '') + '>' + flagOf(code) + ' ' + esc(countryName(code)) + ' (+' + lib.getCountryCallingCode(code) + ')</option>'
+        )).join('');
+    }
+
+    $('#phone-go').addEventListener('click', phoneCheck);
+    $('#phone-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') phoneCheck(); });
+
+    $('#sg-go').addEventListener('click', suiteGen);
+    $('#sg-copy').addEventListener('click', suiteCopy);
+    const range = $('#sg-len');
+    if (range) {
+        range.addEventListener('input', () => {
+            $('#sg-len-v').textContent = range.value;
+            suiteGen();
+        });
+    }
+    ['sg-upper', 'sg-lower', 'sg-digits', 'sg-symbols'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', suiteGen);
+    });
+    suiteGen();
+
+    $('#br-go').addEventListener('click', breachCheck);
+    $('#br-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') breachCheck(); });
+
+    $('#lk-go').addEventListener('click', linkCheck);
+    $('#lk-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') linkCheck(); });
+
+    $('#qr-go').addEventListener('click', qrMake);
+    $('#qr-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') qrMake(); });
+
+    $('#ck-list').addEventListener('change', (event) => {
+        const box2 = event.target.closest('[data-ck]');
+        if (box2) toggleCheck(Number(box2.dataset.ck));
+    });
+    renderChecklist();
+}
+
 function initExtras() {
     initInstallEvents();
     initInstall();
@@ -5211,6 +5706,7 @@ function initExtras() {
     initGuide();
     initPath();
     initSafety();
+    initToolSuite();
 }
 
 /* ==================== نقاط الألعاب ==================== */
