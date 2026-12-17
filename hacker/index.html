@@ -241,10 +241,12 @@
                     </div>
                     <div class="pw-row">
                         <input class="pw-input" id="gen-out" type="text" readonly placeholder="دوس «ولّد» ويطلع الباسورد هنا" dir="ltr">
-                        <button class="icon-btn" type="button" data-gen-copy aria-label="انسخ">⧉</button>
                     </div>
                     <p class="pw-label" id="gen-meter"></p>
-                    <button class="btn btn-primary" type="button" data-gen-make>ولّد باسورد</button>
+                    <div class="cert-actions">
+                        <button class="btn btn-primary" type="button" data-gen-make>ولّد باسورد</button>
+                        <button class="btn btn-ghost" type="button" data-gen-copy>انسخ</button>
+                    </div>
                     <p class="pw-note">التوليد بـcrypto.getRandomValues (مش Math.random)، وكل حاجة بتحصل جوه المتصفح: مفيش إرسال ولا تخزين، وأول ما تقفل الصفحة الباسورد بيروح.</p>
                 </div>
             </div>

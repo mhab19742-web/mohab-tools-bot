@@ -2226,10 +2226,10 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
 .fab {
     position: fixed;
     inset-inline-end: 16px;
-    bottom: calc(88px + env(safe-area-inset-bottom));
+    bottom: calc(96px + env(safe-area-inset-bottom));
     z-index: 101;
-    width: 54px;
-    height: 54px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     border: 0;
     background: var(--acc);
