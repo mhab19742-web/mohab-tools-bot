@@ -1,10 +1,10 @@
 /* كاش الأنمي — زوّد الرقم مع كل نشر.
    الملفات الأساسية (HTML/JS/CSS) بتيجي من الشبكة الأول عشان أي تعديل يوصل فورًا،
    والملفات الثابتة (أيقونات/صوت/فيديو) بتتقرا من الكاش عشان الأوفلاين والسرعة. */
-const CACHE = 'anime-v6';
+const CACHE = 'anime-v7';
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './data.js', './manifest.webmanifest',
-  './media/bg.mp4', './media/bg-poster.jpg',
+  './media/bg.mp4', './media/bg-poster.jpg', './media/ambient.mp3',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon-180.png', './icons/favicon-32.png'
 ];
