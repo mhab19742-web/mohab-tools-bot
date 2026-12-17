@@ -12,6 +12,8 @@ import io
 import json
 import logging
 import os
+import base64
+import hashlib
 import re
 import time
 from datetime import datetime, timezone
@@ -54,9 +56,24 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _state_key() -> str:
+    """مفتاح Fernet: STATE_KEY لو موجود، وإلا مشتق من توكن البوت.
+
+    الاشتقاق ده معناه إن مفيش secret إضافي مطلوب: نفس التوكن اللي البوت شغال بيه
+    بيعمل مفتاح ثابت. ملحوظة: لو التوكن اتغيّر، الحالة القديمة مش هتتفتح.
+    """
+    if STATE_KEY:
+        return STATE_KEY
+    if BOT_TOKEN:
+        digest = hashlib.sha256(("cvbot:" + BOT_TOKEN).encode("utf-8")).digest()
+        return base64.urlsafe_b64encode(digest).decode("ascii")
+    return ""
+
+
 def _fernet():
-    """يرجّع كائن Fernet لو المفتاح متظبط، وإلا None."""
-    if not STATE_KEY:
+    """يرجّع كائن Fernet لو فيه مفتاح، وإلا None."""
+    key = _state_key()
+    if not key:
         return None
     try:
         from cryptography.fernet import Fernet
@@ -64,9 +81,9 @@ def _fernet():
         LOG.error("مكتبة cryptography مش متسطبة — مش هقدر أفك تشفير الحالة")
         return None
     try:
-        return Fernet(STATE_KEY.encode("utf-8"))
+        return Fernet(key.encode("utf-8"))
     except Exception as exc:
-        LOG.error("STATE_KEY مش مفتاح Fernet صالح (%s)", type(exc).__name__)
+        LOG.error("مفتاح التشفير مش مفتاح Fernet صالح (%s)", type(exc).__name__)
         return None
 
 
@@ -83,8 +100,13 @@ def load_state() -> dict:
         if raw[:6] == b"gAAAAA":
             box = _fernet()
             if box is None:
-                raise SystemExit("الحالة مشفّرة ومحتاج STATE_KEY صح عشان تتفتح")
-            raw = box.decrypt(raw)
+                raise SystemExit("الحالة مشفّرة ومحتاج مفتاح التشفير (STATE_KEY أو BOT_TOKEN)")
+            try:
+                raw = box.decrypt(raw)
+            except Exception as exc:  # مفتاح مختلف — غالبًا التوكن اتغيّر
+                LOG.error("مش قادر أفك تشفير الحالة (%s) — هبدأ بحالة جديدة. "
+                          "النسخة القديمة موجودة في تاريخ الريبو", type(exc).__name__)
+                raw = b"{}"
         st = json.loads(raw.decode("utf-8"))
     except FileNotFoundError:
         LOG.info("state file not found, starting fresh: %s", STATE_PATH)
@@ -1231,7 +1253,8 @@ def main() -> None:
     if not BOT_TOKEN:
         raise SystemExit("BOT_TOKEN مش متظبط")
     LOG.info("state=%s owner=%s price=%s run_minutes=%s encrypt=%s", STATE_PATH, OWNER_ID,
-             STATE.get("price"), RUN_MINUTES, "on" if STATE_KEY else "OFF")
+             STATE.get("price"), RUN_MINUTES,
+             ("STATE_KEY" if STATE_KEY else ("derived" if BOT_TOKEN else "OFF")))
     async def _post_init(application):
         async def _stop_later():
             await asyncio.sleep(max(1, RUN_MINUTES) * 60)
