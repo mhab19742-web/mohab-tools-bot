@@ -58,7 +58,27 @@ jobs:
           RUN_MINUTES: "330"
           STATE_PATH: data/state.json
           STATE_KEY: ${{ secrets.STATE_KEY }}
-        run: python bot.py
+        run: |
+          timeout 19500 bash -c '
+          fast=0
+          while true; do
+            start=$(date +%s)
+            python bot.py
+            code=$?
+            dur=$(( $(date +%s) - start ))
+            echo "البوت خرج (كود $code) بعد ${dur} ثانية — إعادة تشغيل بعد 5 ثواني"
+            if [ "$dur" -lt 5 ]; then
+              fast=$((fast + 1))
+              if [ "$fast" -ge 5 ]; then
+                echo "خطأ: البوت بيفشل فورًا 5 مرات ورا بعض — وقفت حلقة الإعادة"
+                exit 1
+              fi
+            else
+              fast=0
+            fi
+            sleep 5
+          done
+          ' || [ $? -eq 124 ]
 
       - name: حفظ البيانات في الريبو
         if: always()

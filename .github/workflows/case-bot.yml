@@ -25,7 +25,27 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
         working-directory: case-bot
-      - run: timeout 19800 python bot.py || [ $? -eq 124 ]
+      - run: |
+          timeout 19500 bash -c '
+          fast=0
+          while true; do
+            start=$(date +%s)
+            python bot.py
+            code=$?
+            dur=$(( $(date +%s) - start ))
+            echo "البوت خرج (كود $code) بعد ${dur} ثانية — إعادة تشغيل بعد 5 ثواني"
+            if [ "$dur" -lt 5 ]; then
+              fast=$((fast + 1))
+              if [ "$fast" -ge 5 ]; then
+                echo "خطأ: البوت بيفشل فورًا 5 مرات ورا بعض — وقفت حلقة الإعادة"
+                exit 1
+              fi
+            else
+              fast=0
+            fi
+            sleep 5
+          done
+          ' || [ $? -eq 124 ]
         working-directory: case-bot
         timeout-minutes: 340
         env:
