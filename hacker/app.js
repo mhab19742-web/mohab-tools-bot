@@ -5488,6 +5488,23 @@ function linkCheck() {
     BRANDS.forEach((brand) => {
         if (base !== brand && digitsSwap === brand) flags.push(['bad', 'الدومين نفس اسم "' + brand + '" بس بأرقام بدل حروف — تقليد واضح.']);
     });
+    // اسم البراند جوه أجزاء الدومين (paypal-secure، paypa1-login …)
+    const tokens = base.split(/[-._]/);
+    const labels = BRANDS.map((brand) => brand.split('.')[0]);
+    tokens.forEach((token) => {
+        if (!token || token.length < 4) return;
+        labels.forEach((label) => {
+            if (token === label) {
+                if (base !== label + '.com' && base.indexOf(label + '.') !== 0) {
+                    flags.push(['bad', 'الدومين فيه اسم "' + label + '" بس هو مش الموقع الرسمي — ده أسلوب تقليد مشهور.']);
+                }
+                return;
+            }
+            if (Math.abs(token.length - label.length) <= 1 && editDistance(token, label) === 1) {
+                flags.push(['bad', 'جزء من الدومين ("' + token + '") قريب جدًا من "' + label + '" بحرف أو رقم واحد — تقليد واضح.']);
+            }
+        });
+    });
     const bad = flags.filter((f) => f[0] === 'bad').length;
     const warn = flags.filter((f) => f[0] === 'warn').length;
     const verdict = bad > 0
