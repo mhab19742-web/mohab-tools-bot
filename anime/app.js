@@ -453,7 +453,7 @@ function route() {
   const params = new URLSearchParams(location.search);
   const id = params.get('id');
   const q = params.get('q');
-  if (q) { state.query = q; const s = $('#search'); if (s) s.value = q; }
+  if (q) { state.query = q; const s = $('#search'); if (s) s.value = q; renderAll(); }
   const hash = location.hash.replace(/^#\/?/, '');
   if (id && byId(id)) { openAnime(id, false); return; }
   if (hash.startsWith('anime/')) { const hid = hash.split('/')[1]; if (byId(hid)) { openAnime(hid, false); return; } }
