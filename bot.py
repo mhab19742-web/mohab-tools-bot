@@ -1091,7 +1091,7 @@ def file_hash_report(name: str, data: bytes) -> str:
 PLACEHOLDER_CHANNEL = "@YOUR_CHANNEL"
 DEFAULT_WHATSAPP_URL = "https://whatsapp.com/channel/0029VbEN8xv4o7qJ10PGQd02"
 # لينك الدعوة اللي بيظهر في الزرار (مش بيتستخدم في التحقق)
-DEFAULT_GATE_LINK = "https://t.me/+KBkUQvCQkeI2NTc0"
+DEFAULT_GATE_LINK = "https://t.me/mohab_jokr"
 
 GATE_CHANNEL = (os.environ.get("GATE_CHANNEL") or PLACEHOLDER_CHANNEL).strip()
 WHATSAPP_URL = (os.environ.get("WHATSAPP_URL") or DEFAULT_WHATSAPP_URL).strip()

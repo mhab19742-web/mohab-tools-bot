@@ -56,7 +56,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           # القناة العامة بتاعة مهاب. المتغير GATE_CHANNEL في Settings بياخد الأولوية لو موجود.
           GATE_CHANNEL: ${{ vars.GATE_CHANNEL || '@mohab_jokr' }}
-          GATE_LINK: ${{ vars.GATE_LINK }}
+          # زرار القناة يفتح القناة العامة. متغير GATE_LINK بياخد الأولوية لو موجود.
+          GATE_LINK: ${{ vars.GATE_LINK || 'https://t.me/mohab_jokr' }}
           WHATSAPP_URL: ${{ vars.WHATSAPP_URL }}
           OWNER_USERNAME: ${{ vars.OWNER_USERNAME }}
         run: |
