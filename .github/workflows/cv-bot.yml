@@ -1,0 +1,76 @@
+name: cv-bot
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  # الـ push مقصور على ملفات cv-bot بس، عشان تعديلات بوت تاني في نفس الريبو
+  # ما تعملش restart لبوت السيرة الذاتية (والـ commit اللي بيعمله البوت نفسه
+  # مش بيعمل trigger تاني لأن GitHub بيتجاهل الأحداث الجاية من GITHUB_TOKEN).
+  push:
+    paths:
+      - "cv-bot/**"
+      - ".github/workflows/cv-bot.yml"
+
+# تشغيل واحد بس في نفس الوقت (البوت ماينفعش يشتغل نسختين)
+concurrency:
+  group: cv-bot
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: تثبيت المكتبات
+        working-directory: cv-bot
+        run: pip install -r requirements.txt
+
+      - name: تنزيل خط عربي (Amiri) — لو فشل هستخدم خط النظام
+        working-directory: cv-bot
+        run: |
+          mkdir -p fonts
+          curl -sSL --max-time 60 -o fonts/Amiri-Regular.ttf \
+            https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf || true
+          curl -sSL --max-time 60 -o fonts/Amiri-Bold.ttf \
+            https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Bold.ttf || true
+          ls -la fonts || true
+
+      - name: تشغيل البوت
+        working-directory: cv-bot
+        timeout-minutes: 28
+        env:
+          BOT_TOKEN: ${{ secrets.CV_BOT_TOKEN }}
+          OWNER_ID: ${{ secrets.OWNER_ID }}
+          VODAFONE_CASH_NUMBER: ${{ secrets.VODAFONE_CASH_NUMBER }}
+          PRICE: ${{ secrets.PRICE }}
+          RUN_MINUTES: "25"
+          STATE_PATH: data/state.json
+        run: python bot.py
+
+      - name: حفظ البيانات في الريبو
+        if: always()
+        run: |
+          git config user.name "cv-bot"
+          git config user.email "cv-bot@users.noreply.github.com"
+          git add cv-bot/data/state.json
+          if git diff --cached --quiet; then
+            echo "مفيش تغيير في البيانات"
+            exit 0
+          fi
+          git commit -m "state(cv-bot): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+            if git push; then echo "تم حفظ البيانات"; exit 0; fi
+            sleep 5
+          done
+          echo "تعذّر الـ push — البيانات اتحفظت في الـ runner بس"
