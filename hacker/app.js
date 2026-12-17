@@ -3694,6 +3694,11 @@ function showView(name) {
         tab.setAttribute('aria-current', on ? 'page' : 'false');
         if (on) tab.scrollIntoView({ block: 'nearest', inline: 'center' });
     });
+    document.querySelectorAll('.bnav-btn[data-view]').forEach((btn) => {
+        const on = btn.dataset.view === name;
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-current', on ? 'page' : 'false');
+    });
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 }
 
@@ -4237,6 +4242,7 @@ function meBump(right) {
         stats.points += 1;
     }
     meSaveStats(stats);
+    logAdd(1, right ? 1 : 0);
 }
 
 function meMarkTopic(topic) {
@@ -4784,8 +4790,10 @@ function initAudit() {
 /* ---------------------- الرندر الكلي للقسم ---------------------- */
 
 function renderMe() {
+    renderProfile();
     renderDaily();
     renderAchievements();
+    renderChart();
     renderCert();
     renderShareCard();
     renderBoard();
@@ -4979,11 +4987,18 @@ function initExtras() {
     initMe();
     initAudit();
     initPw();
+    initGen();
+    initDyk();
     initPlay();
     initStoriesSeg();
     initSearch();
     initDuel();
     initShareCard();
+    initNav();
+    initTheme();
+    initProfile();
+    initChart();
+    initGuide();
 }
 
 /* ==================== نقاط الألعاب ==================== */
@@ -4992,6 +5007,9 @@ function meAddPoints(amount) {
     const stats = meStats();
     stats.points = (Number(stats.points) || 0) + amount;
     meSaveStats(stats);
+    logAdd(0, amount);
+    renderChart();
+    renderProfile();
 }
 
 function shuffleList(list) {
@@ -5971,6 +5989,9 @@ function initPlay() {
     initScenario();
     initExam();
     initMatch();
+    initFlash();
+    initYear();
+    initBlitz();
 }
 
 /* ==================== خط زمني تفاعلي ==================== */
@@ -6748,6 +6769,932 @@ function initShareCard() {
         }
     });
     renderShareCard();
+}
+
+/* ==================== مولّد باسورد قوي ==================== */
+
+let genLength = 16;
+let genSets = { upper: true, lower: true, digits: true, symbols: true };
+
+const GEN_SETS = {
+    upper: 'ABCDEFGHJKLMNPQRSTUVWXYZ',
+    lower: 'abcdefghijkmnopqrstuvwxyz',
+    digits: '23456789',
+    symbols: '!@#$%^&*-_=+?'
+};
+
+function genRandom(max) {
+    if (window.crypto && window.crypto.getRandomValues) {
+        const limit = Math.floor(4294967296 / max) * max;
+        const buffer = new Uint32Array(1);
+        let value = 0;
+        do {
+            window.crypto.getRandomValues(buffer);
+            value = buffer[0];
+        } while (value >= limit);
+        return value % max;
+    }
+    return Math.floor(Math.random() * max);
+}
+
+function genPassword(length, sets) {
+    const pools = [];
+    if (sets.upper) pools.push(GEN_SETS.upper);
+    if (sets.lower) pools.push(GEN_SETS.lower);
+    if (sets.digits) pools.push(GEN_SETS.digits);
+    if (sets.symbols) pools.push(GEN_SETS.symbols);
+    if (!pools.length) return '';
+    const all = pools.join('');
+    const chars = [];
+    /* حرف واحد على الأقل من كل نوع مختار */
+    pools.forEach((pool) => chars.push(pool.charAt(genRandom(pool.length))));
+    while (chars.length < length) chars.push(all.charAt(genRandom(all.length)));
+    /* خلط كويس */
+    for (let i = chars.length - 1; i > 0; i -= 1) {
+        const j = genRandom(i + 1);
+        const tmp = chars[i];
+        chars[i] = chars[j];
+        chars[j] = tmp;
+    }
+    return chars.slice(0, length).join('');
+}
+
+function renderGen() {
+    const out = $('#gen-out');
+    const meter = $('#gen-meter');
+    if (!out) return;
+    if (!out.value) {
+        if (meter) {
+            meter.textContent = '';
+            meter.className = 'pw-label';
+        }
+        return;
+    }
+    if (meter) {
+        const result = pwCheck(out.value);
+        meter.textContent = 'قوة الناتج: ' + result.label;
+        meter.className = 'pw-label ' + result.cls;
+    }
+}
+
+function initGen() {
+    const box = $('#pw-gen');
+    if (!box) return;
+
+    box.addEventListener('click', (event) => {
+        const len = event.target.closest('[data-gen-len]');
+        if (len) {
+            genLength = Number(len.dataset.genLen);
+            box.querySelectorAll('[data-gen-len]').forEach((btn) => btn.classList.toggle('is-on', btn === len));
+            return;
+        }
+        const toggle = event.target.closest('[data-gen-set]');
+        if (toggle) {
+            const key = toggle.dataset.genSet;
+            genSets[key] = !genSets[key];
+            if (!genSets.upper && !genSets.lower && !genSets.digits && !genSets.symbols) {
+                genSets[key] = true;
+            }
+            box.querySelectorAll('[data-gen-set]').forEach((btn) => {
+                btn.classList.toggle('is-on', !!genSets[btn.dataset.genSet]);
+            });
+            return;
+        }
+        if (event.target.closest('[data-gen-make]')) {
+            const out = $('#gen-out');
+            const value = genPassword(genLength, genSets);
+            if (out) {
+                out.value = value;
+                renderGen();
+            }
+            return;
+        }
+        if (event.target.closest('[data-gen-copy]')) {
+            const out = $('#gen-out');
+            if (!out || !out.value) return;
+            const btn = box.querySelector('[data-gen-copy]');
+            const done = () => {
+                if (!btn) return;
+                btn.textContent = 'اتنسخ ✓';
+                window.setTimeout(() => { btn.textContent = 'انسخ'; }, 1500);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(out.value).then(done).catch(() => {
+                    out.select();
+                    try { document.execCommand('copy'); } catch (error) { /* مش مشكلة */ }
+                    done();
+                });
+            } else {
+                out.select();
+                try { document.execCommand('copy'); } catch (error) { /* مش مشكلة */ }
+                done();
+            }
+        }
+    });
+}
+
+/* ==================== بطاقات تعليمية ==================== */
+
+const FLASH_KEY = 'mohab-joker-flash-known';
+let flashQueue = [];
+let flashPos = 0;
+let flashFlipped = false;
+
+function flashKnown() {
+    const raw = quizGet(FLASH_KEY, null);
+    return Array.isArray(raw) ? raw.filter((n) => typeof n === 'number') : [];
+}
+
+function flashSetKnown(list) {
+    quizSet(FLASH_KEY, list);
+}
+
+function flashStart(onlyUnknown) {
+    const known = flashKnown();
+    let pool = GLOSSARY.map((item, i) => i);
+    if (onlyUnknown) pool = pool.filter((i) => known.indexOf(i) === -1);
+    flashQueue = shuffleList(pool);
+    flashPos = 0;
+    flashFlipped = false;
+}
+
+function renderFlash() {
+    const box = $('#flash');
+    if (!box) return;
+    const known = flashKnown();
+
+    if (!flashQueue.length) {
+        box.innerHTML =
+            '<div class="panel-card">' +
+                '<h3 class="block-title">بطاقات تعليمية</h3>' +
+                '<p class="ge-note">كارت بيتقلب: تشوف المصطلح، تفكر في معناه، تدوس على الكارت يتقلب، وبعدها تقول عرفتها ولا لأ.</p>' +
+                '<p class="ge-best">عرفت ' + known.length + ' من ' + GLOSSARY.length + ' مصطلح</p>' +
+                '<div class="cert-actions">' +
+                    '<button class="btn btn-primary" type="button" data-flash-start>ابدأ من الأول</button>' +
+                    (known.length && known.length < GLOSSARY.length
+                        ? '<button class="btn btn-ghost" type="button" data-flash-unknown>اللي مش عارفه بس</button>'
+                        : '') +
+                '</div>' +
+            '</div>';
+        return;
+    }
+
+    if (flashPos >= flashQueue.length) {
+        box.innerHTML =
+            '<div class="game-end">' +
+                '<p class="ge-score">خلصت ' + flashQueue.length + ' كارت</p>' +
+                '<p class="ge-note">بقت عارف ' + known.length + ' من ' + GLOSSARY.length + ' مصطلح.</p>' +
+                '<div class="cert-actions">' +
+                    (known.length < GLOSSARY.length ? '<button class="btn btn-primary" type="button" data-flash-unknown>راجع اللي مش عارفه</button>' : '') +
+                    '<button class="btn btn-ghost" type="button" data-flash-start>من الأول</button>' +
+                '</div>' +
+            '</div>';
+        return;
+    }
+
+    const item = GLOSSARY[flashQueue[flashPos]];
+    box.innerHTML =
+        '<div class="game-head">' +
+            '<span>كارت ' + (flashPos + 1) + ' من ' + flashQueue.length + '</span>' +
+            '<span>عارف: ' + known.length + '/' + GLOSSARY.length + '</span>' +
+        '</div>' +
+        '<div class="fc' + (flashFlipped ? ' is-flip' : '') + '" id="fc-card" role="button" tabindex="0" aria-label="اقلب الكارت">' +
+            '<div class="fc-inner">' +
+                '<div class="fc-face fc-front">' +
+                    '<b>' + esc(item.ar) + '</b>' +
+                    '<small dir="ltr">' + esc(item.en) + '</small>' +
+                    '<span class="fc-hint">دوس على الكارت تشوف المعنى</span>' +
+                '</div>' +
+                '<div class="fc-face fc-back">' +
+                    '<p>' + esc(item.desc) + '</p>' +
+                '</div>' +
+            '</div>' +
+        '</div>' +
+        (flashFlipped
+            ? '<div class="cert-actions">' +
+                '<button class="btn btn-primary" type="button" data-flash-known>عرفتها</button>' +
+                '<button class="btn btn-ghost" type="button" data-flash-nope>مش عارفها</button>' +
+              '</div>'
+            : '<p class="ge-note">فكّر في المعنى الأول، وبعدين اقلب الكارت.</p>');
+}
+
+function initFlash() {
+    const box = $('#flash');
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+        if (event.target.closest('[data-flash-start]')) {
+            flashStart(false);
+            renderFlash();
+            return;
+        }
+        if (event.target.closest('[data-flash-unknown]')) {
+            flashStart(true);
+            renderFlash();
+            return;
+        }
+        if (event.target.closest('#fc-card')) {
+            flashFlipped = !flashFlipped;
+            renderFlash();
+            return;
+        }
+        if (event.target.closest('[data-flash-known]') || event.target.closest('[data-flash-nope]')) {
+            const index = flashQueue[flashPos];
+            const known = flashKnown();
+            const at = known.indexOf(index);
+            if (event.target.closest('[data-flash-known]')) {
+                if (at === -1) known.push(index);
+            } else if (at > -1) {
+                known.splice(at, 1);
+            }
+            flashSetKnown(known);
+            flashPos += 1;
+            flashFlipped = false;
+            if (flashPos >= flashQueue.length) meAddPoints(2);
+            renderFlash();
+        }
+    });
+    renderFlash();
+}
+
+/* ==================== خمّن السنة ==================== */
+
+let yearState = 'idle';
+let yearCurrent = null;
+let yearOptions = [];
+let yearScore = 0;
+let yearRound = 0;
+const YEAR_ROUNDS = 10;
+
+function yearNoDigits(text) {
+    return String(text).replace(/\b(19|20)\d{2}\b/g, '••••');
+}
+
+function yearBuild() {
+    const story = STORIES[genRandom(STORIES.length)];
+    const right = Number(story.y);
+    const options = [right];
+    while (options.length < 4) {
+        const candidate = Number(STORIES[genRandom(STORIES.length)].y);
+        if (options.indexOf(candidate) === -1) options.push(candidate);
+    }
+    yearCurrent = story;
+    yearOptions = shuffleList(options);
+    yearState = 'ask';
+    renderYear();
+}
+
+function renderYear() {
+    const box = $('#year');
+    if (!box) return;
+
+    if (yearState === 'idle') {
+        box.innerHTML =
+            '<div class="panel-card">' +
+                '<h3 class="block-title">خمّن السنة</h3>' +
+                '<p class="ge-note">هنعرض قصة من غير سنتها، وإنت تختار السنة الصح من 4 اختيارات. ' + YEAR_ROUNDS + ' أدوار.</p>' +
+                '<button class="btn btn-primary" type="button" data-year-start>ابدأ</button>' +
+            '</div>';
+        return;
+    }
+
+    if (yearState === 'done') {
+        box.innerHTML =
+            '<div class="game-end">' +
+                '<p class="ge-score">' + yearScore + ' من ' + YEAR_ROUNDS + '</p>' +
+                '<p class="ge-note">' + (yearScore >= 8 ? 'ذاكرتك بالسنين حلوة.' : (yearScore >= 5 ? 'كويس، لسه فيه كام سنة محتاجة تثبيت.' : 'خد لفة على الخط الزمني وهتبقى أسهل.')) + '</p>' +
+                '<button class="btn btn-primary" type="button" data-year-start>العب تاني</button>' +
+            '</div>';
+        return;
+    }
+
+    const story = yearCurrent;
+    const answered = yearState === 'answer';
+    const options = yearOptions.map((year) => {
+        let cls = 'exam-opt';
+        if (answered) {
+            if (year === Number(story.y)) cls += ' is-right';
+            else if (year === yearPicked) cls += ' is-wrong';
+        }
+        return '<button class="' + cls + '" type="button" data-year-pick="' + year + '"' + (answered ? ' disabled' : '') + '>' + year + '</button>';
+    }).join('');
+
+    box.innerHTML =
+        '<div class="game-head">' +
+            '<span>دور ' + yearRound + ' من ' + YEAR_ROUNDS + '</span>' +
+            '<span>نتيجتك: ' + yearScore + '</span>' +
+        '</div>' +
+        '<div class="exam-card">' +
+            '<p class="exam-q">' + esc(yearNoDigits(story.title)) + '</p>' +
+            '<p class="msg-sub">' + esc(yearNoDigits(story.tag)) + '</p>' +
+            '<p class="msg-body">' + esc(yearNoDigits(story.what)) + '</p>' +
+            '<div class="exam-opts year-opts">' + options + '</div>' +
+        '</div>' +
+        (answered
+            ? '<div class="verdict ' + (yearPicked === Number(story.y) ? 'is-right' : 'is-wrong') + '">' +
+                '<b>السنة الصح: ' + story.y + (yearPicked === Number(story.y) ? ' — صح' : ' — إجابتك ' + yearPicked) + '</b>' +
+                '<p class="msg-body">' + esc(story.how) + '</p>' +
+                '<p class="lesson"><span class="lbl">الدرس:</span>' + esc(story.lesson) + '</p>' +
+                '<button class="btn btn-primary" type="button" data-year-next>' + (yearRound >= YEAR_ROUNDS ? 'شوف النتيجة' : 'الدور اللي بعده') + '</button>' +
+              '</div>'
+            : '');
+}
+
+let yearPicked = null;
+
+function initYear() {
+    const box = $('#year');
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+        if (event.target.closest('[data-year-start]')) {
+            yearScore = 0;
+            yearRound = 1;
+            yearPicked = null;
+            yearBuild();
+            return;
+        }
+        const pick = event.target.closest('[data-year-pick]');
+        if (pick && yearState === 'ask') {
+            yearPicked = Number(pick.dataset.yearPick);
+            if (yearPicked === Number(yearCurrent.y)) yearScore += 1;
+            yearState = 'answer';
+            renderYear();
+            return;
+        }
+        if (event.target.closest('[data-year-next]')) {
+            if (yearRound >= YEAR_ROUNDS) {
+                yearState = 'done';
+                meAddPoints(yearScore);
+                renderYear();
+                return;
+            }
+            yearRound += 1;
+            yearPicked = null;
+            yearBuild();
+        }
+    });
+    renderYear();
+}
+
+/* ==================== تحدي سريع (Blitz) ==================== */
+
+const BLITZ_KEY = 'mohab-joker-blitz-best';
+const BLITZ_COUNT = 5;
+const BLITZ_SECONDS = 60;
+
+let blitzState = 'idle';
+let blitzQs = [];
+let blitzIdx = 0;
+let blitzCorrect = 0;
+let blitzLeft = BLITZ_SECONDS;
+let blitzTimer = null;
+
+function blitzStop() {
+    if (blitzTimer) {
+        window.clearInterval(blitzTimer);
+        blitzTimer = null;
+    }
+}
+
+function blitzBuild() {
+    blitzQs = shuffleList(QUIZ).slice(0, BLITZ_COUNT).map((item) => {
+        const opts = item.options.map((text, i) => ({ text: text, ok: i === item.answer }));
+        const mixed = shuffleList(opts);
+        return { q: item.q, options: mixed.map((o) => o.text), answer: mixed.map((o) => o.ok).indexOf(true) };
+    });
+    blitzIdx = 0;
+    blitzCorrect = 0;
+    blitzLeft = BLITZ_SECONDS;
+    blitzState = 'run';
+}
+
+function blitzTick() {
+    blitzLeft -= 1;
+    const node = $('#blitz-time');
+    if (node) node.textContent = blitzLeft + 'ث';
+    if (blitzLeft <= 0) blitzFinish();
+}
+
+function blitzFinish() {
+    blitzStop();
+    blitzState = 'done';
+    const best = Number(quizGet(BLITZ_KEY, 0)) || 0;
+    if (blitzCorrect > best) quizSet(BLITZ_KEY, blitzCorrect);
+    meAddPoints(blitzCorrect * 2);
+    renderBlitz();
+}
+
+function renderBlitz() {
+    const box = $('#blitz');
+    if (!box) return;
+    const best = Number(quizGet(BLITZ_KEY, 0)) || 0;
+
+    if (blitzState === 'idle') {
+        box.innerHTML =
+            '<div class="panel-card">' +
+                '<h3 class="block-title">تحدي سريع</h3>' +
+                '<p class="ge-note">' + BLITZ_COUNT + ' أسئلة في ' + BLITZ_SECONDS + ' ثانية. كل إجابة صح = نقطتين.</p>' +
+                (best ? '<p class="ge-best">أحسن نتيجة: ' + best + ' من ' + BLITZ_COUNT + '</p>' : '') +
+                '<button class="btn btn-primary" type="button" data-blitz-start>ابدأ</button>' +
+            '</div>';
+        return;
+    }
+
+    if (blitzState === 'done') {
+        box.innerHTML =
+            '<div class="game-end">' +
+                '<p class="ge-score">' + blitzCorrect + ' من ' + BLITZ_COUNT + '</p>' +
+                '<p class="ge-note">' + (blitzCorrect === BLITZ_COUNT ? 'كله صح — سرعة كويسة.' : (blitzCorrect >= 3 ? 'تمام، جرّب تكسر رقمك.' : 'السرعة محتاجة تدريب. جرّب تاني.')) + '</p>' +
+                (best ? '<p class="ge-best">أحسن نتيجة: ' + Math.max(best, blitzCorrect) + ' من ' + BLITZ_COUNT + '</p>' : '') +
+                '<button class="btn btn-primary" type="button" data-blitz-start>العب تاني</button>' +
+            '</div>';
+        return;
+    }
+
+    const item = blitzQs[blitzIdx];
+    box.innerHTML =
+        '<div class="game-head">' +
+            '<span>سؤال ' + (blitzIdx + 1) + ' من ' + BLITZ_COUNT + '</span>' +
+            '<span class="exam-timer" id="blitz-time">' + blitzLeft + 'ث</span>' +
+            '<span>صح: ' + blitzCorrect + '</span>' +
+        '</div>' +
+        '<div class="blitz-bar"><i style="width:' + Math.round((blitzLeft / BLITZ_SECONDS) * 100) + '%"></i></div>' +
+        '<div class="exam-card">' +
+            '<p class="exam-q">' + esc(item.q) + '</p>' +
+            '<div class="exam-opts">' + item.options.map((text, i) => (
+                '<button class="exam-opt" type="button" data-blitz-pick="' + i + '">' + esc(text) + '</button>'
+            )).join('') + '</div>' +
+        '</div>';
+}
+
+function initBlitz() {
+    const box = $('#blitz');
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+        if (event.target.closest('[data-blitz-start]')) {
+            blitzBuild();
+            blitzStop();
+            blitzTimer = window.setInterval(blitzTick, 1000);
+            renderBlitz();
+            return;
+        }
+        const pick = event.target.closest('[data-blitz-pick]');
+        if (pick && blitzState === 'run') {
+            if (Number(pick.dataset.blitzPick) === blitzQs[blitzIdx].answer) blitzCorrect += 1;
+            if (blitzIdx >= BLITZ_COUNT - 1) {
+                blitzFinish();
+            } else {
+                blitzIdx += 1;
+                renderBlitz();
+            }
+        }
+    });
+    renderBlitz();
+}
+
+/* ==================== هل تعلم؟ ==================== */
+
+const FACTS = [
+    'قفل HTTPS معناه إن الاتصال مشفّر، مش معناه إن الموقع أمين. الموقع المزيف بياخد شهادة برضه.',
+    'الباسورد الطويل أهم من الباسورد المعقد: 16 حرف عشوائي أصعب بكتير من كلمة قصيرة فيها رموز.',
+    'التحقق بخطوتين بيوقف أغلب محاولات الدخول حتى لو الباسورد نفسه اتسرق.',
+    'كود التحقق اللي بييجي في رسالة، لو حد طلبه منك في مكالمة، يبقى هو بيحاول يدخل حسابك.',
+    'مدير الباسوردات بيخليك تستخدم باسورد مختلف لكل موقع من غير ما تحفظهم كلهم.',
+    'نسخة احتياطية واحدة مش نسخة احتياطية: القاعدة 3-2-1 بتقول 3 نسخ على وسيطين وواحدة برّه المكان.',
+    'الكوكيز ملفات صغيرة الموقع بيستخدمها عشان يفتكرك، ولو حد خدها ممكن يفتح حسابك من غير باسورد.',
+    'الواي فاي العام آمن للقراءة العادية، بس مش للتسجيل في البنك ولا لكلمات السر.',
+    'تحديث النظام مش رفاهية: أغلب الاختراقات بتستغل ثغرات ليها تحديث موجود ومحدش سطبه.',
+    'الـ DNS هو دفتر عناوين الإنترنت: بيحوّل اسم الموقع لعنوان رقمي، ولو اتلاعب فيه بيوديك لمكان تاني خالص.',
+    'الهاش دالة اتجاه واحد: من البيانات للبصمة، ومش بترجع تاني للبيانات.',
+    'التشفير المتماثل مفتاح واحد للاتنين، وغير المتماثل مفتاحين: واحد للناس وواحد سري ليك.',
+    'التوقيع الرقمي بيثبت إن الرسالة من صاحب المفتاح الخاص وإن محدش عدّلها، مش إن صاحبها نيّته كويسة.',
+    'الـ Sandbox بيشغّل ملف في بيئة معزولة، فلو الملف خبيث بيضر نفسه مش جهازك.',
+    'الجدار الناري بيفلتر الاتصالات الداخلة والخارجة حسب قواعد، مش بيشيل فيروسات.',
+    'الـ VPN بيشفّر اتصالك لطرف بعيد، بس مش بيخليك مجهول على النت.',
+    'التصيّد من أقدم وأنجح أساليب الاختراق لأنه بيستهدف الإنسان مش الكود.',
+    'الهندسة الاجتماعية بتعتمد على الاستعجال والسلطة والطمع — مش على ثغرة تقنية.',
+    'الـ XSS سكربت بيشتغل جوه صفحة بتثق فيها، عشان كده بيقدر يقرا حاجاتك.',
+    'حقن SQL بيبدأ من مدخل مستخدم اتحط جوه استعلام من غير تعقيم.',
+    'التخمين بالقوة (brute force) بيبقى بلا فايدة تقريبًا مع باسورد طويل وفريد.',
+    'كلمة «فيروس» اتنقلت من علم الأحياء لأن البرنامج بينسخ نفسه جوه ملفات تانية زي الفيروس.',
+    'أول دودة إنترنت (1988) عطّلت جزء كبير من الشبكة وقتها، وكانت مجرد تجربة.',
+    'فيروس Melissa (1999) انتشر بماكرو جوه ملف Word، ومحتاج بس إنك تفتح الملف.',
+    'ثغرة Log4Shell (2021) كانت في مكتبة تسجيل صغيرة بتستخدم في ملايين التطبيقات.',
+    'اختراق 23andMe (2023) مجاش من ثغرة في الكود، جه من باسوردات مسرّبة من مواقع تانية.',
+    'ثغرة XZ Utils (2024) اتكشفت لأن مهندس لاحظ إن تسجيل الدخول بقى أبطأ شوية.',
+    'مكتبات البرمجة اللي بتستخدمها (dependencies) جزء من أمانك، مش حاجة برّه المشروع.',
+    'المفتاح المادي (security key) أقوى من كود الرسائل، لأن الرسائل ممكن تتسرق بتبديل شريحة.',
+    'رقم الـ IP مش عنوانك الحقيقي، بس بيدّي فكرة عن منطقتك ومزوّد الخدمة.',
+    'الملفات المحذوفة ممكن تترجع من الهارد قبل ما تتكتب عليها بيانات جديدة.',
+    'لو حسابك اتسرق، أول خطوة: غيّر الباسورد من جهاز تاني نظيف واقفل الجلسات المفتوحة.',
+    'صفحة الدخول المزيفة بتتقلد بنفس الشكل بالحرف — الرابط هو اللي بيفضحها مش التصميم.',
+    'الاحتيال على التحويلات بيستخدم الاستعجال والسرية («متكلمش حد») — الاتنين علامات خطر.'
+];
+
+function factOfDay(offset) {
+    const day = dayKey();
+    let hash = 0;
+    for (let i = 0; i < day.length; i += 1) hash = (hash * 31 + day.charCodeAt(i)) % 100000;
+    return FACTS[(hash + offset) % FACTS.length];
+}
+
+let factOffset = 0;
+
+function renderDyk() {
+    const box = $('#dyk');
+    if (!box) return;
+    box.innerHTML =
+        '<div class="dyk">' +
+            '<div class="dyk-head">' +
+                '<span class="dyk-tag">هل تعلم؟</span>' +
+                '<button class="btn btn-ghost btn-sm" type="button" data-dyk-next>معلومة تانية</button>' +
+            '</div>' +
+            '<p class="dyk-text">' + esc(factOfDay(factOffset)) + '</p>' +
+        '</div>';
+}
+
+function initDyk() {
+    const box = $('#dyk');
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+        if (!event.target.closest('[data-dyk-next]')) return;
+        factOffset += 1;
+        renderDyk();
+    });
+    renderDyk();
+}
+
+/* ==================== التنقّل السفلي والأزرار ==================== */
+
+const BOTTOM_NAV = [
+    { view: 'home', label: 'الرئيسية', glyph: '⌂' },
+    { view: 'stories', label: 'الاختراقات', glyph: '☠' },
+    { view: 'quiz', label: 'كويز', glyph: '?' },
+    { view: 'play', label: 'اللعب', glyph: '▶' },
+    { view: 'me', label: 'حسابي', glyph: '★' }
+];
+
+const MORE_VIEWS = [
+    { view: 'attacks', label: 'أنواع الهجمات', sub: 'إزاي الهجوم بيحصل وإزاي تتصدى' },
+    { view: 'tools', label: 'أدوات', sub: 'أدوات تعليمية تستخدمها على أجهزتك' },
+    { view: 'train', label: 'منصات تدريب', sub: 'تدريب شرعي على منصات معروفة' },
+    { view: 'glossary', label: 'القاموس', sub: 'مصطلحات بشرح سطرين' },
+    { view: 'path', label: 'المسار', sub: 'خطة 6 شهور من الصفر' },
+    { view: 'audit', label: 'افحص أمانك', sub: '12 سؤال + مقياس ومولّد باسورد' },
+    { view: 'guide', label: 'أمّن حسابي', sub: '10 خطوات عملية بالترتيب' },
+    { view: 'contact', label: 'تواصل', sub: 'تليجرام وروم وقناة' }
+];
+
+function initNav() {
+    const bar = $('#bottom-nav');
+    if (bar) {
+        const items = BOTTOM_NAV.map((item) => (
+            '<button class="bnav-btn" type="button" data-view="' + item.view + '">' +
+                '<span class="bnav-glyph" aria-hidden="true">' + item.glyph + '</span>' +
+                '<span class="bnav-label">' + esc(item.label) + '</span>' +
+            '</button>'
+        )).join('');
+        bar.innerHTML = items +
+            '<button class="bnav-btn" type="button" data-more="1">' +
+                '<span class="bnav-glyph" aria-hidden="true">⋯</span>' +
+                '<span class="bnav-label">المزيد</span>' +
+            '</button>';
+        const current = document.querySelector('.view.is-on');
+        const name = current ? current.id.replace('view-', '') : 'home';
+        bar.querySelectorAll('.bnav-btn[data-view]').forEach((btn) => {
+            const on = btn.dataset.view === name;
+            btn.classList.toggle('is-on', on);
+            if (on) btn.setAttribute('aria-current', 'page');
+        });
+    }
+
+    const sheet = $('#more-sheet');
+    const list = $('#more-list');
+    if (list) {
+        list.innerHTML = MORE_VIEWS.map((item) => (
+            '<button class="res-row" type="button" data-view="' + item.view + '">' +
+                '<span class="res-title">' + esc(item.label) + '</span>' +
+                '<span class="res-sub">' + esc(item.sub) + '</span>' +
+            '</button>'
+        )).join('');
+    }
+    if (sheet) {
+        sheet.addEventListener('click', (event) => {
+            if (event.target === sheet || event.target.closest('#close-more')) sheet.hidden = true;
+        });
+    }
+
+    document.addEventListener('click', (event) => {
+        if (event.target.closest('[data-more]')) {
+            if (sheet) sheet.hidden = false;
+            return;
+        }
+        const go = event.target.closest('[data-view]');
+        if (go && (go.classList.contains('bnav-btn') || go.classList.contains('res-row'))) {
+            if (sheet) sheet.hidden = true;
+            showView(go.dataset.view);
+        }
+    });
+
+    const fab = $('#fab');
+    if (fab) {
+        fab.addEventListener('click', () => {
+            showView('play');
+            const seg = $('#play-seg');
+            const blitz = seg ? seg.querySelector('[data-play="blitz"]') : null;
+            if (blitz) blitz.click();
+        });
+    }
+}
+
+/* ==================== الألوان والثيمات ==================== */
+
+const THEME_KEY = 'mohab-joker-theme';
+const MODE_KEY = 'mohab-joker-mode';
+
+const THEMES = [
+    { id: 'green', label: 'أخضر', color: '#22ff88' },
+    { id: 'cyan', label: 'سماوي', color: '#22e6ff' },
+    { id: 'violet', label: 'بنفسجي', color: '#b48bff' },
+    { id: 'amber', label: 'برتقالي', color: '#ffb347' },
+    { id: 'rose', label: 'وردي', color: '#ff7ab8' }
+];
+
+function themeState() {
+    return {
+        theme: quizGet(THEME_KEY, 'green') || 'green',
+        mode: quizGet(MODE_KEY, 'dark') || 'dark'
+    };
+}
+
+function applyTheme(theme, mode) {
+    const root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    root.setAttribute('data-mode', mode);
+}
+
+function renderThemeBlock() {
+    const box = $('#theme');
+    if (!box) return;
+    const state = themeState();
+    box.innerHTML =
+        '<h3 class="block-title">الشكل</h3>' +
+        '<div class="theme-row">' +
+            THEMES.map((item) => (
+                '<button class="theme-dot' + (state.theme === item.id ? ' is-on' : '') + '" type="button" data-theme-pick="' + item.id + '" aria-label="' + esc(item.label) + '">' +
+                    '<span style="background:' + item.color + '"></span>' +
+                '</button>'
+            )).join('') +
+        '</div>' +
+        '<div class="seg seg-tight theme-mode">' +
+            '<button class="seg-btn' + (state.mode === 'dark' ? ' is-on' : '') + '" type="button" data-mode-pick="dark">ليلي</button>' +
+            '<button class="seg-btn' + (state.mode === 'light' ? ' is-on' : '') + '" type="button" data-mode-pick="light">نهاري</button>' +
+        '</div>';
+}
+
+function initTheme() {
+    const state = themeState();
+    applyTheme(state.theme, state.mode);
+    const box = $('#theme');
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+        const theme = event.target.closest('[data-theme-pick]');
+        const mode = event.target.closest('[data-mode-pick]');
+        if (theme) {
+            quizSet(THEME_KEY, theme.dataset.themePick);
+            applyTheme(theme.dataset.themePick, themeState().mode);
+            renderThemeBlock();
+            return;
+        }
+        if (mode) {
+            quizSet(MODE_KEY, mode.dataset.modePick);
+            applyTheme(themeState().theme, mode.dataset.modePick);
+            renderThemeBlock();
+        }
+    });
+    renderThemeBlock();
+}
+
+/* ==================== الملف الشخصي ==================== */
+
+const AVATAR_KEY = 'mohab-joker-avatar';
+const AVATARS = ['J', 'م', 'ح', '⚡', '☠', '★'];
+
+function avatarNow() {
+    const saved = quizGet(AVATAR_KEY, 'J');
+    return AVATARS.indexOf(saved) > -1 ? saved : 'J';
+}
+
+function levelOf(points) {
+    const step = 50;
+    const level = Math.floor(points / step) + 1;
+    const into = points % step;
+    return { level: level, into: into, need: step, pct: Math.round((into / step) * 100) };
+}
+
+function renderProfile() {
+    const box = $('#profile');
+    if (!box) return;
+    const stats = meStats();
+    const lvl = levelOf(Number(stats.points) || 0);
+    const badges = meBadges().filter((b) => b.on).length;
+    box.innerHTML =
+        '<h3 class="block-title">ملفي</h3>' +
+        '<div class="profile">' +
+            '<div class="avatar">' + esc(avatarNow()) + '</div>' +
+            '<div class="profile-body">' +
+                '<label class="sr-only" for="profile-name">الاسم</label>' +
+                '<input class="cert-input profile-name" id="profile-name" type="text" maxlength="24" value="' + esc(certName()) + '" placeholder="اسمك">' +
+                '<p class="profile-meta">المستوى ' + lvl.level + ' · ' + (Number(stats.points) || 0) + ' نقطة · ' + badges + ' شارة</p>' +
+                '<div class="level-bar"><i style="width:' + lvl.pct + '%"></i></div>' +
+                '<p class="profile-next">' + lvl.into + ' من ' + lvl.need + ' نقطة للمستوى ' + (lvl.level + 1) + '</p>' +
+            '</div>' +
+        '</div>' +
+        '<div class="avatar-row">' +
+            AVATARS.map((glyph) => (
+                '<button class="avatar-pick' + (avatarNow() === glyph ? ' is-on' : '') + '" type="button" data-avatar="' + esc(glyph) + '">' + esc(glyph) + '</button>'
+            )).join('') +
+        '</div>';
+}
+
+function initProfile() {
+    const box = $('#profile');
+    if (!box) return;
+    box.addEventListener('input', (event) => {
+        if (event.target.id !== 'profile-name') return;
+        quizSet(STORE_KEYS.name, event.target.value);
+        const canvas = $('#cert-canvas');
+        if (canvas) drawCertificate(canvas);
+        const share = $('#share-canvas');
+        if (share) drawShareCard(share);
+    });
+    box.addEventListener('click', (event) => {
+        const pick = event.target.closest('[data-avatar]');
+        if (!pick) return;
+        quizSet(AVATAR_KEY, pick.dataset.avatar);
+        renderProfile();
+    });
+    renderProfile();
+}
+
+/* ==================== سجل الأيام والرسم البياني ==================== */
+
+const LOG_KEY = 'mohab-joker-log';
+
+function logToday() {
+    return dayKey();
+}
+
+function logRead() {
+    const raw = quizGet(LOG_KEY, null);
+    return (raw && typeof raw === 'object') ? raw : {};
+}
+
+function logAdd(questions, points) {
+    const log = logRead();
+    const key = logToday();
+    if (!log[key]) log[key] = { q: 0, p: 0 };
+    log[key].q = (Number(log[key].q) || 0) + questions;
+    log[key].p = (Number(log[key].p) || 0) + points;
+    const keys = Object.keys(log).sort();
+    while (keys.length > 60) {
+        delete log[keys.shift()];
+    }
+    quizSet(LOG_KEY, log);
+}
+
+function logLastDays(count) {
+    const log = logRead();
+    const out = [];
+    const base = new Date();
+    for (let i = count - 1; i >= 0; i -= 1) {
+        const d = new Date(base.getTime() - i * 86400000);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const key = y + '-' + m + '-' + day;
+        const row = log[key] || { q: 0, p: 0 };
+        out.push({
+            key: key,
+            label: ['أحد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'][d.getDay()],
+            q: Number(row.q) || 0,
+            p: Number(row.p) || 0
+        });
+    }
+    return out;
+}
+
+function renderChart() {
+    const box = $('#chart');
+    if (!box) return;
+    const days = logLastDays(7);
+    const maxQ = Math.max(1, Math.max.apply(null, days.map((d) => d.q)));
+    const maxP = Math.max(1, Math.max.apply(null, days.map((d) => d.p)));
+    const width = 320;
+    const height = 150;
+    const padBottom = 26;
+    const slot = width / days.length;
+    const barW = slot * 0.26;
+    const plot = height - padBottom;
+
+    let bars = '';
+    let labels = '';
+    days.forEach((day, i) => {
+        const x = i * slot + slot / 2;
+        const hq = Math.round((day.q / maxQ) * (plot - 26));
+        const hp = Math.round((day.p / maxP) * (plot - 26));
+        bars +=
+            '<rect x="' + (x - barW - 2) + '" y="' + (plot - hq) + '" width="' + barW + '" height="' + Math.max(hq, day.q ? 2 : 0) + '" rx="2" fill="var(--acc)"></rect>' +
+            '<rect x="' + (x + 2) + '" y="' + (plot - hp) + '" width="' + barW + '" height="' + Math.max(hp, day.p ? 2 : 0) + '" rx="2" fill="var(--amber)"></rect>' +
+            '<text x="' + x + '" y="' + (plot - Math.max(hq, hp) - 8) + '" text-anchor="middle" font-size="9" fill="var(--mute)">' + day.q + '/' + day.p + '</text>' +
+            '<text x="' + x + '" y="' + (height - 8) + '" text-anchor="middle" font-size="9" fill="var(--mute)">' + esc(day.label) + '</text>';
+        labels += '';
+    });
+
+    const totalQ = days.reduce((sum, d) => sum + d.q, 0);
+    const totalP = days.reduce((sum, d) => sum + d.p, 0);
+
+    box.innerHTML =
+        '<h3 class="block-title">آخر 7 أيام</h3>' +
+        '<div class="chart-card">' +
+            '<svg class="chart-svg" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="رسم بياني لآخر 7 أيام">' +
+                '<line x1="0" y1="' + plot + '" x2="' + width + '" y2="' + plot + '" stroke="var(--line-strong)" stroke-width="1"></line>' +
+                bars +
+            '</svg>' +
+            '<div class="chart-legend">' +
+                '<span><i class="lg-q"></i>أسئلة اتجاوبت: ' + totalQ + '</span>' +
+                '<span><i class="lg-p"></i>نقاط: ' + totalP + '</span>' +
+            '</div>' +
+            '<p class="pw-note">الأرقام فوق كل يوم: أسئلة/نقاط. الرسم من سجل محفوظ على جهازك.</p>' +
+        '</div>';
+}
+
+function initChart() {
+    renderChart();
+}
+
+/* ==================== دليل «أمّن حسابي» ==================== */
+
+const GUIDE_KEY = 'mohab-joker-guide';
+
+const GUIDE_STEPS = [
+    { t: 'فعّل التحقق بخطوتين على الإيميل الأساسي', d: 'ادخل إعدادات الأمان في حساب الإيميل، وفعّل التحقق بخطوتين، واختار تطبيق مصادقة أو مفتاح مادي. الإيميل ده مفتاح كل حساباتك التانية.' },
+    { t: 'فعّل التحقق بخطوتين على واتساب', d: 'واتساب فيه خيار «التحقق بخطوتين» في الإعدادات → الحساب. بيمنع حد يشغّل رقمك على جهاز تاني بكود رسالة.' },
+    { t: 'غيّر أي باسورد مكرر', d: 'لو نفس الباسورد مستخدم في أكتر من موقع، غيّره في كل واحد لباسورد فريد. ابدأ بالإيميل والبنك.' },
+    { t: 'استخدم مدير باسوردات', d: 'مدير الباسوردات بيولّد ويحفظ باسورد فريد لكل موقع. إنت بتحفظ باسورد واحد قوي بس.' },
+    { t: 'راجع الأجهزة والجلسات المفتوحة', d: 'في إعدادات الأمان لأي حساب مهم، شوف قايمة الأجهزة، واقفل أي جهاز مش عارفه.' },
+    { t: 'ظبط استرجاع الحساب', d: 'حدّد رقم موبايل وإيميل بديل للاسترجاع، وشيل أي بيانات قديمة مش بتستخدمها.' },
+    { t: 'حدّث النظام والتطبيقات', d: 'شغّل التحديثات التلقائية للنظام والمتصفح والتطبيقات. أغلب الاختراقات بتستغل ثغرات ليها تحديث.' },
+    { t: 'اعمل نسخة احتياطية', d: 'قاعدة 3-2-1: 3 نسخ، على وسيطين مختلفين، وواحدة برّه المكان. وجرّب الاسترجاع مرة عشان تتأكد إنها شغالة.' },
+    { t: 'راجع صلاحيات التطبيقات', d: 'في إعدادات الموبايل، شوف أي تطبيق عنده صلاحية الكاميرا أو الميكروفون أو الموقع أو قراءة الرسائل، وشيل اللي مش محتاجه.' },
+    { t: 'اتفق على كلمة سر عائلية', d: 'اتفق مع أهلك على كلمة سر بينكم لأي طلب فلوس في مكالمة أو رسالة. الصوت بقى بيتقلّد، والكلمة بتحسم الموضوع.' }
+];
+
+function guideState() {
+    const raw = quizGet(GUIDE_KEY, null);
+    return Array.isArray(raw) ? raw.filter((n) => typeof n === 'number') : [];
+}
+
+function renderGuide() {
+    const box = $('#guide');
+    if (!box) return;
+    const done = guideState();
+    const pct = Math.round((done.length / GUIDE_STEPS.length) * 100);
+    box.innerHTML =
+        '<div class="guide-head">' +
+            '<p class="guide-count">' + done.length + ' من ' + GUIDE_STEPS.length + ' خطوة</p>' +
+            '<div class="level-bar"><i style="width:' + pct + '%"></i></div>' +
+        '</div>' +
+        '<div class="guide-list">' +
+            GUIDE_STEPS.map((step, i) => (
+                '<div class="guide-step' + (done.indexOf(i) > -1 ? ' is-done' : '') + '">' +
+                    '<button class="guide-check" type="button" data-guide="' + i + '" aria-label="' + (done.indexOf(i) > -1 ? 'شيل العلامة' : 'اتعملت') + '">' + (done.indexOf(i) > -1 ? '✓' : (i + 1)) + '</button>' +
+                    '<div class="guide-body">' +
+                        '<b>' + esc(step.t) + '</b>' +
+                        '<p>' + esc(step.d) + '</p>' +
+                    '</div>' +
+                '</div>'
+            )).join('') +
+        '</div>';
+}
+
+function initGuide() {
+    const box = $('#guide');
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-guide]');
+        if (!btn) return;
+        const index = Number(btn.dataset.guide);
+        const done = guideState();
+        const at = done.indexOf(index);
+        if (at > -1) done.splice(at, 1);
+        else {
+            done.push(index);
+            meAddPoints(1);
+        }
+        quizSet(GUIDE_KEY, done);
+        renderGuide();
+    });
+    renderGuide();
 }
 
 /* ---------------------- التشغيل ---------------------- */

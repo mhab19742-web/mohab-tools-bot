@@ -111,6 +111,8 @@
                 <p class="install-hint" id="install-hint" hidden></p>
             </div>
 
+            <div class="panel-block" id="dyk"></div>
+
             <div class="quick" id="quick"></div>
         </section>
 
@@ -219,6 +221,33 @@
                     <p class="pw-note">الحساب كله جوه المتصفح بتاعك: مفيش أي إرسال ولا تخزين. الباسورد مش بيتسجل ولا بيتبعت لأي مكان، وأول ما تقفل الصفحة بيروح.</p>
                 </div>
             </div>
+            <div class="panel-block" id="pw-gen">
+                <h3 class="block-title">مولّد باسورد</h3>
+                <div class="pw-box">
+                    <div class="gen-row">
+                        <span class="gen-label">الطول</span>
+                        <div class="seg seg-tight">
+                            <button class="seg-btn" type="button" data-gen-len="12">12</button>
+                            <button class="seg-btn is-on" type="button" data-gen-len="16">16</button>
+                            <button class="seg-btn" type="button" data-gen-len="20">20</button>
+                            <button class="seg-btn" type="button" data-gen-len="24">24</button>
+                        </div>
+                    </div>
+                    <div class="gen-sets">
+                        <button class="seg-btn is-on" type="button" data-gen-set="upper">A-Z</button>
+                        <button class="seg-btn is-on" type="button" data-gen-set="lower">a-z</button>
+                        <button class="seg-btn is-on" type="button" data-gen-set="digits">0-9</button>
+                        <button class="seg-btn is-on" type="button" data-gen-set="symbols">!@#</button>
+                    </div>
+                    <div class="pw-row">
+                        <input class="pw-input" id="gen-out" type="text" readonly placeholder="دوس «ولّد» ويطلع الباسورد هنا" dir="ltr">
+                        <button class="icon-btn" type="button" data-gen-copy aria-label="انسخ">⧉</button>
+                    </div>
+                    <p class="pw-label" id="gen-meter"></p>
+                    <button class="btn btn-primary" type="button" data-gen-make>ولّد باسورد</button>
+                    <p class="pw-note">التوليد بـcrypto.getRandomValues (مش Math.random)، وكل حاجة بتحصل جوه المتصفح: مفيش إرسال ولا تخزين، وأول ما تقفل الصفحة الباسورد بيروح.</p>
+                </div>
+            </div>
             <div class="audit" id="audit"></div>
         </section>
         <section class="view" id="view-play" aria-labelledby="play-title">
@@ -232,6 +261,9 @@
                 <button class="seg-btn" type="button" data-play="exam">امتحان نهائي</button>
                 <button class="seg-btn" type="button" data-play="match">مطابقة</button>
                 <button class="seg-btn" type="button" data-play="duel">تحدّي صحابك</button>
+                <button class="seg-btn" type="button" data-play="flash">بطاقات</button>
+                <button class="seg-btn" type="button" data-play="year">خمّن السنة</button>
+                <button class="seg-btn" type="button" data-play="blitz">تحدي سريع</button>
             </div>
 
             <div class="play-pane is-on" id="pane-phish">
@@ -253,18 +285,39 @@
             <div class="play-pane" id="pane-duel">
                 <div id="duel"></div>
             </div>
+
+            <div class="play-pane" id="pane-flash">
+                <div id="flash"></div>
+            </div>
+
+            <div class="play-pane" id="pane-year">
+                <div id="year"></div>
+            </div>
+
+            <div class="play-pane" id="pane-blitz">
+                <div id="blitz"></div>
+            </div>
         </section>
         <section class="view" id="view-me" aria-labelledby="me-title">
             <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">cat profile.json</span></p>
             <h2 class="h2" id="me-title">حسابي</h2>
             <p class="lead">تحدّي اليوم، نقاطك وشاراتك، الشهادة، وترتيبك المحلي. كله محفوظ على جهازك إنت، ومفيش أي حاجة بتتبعت لأي سيرفر.</p>
 
+            <div class="panel-block" id="profile"></div>
             <div class="panel-block" id="daily"></div>
             <div class="panel-block" id="achievements"></div>
+            <div class="panel-block" id="chart"></div>
             <div class="panel-block" id="cert"></div>
             <div class="panel-block" id="share-card"></div>
             <div class="panel-block" id="board"></div>
             <div class="panel-block" id="notify"></div>
+            <div class="panel-block" id="theme"></div>
+        </section>
+        <section class="view" id="view-guide" aria-labelledby="guide-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">cat secure-my-account.md</span></p>
+            <h2 class="h2" id="guide-title">أمّن حسابي</h2>
+            <p class="lead">10 خطوات بالترتيب، كل واحدة فيها اللي تعمله بالظبط. علّم على اللي خلصته وهو بيتحفظ على جهازك.</p>
+            <div class="panel-block" id="guide"></div>
         </section>
         <section class="view" id="view-contact" aria-labelledby="contact-title">
             <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">ping mohab</span></p>
@@ -301,6 +354,24 @@
             <button class="icon-btn" id="close-fav" type="button" aria-label="اقفل المفضلة">✕</button>
         </div>
         <div class="sheet-body" id="fav-list"></div>
+    </div>
+</div>
+
+
+<!-- ================= تنقّل سفلي ================= -->
+<nav class="bottom-nav" id="bottom-nav" aria-label="التنقّل"></nav>
+
+<button class="fab" id="fab" type="button" aria-label="لعب سريع">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18l14-9z"/></svg>
+</button>
+
+<div class="sheet" id="more-sheet" hidden>
+    <div class="sheet-card">
+        <div class="sheet-head">
+            <h3 class="sheet-title">المزيد</h3>
+            <button class="icon-btn" id="close-more" type="button" aria-label="اقفل">✕</button>
+        </div>
+        <div class="sheet-body" id="more-list"></div>
     </div>
 </div>
 
