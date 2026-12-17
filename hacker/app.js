@@ -4143,9 +4143,10 @@ function renderGlossary() {
     if (!box) return;
     const input = $('#gsearch');
     const term = input ? input.value.trim().toLowerCase() : '';
+    const needle = normAr(term);
     const list = GLOSSARY.filter((item) => {
-        if (!term) return true;
-        return (item.ar + ' ' + item.en + ' ' + item.desc).toLowerCase().indexOf(term) !== -1;
+        if (!needle) return true;
+        return normAr(item.ar + ' ' + item.en + ' ' + item.desc).indexOf(needle) !== -1;
     });
     if (!list.length) {
         box.innerHTML = '<p class="empty">مفيش مصطلح بالكلمة دي. جرب كلمة تانية.</p>';
@@ -6092,27 +6093,39 @@ function renderFavSheet() {
 
 /* ==================== البحث ==================== */
 
+/* تطبيع الحروف العربية عشان البحث يشتغل بالتشكيل ومن غيره */
+function normAr(text) {
+    return String(text)
+        .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+        .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+        .replace(/\u0649/g, '\u064A')
+        .replace(/\u0626/g, '\u064A')
+        .replace(/\u0624/g, '\u0648')
+        .replace(/\u0629/g, '\u0647')
+        .toLowerCase();
+}
+
 function searchAll(query) {
-    const term = query.trim().toLowerCase();
+    const term = normAr(query.trim());
     if (term.length < 2) return [];
     const out = [];
 
     STORIES.forEach((story, i) => {
-        const hay = (story.y + ' ' + story.title + ' ' + story.tag + ' ' + story.what + ' ' + story.how + ' ' + story.lesson).toLowerCase();
+        const hay = normAr(story.y + ' ' + story.title + ' ' + story.tag + ' ' + story.what + ' ' + story.how + ' ' + story.lesson);
         if (hay.indexOf(term) > -1) {
             out.push({ kind: 'قصة', kindKey: 'story', index: i, title: story.y + ' — ' + story.title, sub: story.tag });
         }
     });
 
     GLOSSARY.forEach((term2, i) => {
-        const hay = (term2.ar + ' ' + term2.en + ' ' + term2.desc).toLowerCase();
+        const hay = normAr(term2.ar + ' ' + term2.en + ' ' + term2.desc);
         if (hay.indexOf(term) > -1) {
             out.push({ kind: 'مصطلح', kindKey: 'gloss', index: i, title: term2.ar + ' — ' + term2.en, sub: term2.desc });
         }
     });
 
     QUIZ.forEach((item, i) => {
-        const hay = (item.q + ' ' + item.options.join(' ')).toLowerCase();
+        const hay = normAr(item.q + ' ' + item.options.join(' '));
         if (hay.indexOf(term) > -1) {
             out.push({ kind: 'سؤال', kindKey: 'quiz', index: i, title: item.q, sub: 'الإجابة: ' + item.options[item.answer] });
         }
