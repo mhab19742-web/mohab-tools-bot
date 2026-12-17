@@ -288,6 +288,8 @@ function renderDetail(id, keepSeason) {
 function openTrailer(id) {
   const a = byId(id);
   if (!a || !a.tr) return;
+  musicAllowed = false;
+  pauseMusic();
   $('#modal-frame').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${a.tr}?autoplay=1&rel=0&modestbranding=1"
     title="${a.en}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
     allowfullscreen></iframe>`;
@@ -297,6 +299,8 @@ function openTrailer(id) {
 function closeTrailer() {
   $('#modal').hidden = true;
   $('#modal-frame').innerHTML = '';
+  musicAllowed = true;
+  playMusic();   // تكمّل من نفس المكان اللي وقفت عنده
 }
 
 /* ==================== التنقل ==================== */
@@ -314,12 +318,20 @@ function showView(name) {
 const MUSIC_VOLUME = 0.35;   // ← مستوى الصوت من هنا
 let musicRetryArmed = false;
 
+let musicAllowed = true;   // بيتقفل وقت ما في فيديو/تريلر شغال
+
 function playMusic() {
   const m = $('#bg-music');
-  if (!m) return;
+  if (!m || !musicAllowed) return;
+  if (!m.paused) return;          // شغالة خلاص — منعملهاش restart (عشان متتقصّش)
   m.volume = MUSIC_VOLUME;
   const p = m.play();
   if (p && p.catch) p.catch(() => armMusicRetry());
+}
+
+function pauseMusic() {
+  const m = $('#bg-music');
+  if (m && !m.paused) m.pause();   // بيقف مكانه بالظبط ويكمّل من نفس النقطة
 }
 
 // لو المتصفح رفض التشغيل التلقائي: أول لمسة على الشاشة تشغّلها
@@ -392,6 +404,7 @@ function startBg() {
       if (m) m.pause();
     } else {
       v.play().catch(() => {});
+      if (!musicAllowed) return;
       playMusic();
     }
   });
