@@ -15,7 +15,7 @@ on:
 # تشغيل واحد بس في نفس الوقت (البوت ماينفعش يشتغل نسختين)
 concurrency:
   group: cv-bot
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -23,7 +23,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 32
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
 
@@ -47,13 +47,13 @@ jobs:
 
       - name: تشغيل البوت
         working-directory: cv-bot
-        timeout-minutes: 28
+        timeout-minutes: 340
         env:
           BOT_TOKEN: ${{ secrets.CV_BOT_TOKEN }}
           OWNER_ID: ${{ secrets.OWNER_ID }}
           VODAFONE_CASH_NUMBER: ${{ secrets.VODAFONE_CASH_NUMBER }}
           PRICE: ${{ secrets.PRICE }}
-          RUN_MINUTES: "25"
+          RUN_MINUTES: "330"
           STATE_PATH: data/state.json
         run: python bot.py
 
