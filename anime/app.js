@@ -9,6 +9,7 @@ const T = {
   ar: {
     lockSub: 'مكتبتك الخاصة — اكتب الباسورد',
     lockWrong: 'الباسورد غلط', lockRight: 'أهلاً بيك 👋',
+    devLabel: 'كلم المطور:', devName: 'مهاب جوكر',
     heroTitle: 'مكتبة الأنمي', heroSub: '50 أنمي — بترتيب المشاهدة والتريلر الرسمي',
     search: 'دوّر على أنمي…', navHome: 'الرئيسية', navFav: 'المفضلة', navLater: 'بعدين', navProgress: 'تقدّمي',
     fav: 'المفضلة', later: 'هشوفه بعدين', progress: 'تقدّمي',
@@ -25,6 +26,7 @@ const T = {
   en: {
     lockSub: 'Your private library — enter the passcode',
     lockWrong: 'Wrong passcode', lockRight: 'Welcome back 👋',
+    devLabel: 'Contact dev:', devName: 'Mohab Joker',
     heroTitle: 'Anime Library', heroSub: '50 anime — watch order and official trailers',
     search: 'Search anime…', navHome: 'Home', navFav: 'Favorites', navLater: 'Later', navProgress: 'Progress',
     fav: 'Favorites', later: 'Watch later', progress: 'My progress',
@@ -88,6 +90,8 @@ function applyLang() {
   document.documentElement.lang = ar ? 'ar' : 'en';
   document.documentElement.dir = ar ? 'rtl' : 'ltr';
   $('#lock-sub').textContent = t('lockSub');
+  $('#dev-label').textContent = t('devLabel');
+  $('#dev-link').textContent = t('devName');
   $('#hero-title').textContent = t('heroTitle');
   $('#hero-sub').textContent = t('heroSub');
   $('#search').placeholder = t('search');

@@ -92,7 +92,10 @@ html[data-theme="light"] .bg-dim{
 }
 .pad button:active{transform:scale(.95); background:rgba(255,45,149,.22)}
 .pad .pad-ghost{font-size:18px; color:#c9b6e0}
-.lock-msg{margin:16px 0 0; min-height:20px; font-size:13px; color:#ff8ec4}
+.lock-msg{margin:16px 0 0; min-height:22px; font-size:16px; font-weight:800; color:#ff5d8f}
+.dev-line{margin:10px 0 0; font-size:13px; color:#c9b6e0}
+.dev-line a{color:#ff8ec4; font-weight:800; text-decoration:none; border-bottom:1px dashed rgba(255,141,196,.6)}
+.dev-line a:active{opacity:.7}
 .lock.shake{animation:shake .32s}
 @keyframes shake{
   0%,100%{transform:translateX(0)}
