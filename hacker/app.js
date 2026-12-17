@@ -6273,14 +6273,73 @@ let duelQs = [];
 let duelIdx = 0;
 let duelCorrect = 0;
 let duelMine = 0;
+let duelSignedLink = '';
+let duelChecked = '';
 
-function duelEncode(score) {
-    return btoa(encodeURIComponent('m|' + score + '|' + certName())).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+/* التوقيع: HMAC-SHA256 بمفتاح ثابت جوه التطبيق.
+   ده بيمنع التعديل العابر (حد يغيّر رقم في اللينك وخلاص)، بس مش حماية كاملة:
+   المفتاح موجود في الملفات، فأي حد يقرا الكود ويحسب التوقيع بنفسه يقدر يعمل لينك مزوّر.
+   الحماية الكاملة محتاجة سيرفر يوقّع، وإحنا هنا من غير سيرفر بالكامل. */
+
+const DUEL_SIGN_KEY = 'mohab-joker-duel-v1';
+
+function duelB64url(input) {
+    let bin = '';
+    if (typeof input === 'string') {
+        bin = input;
+    } else {
+        for (let i = 0; i < input.length; i += 1) bin += String.fromCharCode(input[i]);
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function duelDecode(token) {
+function duelB64urlDecode(text) {
+    return atob(String(text).replace(/-/g, '+').replace(/_/g, '/'));
+}
+
+/* بديل بسيط لو Web Crypto مش متاح: دالة تجزئة بمفتاح، ضعيفة بس بتكشف التغيير العابر */
+function duelFallbackSig(payload) {
+    const source = DUEL_SIGN_KEY + '|' + payload + '|' + DUEL_SIGN_KEY;
+    let a = 0x811c9dc5;
+    let b = 0x1000193;
+    for (let i = 0; i < source.length; i += 1) {
+        const code = source.charCodeAt(i);
+        a = ((a ^ code) * 16777619) >>> 0;
+        b = ((b * 33) + code) >>> 0;
+    }
+    return duelB64url(a.toString(16) + b.toString(16));
+}
+
+async function duelSign(payload) {
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.importKey) {
+        try {
+            const encoder = new TextEncoder();
+            const key = await window.crypto.subtle.importKey(
+                'raw', encoder.encode(DUEL_SIGN_KEY),
+                { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+            );
+            const signature = await window.crypto.subtle.sign('HMAC', key, encoder.encode(payload));
+            return duelB64url(new Uint8Array(signature));
+        } catch (error) {
+            /* نكمّل بالبديل */
+        }
+    }
+    return duelFallbackSig(payload);
+}
+
+function duelPayload(score) {
+    return duelB64url(encodeURIComponent('m|' + score + '|' + certName()));
+}
+
+async function duelEncode(score) {
+    const payload = duelPayload(score);
+    const signature = await duelSign(payload);
+    return payload + '.' + signature;
+}
+
+function duelReadPayload(payload) {
     try {
-        const raw = decodeURIComponent(atob(token.replace(/-/g, '+').replace(/_/g, '/')));
+        const raw = decodeURIComponent(duelB64urlDecode(payload));
         const parts = raw.split('|');
         if (parts[0] !== 'm') return null;
         const score = Number(parts[1]);
@@ -6291,9 +6350,12 @@ function duelDecode(token) {
     }
 }
 
-function duelLink(score) {
-    return window.location.origin + window.location.pathname + '#duel=' + duelEncode(score);
+/* قديم: بلا توقيع */
+function duelReadOld(token) {
+    return duelReadPayload(token);
 }
+
+
 
 function duelStart() {
     duelQs = shuffleList(QUIZ).slice(0, DUEL_COUNT).map((item) => {
@@ -6312,6 +6374,11 @@ function renderDuel() {
     if (!box) return;
     const best = Number(quizGet(DUEL_KEY, 0)) || 0;
 
+    if (duelState === 'checking') {
+        box.innerHTML = '<div class="game-end"><p class="ge-score">بنتأكد من اللينك...</p><p class="ge-note">ثانية واحدة.</p></div>';
+        return;
+    }
+
     if (duelState === 'idle') {
         box.innerHTML =
             '<div class="panel-card">' +
@@ -6319,6 +6386,26 @@ function renderDuel() {
                 '<p class="ge-note">اللعبة دي من غير سيرفر: إنت بتلعب ' + DUEL_COUNT + ' أسئلة، وبعدها بنعملك لينك فيه نتيجتك. اللي يفتحه يشوف نتيجتك ويلعب هو كمان، وآخر الشاشة بتقول مين كسب.</p>' +
                 (best ? '<p class="ge-best">أحسن نتيجة ليك في التحدي: ' + best + ' من ' + DUEL_COUNT + '</p>' : '') +
                 '<button class="btn btn-primary" type="button" data-duel-start>العب وابعت التحدي</button>' +
+            '</div>';
+        return;
+    }
+
+    if (duelState === 'bad') {
+        box.innerHTML =
+            '<div class="game-end is-fail">' +
+                '<p class="ge-score">اللينك ده اتعدّل</p>' +
+                '<p class="ge-note">التوقيع اللي في اللينك مش مطابق للمحتوى، فالنتيجة اللي فيه مش موثوقة. مش هنعرضها ومش هنلعب بيها.</p>' +
+                '<button class="btn btn-primary" type="button" data-duel-start>العب تحدّي جديد</button>' +
+            '</div>';
+        return;
+    }
+
+    if (duelState === 'old') {
+        box.innerHTML =
+            '<div class="game-end">' +
+                '<p class="ge-score">ده لينك تحدّي قديم</p>' +
+                '<p class="ge-note">اتعمل قبل ما نضيف التوقيع، فمش بنقدر نتأكد إن الرقم اللي فيه ما اتغيّرش. الرقم المكتوب: ' + duelRival.score + ' من ' + DUEL_COUNT + '.</p>' +
+                '<button class="btn btn-primary" type="button" data-duel-start>اقبل التحدي</button>' +
             '</div>';
         return;
     }
@@ -6367,37 +6454,90 @@ function renderDuel() {
         (duelRival ? '' :
             '<div class="panel-card">' +
                 '<h3 class="block-title">لينك التحدي</h3>' +
-                '<input class="pw-input duel-input" id="duel-link" type="text" readonly value="' + esc(duelLink(mine)) + '">' +
-                '<div class="cert-actions">' +
-                    '<button class="btn btn-primary" type="button" data-duel-copy>انسخ اللينك</button>' +
-                    '<button class="btn btn-ghost" type="button" data-duel-share>شارك</button>' +
-                '</div>' +
-                '<p class="pw-note">اللينك فيه نتيجتك بس، مفيش أي بيانات تانية ولا اتصال بسيرفر. لو حد عدّل الرقم في اللينك، التطبيق هيعرض اللي مكتوب فيه — دي لعبة بين صحاب.</p>' +
+                (duelSignedLink
+                    ? '<input class="pw-input duel-input" id="duel-link" type="text" readonly value="' + esc(duelSignedLink) + '">' +
+                      '<div class="cert-actions">' +
+                          '<button class="btn btn-primary" type="button" data-duel-copy>انسخ اللينك</button>' +
+                          '<button class="btn btn-ghost" type="button" data-duel-share>شارك</button>' +
+                      '</div>'
+                    : '<p class="ge-note">بنجهّز اللينك...</p>') +
+                '<p class="pw-note">اللينك فيه نتيجتك بس، مفيش أي بيانات تانية ولا اتصال بسيرفر. اللينك متوقّع بـHMAC-SHA256، فلو حد غيّر رقم فيه التطبيق هيقول «اللينك ده اتعدّل» ويرفض يشغّله. التوقيع بيمنع التعديل العابر بس، لأنه مفتاحه جوه ملفات التطبيق.</p>' +
             '</div>') +
         (best2 ? '<p class="ge-best">أحسن نتيجة ليك: ' + best2 + ' من ' + DUEL_COUNT + '</p>' : '');
 }
 
-function checkDuelHash() {
+async function checkDuelHash() {
     const hash = window.location.hash || '';
-    if (hash.indexOf('#duel=') !== 0) return;
-    const rival = duelDecode(hash.slice(6));
-    if (!rival) return;
-    duelRival = rival;
-    duelState = 'challenge';
+    if (hash === duelChecked) return;
+    duelChecked = hash;
+
+    if (hash.indexOf('#d=') === 0) {
+        const raw = hash.slice(3);
+        const dot = raw.lastIndexOf('.');
+        if (dot < 1) {
+            duelState = 'bad';
+            duelRival = null;
+            return;
+        }
+        const payload = raw.slice(0, dot);
+        const signature = raw.slice(dot + 1);
+        const expected = await duelSign(payload);
+        if (expected !== signature) {
+            duelState = 'bad';
+            duelRival = null;
+            return;
+        }
+        const rival = duelReadPayload(payload);
+        if (!rival) {
+            duelState = 'bad';
+            duelRival = null;
+            return;
+        }
+        duelRival = rival;
+        duelState = 'challenge';
+        return;
+    }
+
+    if (hash.indexOf('#duel=') === 0) {
+        const rival = duelReadOld(hash.slice(6));
+        if (!rival) {
+            duelState = 'bad';
+            duelRival = null;
+            return;
+        }
+        duelRival = rival;
+        duelState = 'old';
+        return;
+    }
+
+    duelRival = null;
+    if (duelState === 'challenge' || duelState === 'old' || duelState === 'bad') duelState = 'idle';
 }
 
 function initDuel() {
     const box = $('#duel');
     if (!box) return;
 
-    checkDuelHash();
+    if ((window.location.hash || '').indexOf('#d=') === 0 || (window.location.hash || '').indexOf('#duel=') === 0) {
+        duelState = 'checking';
+    }
+    checkDuelHash().then(() => renderDuel());
     window.addEventListener('hashchange', () => {
-        checkDuelHash();
-        renderDuel();
+        duelSignedLink = '';
+        checkDuelHash().then(() => renderDuel());
     });
 
     box.addEventListener('click', (event) => {
         if (event.target.closest('[data-duel-start]') || event.target.closest('[data-duel-again]')) {
+            if (event.target.closest('[data-duel-start]') && (duelState === 'bad' || duelState === 'old' || duelState === 'challenge')) {
+                duelRival = null;
+                duelChecked = window.location.hash;
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                    duelChecked = '';
+                }
+            }
+            duelSignedLink = '';
             duelStart();
             return;
         }
@@ -6411,6 +6551,13 @@ function initDuel() {
                 if (duelCorrect > best) quizSet(DUEL_KEY, duelCorrect);
                 meAddPoints(duelCorrect);
                 duelState = 'done';
+                duelSignedLink = '';
+                if (!duelRival) {
+                    duelEncode(duelCorrect).then((token) => {
+                        duelSignedLink = window.location.origin + window.location.pathname + '#d=' + token;
+                        renderDuel();
+                    });
+                }
                 renderDuel();
             } else {
                 duelIdx += 1;
@@ -6438,7 +6585,7 @@ function initDuel() {
             return;
         }
         if (event.target.closest('[data-duel-share]')) {
-            const url = duelLink(duelMine);
+            const url = duelSignedLink;
             if (navigator.share) {
                 navigator.share({ title: 'مهاب جوكر', text: 'تحدّي أمن معلومات — نتيجتي ' + duelMine + ' من ' + DUEL_COUNT, url: url }).catch(() => {});
             } else {
