@@ -3569,7 +3569,9 @@ function renderCounts() {
         quiz: QUIZ.length,
         topics: QUIZ_TOPICS.length,
         glossary: GLOSSARY.length,
-        path: PATH.length
+        path: PATH.length,
+        phish: PHISH.length,
+        scenarios: SCENARIOS.length
     };
     document.querySelectorAll('[data-n]').forEach((node) => {
         const value = numbers[node.dataset.n];
@@ -3629,6 +3631,7 @@ function renderStories() {
                 '<p><span class="lbl">إيه اللي حصل:</span>' + esc(story.what) + '</p>' +
                 '<p><span class="lbl">إزاي حصل:</span>' + esc(story.how) + '</p>' +
                 '<p class="lesson"><span class="lbl">الدرس:</span>' + esc(story.lesson) + '</p>' +
+                '<button class="fav-btn' + (isFav('story', index) ? ' is-on' : '') + '" type="button" data-fav-story="' + index + '">' + (isFav('story', index) ? '★ في المفضلة' : '☆ ضيف للمفضلة') + '</button>' +
             '</div>' +
         '</details>'
     )).join('');
@@ -4152,6 +4155,7 @@ function renderGlossary() {
         '<article class="term">' +
             '<h3>' + esc(item.ar) + '<span class="sub">' + esc(item.en) + '</span></h3>' +
             '<p>' + esc(item.desc) + '</p>' +
+            '<button class="fav-btn' + (isFav('gloss', GLOSSARY.indexOf(item)) ? ' is-on' : '') + '" type="button" data-fav-gloss="' + GLOSSARY.indexOf(item) + '">' + (isFav('gloss', GLOSSARY.indexOf(item)) ? '★' : '☆') + '</button>' +
         '</article>'
     )).join('');
 }
@@ -4782,6 +4786,7 @@ function renderMe() {
     renderDaily();
     renderAchievements();
     renderCert();
+    renderShareCard();
     renderBoard();
     renderNotify();
 }
@@ -4972,6 +4977,1617 @@ function initExtras() {
     initNetwork();
     initMe();
     initAudit();
+    initPw();
+    initPlay();
+    initStoriesSeg();
+    initSearch();
+    initDuel();
+    initShareCard();
+}
+
+/* ==================== نقاط الألعاب ==================== */
+
+function meAddPoints(amount) {
+    const stats = meStats();
+    stats.points = (Number(stats.points) || 0) + amount;
+    meSaveStats(stats);
+}
+
+function shuffleList(list) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+    }
+    return copy;
+}
+
+/* ==================== محاكي التصيّد ==================== */
+
+/* كل الرسايل دي وهمية للتدريب: أسماء ودومينات مخترعة، مش شركات حقيقية. */
+
+const PHISH = [
+    {
+        kind: 'إيميل', from: 'security@insta-pay-eg.support', sub: 'حسابك هيتقفل خلال 24 ساعة',
+        body: 'عزيزنا العميل، لاحظنا نشاط غير معتاد على حسابك. لو مش عايز الحساب يتوقف، أكد بياناتك من اللينك تحت خلال 24 ساعة.',
+        link: 'insta-pay-eg.support/verify-account', real: false,
+        clues: ['الدومين مش دومين الخدمة الرسمي', 'استعجال بصيغة تهديد (24 ساعة)', 'بيطلب منك تأكد بياناتك من لينك جوه الرسالة']
+    },
+    {
+        kind: 'SMS', from: 'Shrta-Post', sub: '',
+        body: 'طرد باسمك وصل المخزن ومحتاج دفع رسوم شحن 25 جنيه عشان يتحرك.',
+        link: 'shrta-post.link/pay', real: false,
+        clues: ['دومين غريب مش بتاع شركة الشحن', 'مبلغ صغير عشان متفكرش كتير', 'بياخدك على صفحة دفع من لينك في رسالة']
+    },
+    {
+        kind: 'واتساب', from: 'رقم غريب', sub: '',
+        body: 'أنا ماما، ده رقمي الجديد. الموبايل القديم وقع مني ومحتاجة تحوّل 2000 جنيه حالًا قبل ما البنك يقفل.',
+        link: '', real: false,
+        clues: ['رقم جديد مش محفوظ عندك', 'طلب فلوس مستعجل', 'الحجة إن الجهاز القديم بايظ — كلاسيكي جدًا']
+    },
+    {
+        kind: 'إيميل', from: 'no-reply@account-service.example', sub: 'كود التحقق الخاص بك',
+        body: 'كود التحقق بتاعك هو 481920. الكود صالح 10 دقايق. لو مش إنت اللي طلبه، متشاركوش مع أي حد وغيّر باسوردك.',
+        link: '', real: true,
+        clues: ['مفيش لينك ولا طلب بيانات', 'الكود بيقولك صراحة متشاركوش', 'بيقولك لو مش إنت غيّر الباسورد — ده سلوك طبيعي']
+    },
+    {
+        kind: 'إعلان', from: 'متجر إلكتروني', sub: 'مبروك! ربحت آيفون',
+        body: 'أهلاً بيك في السحب اليومي. إنت الفايز بجهاز آيفون 16. املأ بياناتك في دقيقتين عشان نشحنه قبل ما العرض ينتهي.',
+        link: 'win-now-eg.top/claim', real: false,
+        clues: ['مفيش سحب إنت اشتركت فيه أصلًا', 'جوايز مجانية مقابل بيانات', 'دومين غريب ووقت محدود']
+    },
+    {
+        kind: 'إيميل', from: 'orders@shop.example', sub: 'فاتورة طلبك رقم 5512',
+        body: 'شكرًا لطلبك. الفاتورة متاحة في حسابك على الموقع. مبلغ الطلب 340 جنيه، وميعاد التوصيل من يومين لتلاتة أيام.',
+        link: '', real: true,
+        clues: ['مفيش لينك خارجي، الفاتورة جوه حسابك', 'أرقام واقعية ومفيش استعجال', 'مفيش طلب بيانات']
+    },
+    {
+        kind: 'إيميل', from: 'hr-hiring.eg@gmail.com', sub: 'فرصة عمل — محتاجين أوراقك حالًا',
+        body: 'شوفنا السي في بتاعك وإعجبتنا. قبل المقابلة محتاجين صورة بطاقة الرقم القومي وصورة كشف حساب بنكي للتأكيد.',
+        link: '', real: false,
+        clues: ['إيميل توظيف مجاني مش دومين شركة', 'طلب أوراق حساسة قبل أي مقابلة', 'استعجال من غير تفاصيل عن الوظيفة']
+    },
+    {
+        kind: 'SMS', from: 'شركة توصيل', sub: '',
+        body: 'طلبك رقم 8812 مع السواق محمود وهو في الطريق. تابع الطلب من التطبيق.',
+        link: '', real: true,
+        clues: ['مفيش لينك ولا طلب بيانات', 'كلام عادي متوقع من خدمة إنت مستخدمها', 'بيحوّلك للتطبيق مش لصفحة خارجية']
+    },
+    {
+        kind: 'إيميل', from: 'refund@tax-egy.services', sub: 'استرداد ضريبي 3,400 جنيه',
+        body: 'لك مبلغ مسترد من الضرايب. أكمل بيانات البطاقة عشان نحوّل المبلغ خلال 48 ساعة.',
+        link: 'tax-egy.services/refund', real: false,
+        clues: ['بيطلب بيانات بطاقة عشان "يحوّل" فلوس — مستحيل', 'دومين مش بتاع مصلحة الضرايب', 'مبالغ مستردة من غير طلب منك']
+    },
+    {
+        kind: 'إيميل', from: 'no-reply@accounts.example', sub: 'تسجيل دخول جديد من جهاز Windows',
+        body: 'فيه تسجيل دخول جديد لحسابك من جهاز Windows. لو ده إنت، مفيش حاجة تعملها. لو مش إنت، افتح إعدادات الأمان في حسابك وغيّر الباسورد.',
+        link: '', real: true,
+        clues: ['مفيش لينك جوه الرسالة', 'بيقولك تفتح إعدادات حسابك بنفسك', 'مفيش طلب بيانات أو كود']
+    },
+    {
+        kind: 'SMS', from: 'مجهول', sub: '',
+        body: 'رقمك فاز في سحب الشهر. ابعتلنا كود التحقق اللي وصلك عشان نصرف الجايزة.',
+        link: '', real: false,
+        clues: ['طلب كود التحقق — ممنوع تمامًا', 'فوز من غير مشاركة', 'مرسل مجهول']
+    },
+    {
+        kind: 'واتساب', from: 'رقم مش محفوظ', sub: '',
+        body: 'أنا صاحبك، غيّرت رقمي. الملف ده فيه صورنا، افتحه:',
+        link: 'gallery-photos.apk', real: false,
+        clues: ['ملف APK (تطبيق) مش صورة', 'رقم جديد + استعجال', 'تطبيق من مصدر مجهول خطر']
+    },
+    {
+        kind: 'إيميل', from: 'billing@utility-eg.example', sub: 'فاتورة الكهرباء الشهرية',
+        body: 'فاتورتك الشهرية جاهزة بمبلغ 412 جنيه. تقدر تدفعها من تطبيق الشركة أو من أي فرع.',
+        link: '', real: true,
+        clues: ['بيقولك ادفع من التطبيق الرسمي', 'مفيش لينك مشبوه', 'مبلغ وتفاصيل طبيعية']
+    },
+    {
+        kind: 'إعلان', from: 'منصة استثمار', sub: 'اربح 30% شهريًا مضمون',
+        body: 'استثمر 1000 جنيه وارجع بـ1300 بعد شهر، مضمون 100%. أماكن محدودة.',
+        link: 'fast-profit-eg.club/join', real: false,
+        clues: ['أرباح "مضمونة" عالية = علامة نصب', 'استعجال بأماكن محدودة', 'دومين .club جديد']
+    },
+    {
+        kind: 'إيميل', from: 'support@stream-service.example', sub: 'اشتراكك هيتجدد',
+        body: 'اشتراكك هيتجدد يوم 20 ديسمبر بمبلغ 99 جنيه. تقدر تلغي أو تغيّر الخطة من إعدادات حسابك في أي وقت.',
+        link: '', real: true,
+        clues: ['مفيش طلب بيانات', 'بيقولك تلغي من إعدادات حسابك', 'مبلغ وميعاد واضحين']
+    },
+    {
+        kind: 'إيميل', from: 'it-support@company-helpdesk.online', sub: 'مشكلة في حسابك — محتاجين الباسورد',
+        body: 'عشان نحل مشكلة البطء في حسابك، ابعتلنا كلمة السر الحالية وهنظبط الإعدادات من عندنا.',
+        link: '', real: false,
+        clues: ['أي دعم حقيقي مش بيطلب الباسورد', 'دومين مش بتاع الشركة', 'حجة "إصلاح" عشان تاخد بياناتك']
+    },
+    {
+        kind: 'SMS', from: 'بنك', sub: '',
+        body: 'عزيزنا العميل، تم إيقاف بطاقتك مؤقتًا. للتفعيل ابعت رقم البطاقة وتاريخ الانتهاء والـCVV على نفس الرقم.',
+        link: '', real: false,
+        clues: ['بيطلب CVV ورقم البطاقة في رسالة', 'البنك مش بيطلب ده أبدًا', 'تهديد بإيقاف البطاقة عشان تستعجل']
+    },
+    {
+        kind: 'واتساب', from: 'جروب العيلة', sub: '',
+        body: 'كل سنة وإنت طيب! فطار يوم الجمعة عندنا، قوللي جاي ولا لأ.',
+        link: '', real: true,
+        clues: ['كلام عادي من جروب تعرفه', 'مفيش لينك ولا بيانات', 'مفيش استعجال ولا فلوس']
+    },
+    {
+        kind: 'إيميل', from: 'ceo-office@corp-mail.co', sub: 'محتاجك في حاجة بسرعة',
+        body: 'أنا المدير. أنا في اجتماع ومش قادر أتكلم. محتاج تحوّل مبلغ 15,000 جنيه للمورّد حالًا وتبعتلي الإيصال. متكلمش حد.',
+        link: '', real: false,
+        clues: ['طلب تحويل فلوس من إيميل', 'استعجال + سرية (متكلمش حد)', 'دومين قريب من دومين الشركة بس مش هو']
+    },
+    {
+        kind: 'إيميل', from: 'security@bank-eg-verify.net', sub: 'تحديث أمني مطلوب لحسابك',
+        body: 'محتاج تسطّب أداة الحماية الجديدة عشان تحمي حسابك. نزّلها وشغّلها على جهازك.',
+        link: 'bank-eg-verify.net/setup.exe', real: false,
+        clues: ['ملف تنفيذي من إيميل — خطر', 'بنك مش بيطلب منك تسطّب أداة من لينك', 'اسم دومين قريب من اسم البنك']
+    }
+];
+
+const PHISH_KEY = 'mohab-joker-phish-best';
+let phishIndex = 0;
+let phishScore = 0;
+let phishPick = null;
+
+function phishMessage(item) {
+    return '<div class="msg">' +
+        '<div class="msg-top">' +
+            '<span class="msg-kind">' + esc(item.kind) + '</span>' +
+            '<span class="msg-from" dir="ltr">' + esc(item.from) + '</span>' +
+        '</div>' +
+        (item.sub ? '<p class="msg-sub">' + esc(item.sub) + '</p>' : '') +
+        '<p class="msg-body">' + esc(item.body) + '</p>' +
+        (item.link ? '<p class="msg-link" dir="ltr">↗ ' + esc(item.link) + '</p>' : '') +
+    '</div>';
+}
+
+function renderPhish() {
+    const box = $('#phish');
+    if (!box) return;
+
+    if (phishIndex >= PHISH.length) {
+        const best = Number(quizGet(PHISH_KEY, 0)) || 0;
+        const band = phishScore >= 18 ? 'عينك اتفتحت — صعب حد يضحك عليك.'
+            : (phishScore >= 14 ? 'كويس جدًا، لسه فيه كام حاجة تاخد بالك منها.'
+                : (phishScore >= 9 ? 'نص الطريق. راجع العلامات اللي فاتتك.'
+                    : 'محتاج تمرين تاني — المحتالين بيعتمدوا على السرعة.'));
+        box.innerHTML =
+            '<div class="game-end">' +
+                '<p class="ge-score">نتيجتك: ' + phishScore + ' من ' + PHISH.length + '</p>' +
+                '<p class="ge-note">' + esc(band) + '</p>' +
+                '<p class="ge-best">أحسن نتيجة عندك: ' + Math.max(best, phishScore) + ' من ' + PHISH.length + '</p>' +
+                '<button class="btn btn-primary" type="button" data-phish-restart>العب تاني</button>' +
+            '</div>';
+        return;
+    }
+
+    const item = PHISH[phishIndex];
+    const correct = phishPick !== null && ((phishPick === 'phish') === (!item.real));
+    let tail = '';
+
+    if (phishPick === null) {
+        tail = '<div class="phish-actions">' +
+            '<button class="btn btn-ghost" type="button" data-phish="phish">تصيّد</button>' +
+            '<button class="btn btn-primary" type="button" data-phish="real">حقيقي</button>' +
+        '</div>';
+    } else {
+        tail = '<div class="verdict ' + (correct ? 'is-right' : 'is-wrong') + '">' +
+            '<b>' + (correct ? 'صح' : 'غلط') + ' — دي كانت ' + (item.real ? 'رسالة حقيقية' : 'تصيّد') + '</b>' +
+            '<ul class="clues">' + item.clues.map((clue) => '<li>' + esc(clue) + '</li>').join('') + '</ul>' +
+            '<button class="btn btn-primary" type="button" data-phish-next>' + (phishIndex === PHISH.length - 1 ? 'شوف النتيجة' : 'التالي') + '</button>' +
+        '</div>';
+    }
+
+    box.innerHTML =
+        '<div class="game-head">' +
+            '<span>حالة ' + (phishIndex + 1) + ' من ' + PHISH.length + '</span>' +
+            '<span>نتيجتك: ' + phishScore + '</span>' +
+        '</div>' +
+        phishMessage(item) +
+        '<p class="phish-q">إيه رأيك: الرسالة دي تصيّد ولا حقيقية؟</p>' +
+        tail;
+}
+
+function initPhish() {
+    const box = $('#phish');
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+        const pick = event.target.closest('[data-phish]');
+        if (pick) {
+            phishPick = pick.dataset.phish;
+            const item = PHISH[phishIndex];
+            if ((phishPick === 'phish') === (!item.real)) phishScore += 1;
+            renderPhish();
+            return;
+        }
+        if (event.target.closest('[data-phish-next]')) {
+            phishIndex += 1;
+            phishPick = null;
+            if (phishIndex >= PHISH.length) {
+                const best = Number(quizGet(PHISH_KEY, 0)) || 0;
+                if (phishScore > best) quizSet(PHISH_KEY, phishScore);
+                meAddPoints(phishScore);
+            }
+            renderPhish();
+            return;
+        }
+        if (event.target.closest('[data-phish-restart]')) {
+            phishIndex = 0;
+            phishScore = 0;
+            phishPick = null;
+            renderPhish();
+        }
+    });
+    renderPhish();
+}
+
+/* ==================== السيناريوهات ==================== */
+
+const SCENARIOS = [
+    {
+        title: 'رسالة من «البنك»',
+        text: 'جالك إيميل بيقول إن حسابك اتقفل مؤقتًا، وفيه زرار «أكد بياناتك دلوقتي». إنت فعلًا عندك حساب في البنك ده.',
+        options: [
+            { t: 'أدوس على الزرار وأدخل بياناتي عشان الحساب يرجع', ok: false, why: 'ده أسرع طريق لسرقة الحساب. اللينك في رسالة مش دليل إنه من البنك.' },
+            { t: 'أفتح تطبيق البنك الرسمي بنفسي أو أتصل بالرقم اللي على ظهر الكارت', ok: true, why: 'كده إنت بتتحقق من مصدر إنت واثق فيه، مش من لينك جه في رسالة.' },
+            { t: 'أرد على الإيميل وأسأل: إنتوا البنك فعلًا؟', ok: false, why: 'الرد بيروح للمحتال نفسه، وبيعرف إن الإيميل شغال ويرجعلك بحجة أقوى.' }
+        ]
+    },
+    {
+        title: 'فلاشة في الشارع',
+        text: 'لقيت فلاشة USB مرمية جنب الكلية ومكتوب عليها «درجات الترم». عندك لابتوب في الشنطة.',
+        options: [
+            { t: 'أوصلها باللابتوب أشوف فيها إيه', ok: false, why: 'الفلاشة ممكن تشغّل كود أول ما تتوصل. ده سيناريو مشهور جدًا في الاختراقات الحقيقية.' },
+            { t: 'أسيبها أو أسلمها لمكان مفقودات', ok: true, why: 'مفيش أي فايدة تستاهل المخاطرة. اللي عايز يوصل لحد بيستخدم الفضول.' },
+            { t: 'أوصلها بجهاز قديم عندي مش مهم', ok: false, why: 'أحسن من اللابتوب، بس لسه بتعرّض شبكتك وأي حساب عليه للخطر.' }
+        ]
+    },
+    {
+        title: 'واي فاي مفتوح في الكافيه',
+        text: 'قاعد في كافيه، الشبكة المفتوحة اسمها «Cafe_Free». محتاج تدخل على حسابك البنكي تحوّل مبلغ.',
+        options: [
+            { t: 'أدخل عادي، الموقع فيه قفل HTTPS يعني آمن', ok: false, why: 'HTTPS بيحمي المحتوى، بس الشبكة المفتوحة ممكن تكون هي نفسها مزيفة وتوجّهك لصفحة مشابهة.' },
+            { t: 'أستنى وأعمل التحويل من شبكة الموبايل', ok: true, why: 'بيانات الموبايل أسلم بكتير من شبكة مش عارف مين مسؤول عنها.' },
+            { t: 'أسأل الكافيه اسم الشبكة الصح وأدخل', ok: false, why: 'مش كفاية — الشبكة نفسها ممكن تكون مسيطر عليها.' }
+        ]
+    },
+    {
+        title: 'لينك من صاحبك',
+        text: 'صاحبك بعتلك على واتساب: «شوف الفيديو ده 😂» ولينك مش واضح. حسابه ممكن يكون اتسرق.',
+        options: [
+            { t: 'أفتحه، صاحبي مش هيضرني', ok: false, why: 'لو حسابه اتسرق، الرسالة جاية من المحتال مش منه.' },
+            { t: 'أسأله في مكالمة: إنت اللي بعت اللينك ده؟', ok: true, why: 'تأكيد بصوت صاحبه بيحل الموضوع في ثانية.' },
+            { t: 'أفتحه من المتصفح على الكمبيوتر مش الموبايل', ok: false, why: 'الجهاز التاني معرّض برضه، واللينك ممكن يطلب تسجيل دخول.' }
+        ]
+    },
+    {
+        title: 'جهازك بقى بطيء',
+        text: 'لابتوبك بقى بطيء جدًا، وبتطلع نوافذ إعلانات لوحدها، والكاميرا بتولّع من غير ما تفتحها.',
+        options: [
+            { t: 'أنزّل برنامج «تحسين أداء» مجاني من أول نتيجة في البحث', ok: false, why: 'برامج التحسين دي كتير منها بيضيف برامج إعلانية أو خبيثة. مشكلتك هتكبر.' },
+            { t: 'أفصل النت، أفحص ببرنامج حماية موثوق، وأغيّر الباسوردات من جهاز تاني', ok: true, why: 'الفصل بيقطع الاتصال باللي جوه، وتغيير الباسوردات من جهاز نظيف بيمنع إعادة الدخول.' },
+            { t: 'أعمل ريستارت وأكمل شغل عادي', ok: false, why: 'الريستارت مش بيشيل حاجة. العلامات دي محتاجة فحص حقيقي.' }
+        ]
+    },
+    {
+        title: 'مكالمة من «الدعم الفني»',
+        text: 'حد بيكلمك بيقول إنه من الدعم الفني، وإن فيه محاولة دخول على حسابك، وبيطلب الكود اللي وصلك في رسالة عشان «يوقف المحاولة».',
+        options: [
+            { t: 'أقوله الكود عشان يساعدني', ok: false, why: 'الكود ده مفتاح دخولك. مفيش دعم حقيقي بيطلبه — لو خده، الحساب اتفتح.' },
+            { t: 'أقفل وأتصل بالجهة من رقمها الرسمي اللي عندي', ok: true, why: 'إنت اللي بتبدأ الاتصال بمصدر موثوق، مش العكس.' },
+            { t: 'أقوله نص الكود بس', ok: false, why: 'نص الكود مش آمن، وأغلب الأنظمة بتتقبل المحاولة الكاملة بسرعة.' }
+        ]
+    },
+    {
+        title: 'باسورداتك فين؟',
+        text: 'عندك 30 حساب ومش قادر تفتكر باسورد كل واحد.',
+        options: [
+            { t: 'باسورد واحد قوي في كل المواقع', ok: false, why: 'لو موقع واحد اتسرّب، كل حساباتك بقت مفتوحة في نفس اللحظة.' },
+            { t: 'مدير باسوردات موثوق يولّد باسورد مختلف لكل موقع', ok: true, why: 'إنت بتحفظ باسورد واحد بس، وكل موقع بياخد باسورد فريد.' },
+            { t: 'أكتبهم في ملف على الموبايل', ok: false, why: 'الملف نفسه ممكن يتسرّب أو يتقرأ لو الجهاز اتفتح.' }
+        ]
+    },
+    {
+        title: 'النسخة الاحتياطية',
+        text: 'قررت تعمل نسخة احتياطية لصورك وملفاتك المهمة.',
+        options: [
+            { t: 'نسخة على نفس الهارد بتاع الجهاز', ok: false, why: 'لو الجهاز اتسرق أو الهارد مات، النسخة راحت معاه.' },
+            { t: 'نسخة على هارد خارجي ونسخة في تخزين سحابي', ok: true, why: 'قاعدة 3-2-1: أكتر من نسخة، على أكتر من وسيط، وواحدة برّه المكان.' },
+            { t: 'مش محتاج، الملفات على الموبايل وخلاص', ok: false, why: 'الموبايل بيقع، وبيتسرق، وبيموت. من غير نسخة تانية مفيش رجوع.' }
+        ]
+    },
+    {
+        title: 'إيميل من المدير',
+        text: 'إيميل من «المدير» بيطلب تحويل 15,000 جنيه لمورّد حالًا، ومكتوب «متكلمش حد، أنا في اجتماع».',
+        options: [
+            { t: 'أحوّل بسرعة، المدير مستعجل', ok: false, why: 'الاستعجال والسرية هما بالظبط علامات الاحتيال على التحويلات. الخسارة هنا فلوس حقيقية.' },
+            { t: 'أتأكد بمكالمة على رقم المدير اللي عندي', ok: true, why: 'تأكيد واحد بمكالمة بيوقف العملية. أي طلب فلوس بيتأكد من قناة تانية.' },
+            { t: 'أرد على الإيميل وأسأل لو ده إنت', ok: false, why: 'الرد بيروح للمحتال اللي بيقول «أيوه أنا».' }
+        ]
+    },
+    {
+        title: 'صورة البطاقة على واتساب',
+        text: 'مندوب توصيل بيقول إنه محتاج صورة بطاقة الرقم القومي عشان «يسلّم الطلب» ويبعتلك صورة البطاقة على واتساب.',
+        options: [
+            { t: 'أبعتها، الطلب مستني', ok: false, why: 'بطاقتك فيها بيانات تكفي لفتح حسابات وانتحال شخصية. مفيش توصيل محتاجها.' },
+            { t: 'أرفض وأقولله يسلم الطلب بالاسم والعنوان بس', ok: true, why: 'التوصيل محتاج اسم وعنوان ورقم، مش صورة البطاقة.' },
+            { t: 'أبعتها وأغطي رقم البطاقة بس', ok: false, why: 'باقي البيانات (الاسم، العنوان، الرقم القومي) لسه كفاية للانتحال.' }
+        ]
+    },
+    {
+        title: 'تحديث النظام',
+        text: 'جالك إشعار بتحديث لنظام الموبايل، وإنت مشغول ومحتاج البطارية.',
+        options: [
+            { t: 'أأجّله للأسبوع الجاي لما أبقى فاضي', ok: false, why: 'التحديثات كتير منها بيسد ثغرات معروفة بيستغلها المهاجمين. التأجيل بيطول مدة الباب المفتوح.' },
+            { t: 'أحدّث لما أوصل الشاحن والنت، وأخلي التحديثات التلقائية شغالة', ok: true, why: 'تحديث في أقرب وقت مناسب = أقل وقت الثغرة فيه مفتوحة.' },
+            { t: 'أطفي التحديثات التلقائية خالص', ok: false, why: 'كده بتسيب الثغرات مفتوحة على طول.' }
+        ]
+    },
+    {
+        title: 'صفحة دخول غريبة',
+        text: 'دوست على لينك لموقع مشهور، بس الصفحة شكلها غريب والرابط فيه حروف زيادة، وبتطلب منك تدخل باسورد جوجل.',
+        options: [
+            { t: 'أدخل بياناتي، الشكل قريب جدًا من الأصلي', ok: false, why: 'الصفحة المزيفة بتتقلد بنفس الشكل بالحرف. الرابط هو اللي بيفضحها.' },
+            { t: 'أقفل الصفحة وأدخل على الموقع من التطبيق أو بكتابة العنوان بنفسي', ok: true, why: 'لما إنت تكتب العنوان بنفسك، إنت مش معتمد على لينك حد بعتهولك.' },
+            { t: 'أدخل إيميل بس من غير باسورد', ok: false, why: 'حتى الإيميل بيفيد المحتال، والصفحة هتطلب الباسورد بعدها.' }
+        ]
+    }
+];
+
+let scnIndex = 0;
+let scnScore = 0;
+let scnPick = null;
+
+function renderScenario() {
+    const box = $('#scenario');
+    if (!box) return;
+
+    if (scnIndex >= SCENARIOS.length) {
+        const band = scnScore >= 11 ? 'قراراتك سليمة في معظم المواقف.'
+            : (scnScore >= 7 ? 'كويس، بس فيه مواقف محتاجة تركيز أكتر.'
+                : 'راجع المواقف تاني — القرار الصح بيتحفظ بالتكرار.');
+        box.innerHTML =
+            '<div class="game-end">' +
+                '<p class="ge-score">نتيجتك: ' + scnScore + ' من ' + SCENARIOS.length + '</p>' +
+                '<p class="ge-note">' + esc(band) + '</p>' +
+                '<button class="btn btn-primary" type="button" data-scn-restart>العب تاني</button>' +
+            '</div>';
+        return;
+    }
+
+    const item = SCENARIOS[scnIndex];
+    const options = item.options.map((option, i) => {
+        let cls = 'scn-opt';
+        if (scnPick !== null) {
+            if (option.ok) cls += ' is-right';
+            else if (i === scnPick) cls += ' is-wrong';
+        }
+        return '<button class="' + cls + '" type="button" data-scn="' + i + '"' + (scnPick !== null ? ' disabled' : '') + '>' +
+            '<span class="scn-t">' + esc(option.t) + '</span>' +
+            (scnPick !== null ? '<span class="scn-why">' + esc(option.why) + '</span>' : '') +
+        '</button>';
+    }).join('');
+
+    box.innerHTML =
+        '<div class="game-head">' +
+            '<span>موقف ' + (scnIndex + 1) + ' من ' + SCENARIOS.length + '</span>' +
+            '<span>نتيجتك: ' + scnScore + '</span>' +
+        '</div>' +
+        '<div class="scn">' +
+            '<h3 class="scn-title">' + esc(item.title) + '</h3>' +
+            '<p class="scn-text">' + esc(item.text) + '</p>' +
+            '<div class="scn-opts">' + options + '</div>' +
+            (scnPick !== null ? '<button class="btn btn-primary" type="button" data-scn-next>' + (scnIndex === SCENARIOS.length - 1 ? 'شوف النتيجة' : 'الموقف اللي بعده') + '</button>' : '') +
+        '</div>';
+}
+
+function initScenario() {
+    const box = $('#scenario');
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+        const opt = event.target.closest('[data-scn]');
+        if (opt && scnPick === null) {
+            scnPick = Number(opt.dataset.scn);
+            if (SCENARIOS[scnIndex].options[scnPick].ok) scnScore += 1;
+            renderScenario();
+            return;
+        }
+        if (event.target.closest('[data-scn-next]')) {
+            scnIndex += 1;
+            scnPick = null;
+            if (scnIndex >= SCENARIOS.length) meAddPoints(scnScore);
+            renderScenario();
+            return;
+        }
+        if (event.target.closest('[data-scn-restart]')) {
+            scnIndex = 0;
+            scnScore = 0;
+            scnPick = null;
+            renderScenario();
+        }
+    });
+    renderScenario();
+}
+
+/* ==================== الامتحان النهائي ==================== */
+
+const EXAM_BEST_KEY = 'mohab-joker-exam-best';
+const EXAM_COUNT = 30;
+const EXAM_MINUTES = 20;
+const EXAM_PASS = 70;
+
+let examState = 'idle';
+let examQs = [];
+let examIdx = 0;
+let examAnswers = [];
+let examLeft = 0;
+let examTimer = null;
+let examResult = null;
+
+function examClock(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function examBuild() {
+    examQs = shuffleList(QUIZ).slice(0, EXAM_COUNT).map((item) => {
+        const opts = item.options.map((text, i) => ({ text: text, ok: i === item.answer }));
+        const mixed = shuffleList(opts);
+        return {
+            q: item.q,
+            t: item.t,
+            options: mixed.map((o) => o.text),
+            answer: mixed.map((o) => o.ok).indexOf(true),
+            why: item.why
+        };
+    });
+    examAnswers = [];
+    examIdx = 0;
+}
+
+function examStop() {
+    if (examTimer) {
+        window.clearInterval(examTimer);
+        examTimer = null;
+    }
+}
+
+function examTick() {
+    examLeft -= 1;
+    const node = $('#exam-time');
+    if (node) node.textContent = examClock(Math.max(0, examLeft));
+    if (examLeft <= 0) examFinish();
+}
+
+function examFinish() {
+    examStop();
+    let correct = 0;
+    examQs.forEach((item, i) => {
+        if (examAnswers[i] === item.answer) correct += 1;
+    });
+    const pct = Math.round((correct / examQs.length) * 100);
+    examResult = { correct: correct, total: examQs.length, pct: pct, pass: pct >= EXAM_PASS };
+    const best = Number(quizGet(EXAM_BEST_KEY, 0)) || 0;
+    if (pct > best) quizSet(EXAM_BEST_KEY, pct);
+    meAddPoints(correct);
+    examState = 'done';
+    renderExam();
+}
+
+function renderExam() {
+    const box = $('#exam');
+    if (!box) return;
+    const best = Number(quizGet(EXAM_BEST_KEY, 0)) || 0;
+
+    if (examState === 'idle') {
+        box.innerHTML =
+            '<div class="panel-card">' +
+                '<h3 class="block-title">امتحان نهائي</h3>' +
+                '<ul class="rules">' +
+                    '<li>' + EXAM_COUNT + ' سؤال عشوائي من بنك الأسئلة (' + QUIZ.length + ' سؤال).</li>' +
+                    '<li>الوقت: ' + EXAM_MINUTES + ' دقيقة، والعدّاد بيعد تنازلي.</li>' +
+                    '<li>النجاح: ' + EXAM_PASS + '% أو أكتر (يعني ' + Math.ceil(EXAM_COUNT * EXAM_PASS / 100) + ' إجابة صح).</li>' +
+                    '<li>مفيش رجوع لسؤال فات — زي الامتحان الحقيقي.</li>' +
+                    (best ? '<li>أحسن نتيجة سابقة: ' + best + '%</li>' : '') +
+                '</ul>' +
+                '<button class="btn btn-primary" type="button" data-exam-start>ابدأ الامتحان</button>' +
+            '</div>';
+        return;
+    }
+
+    if (examState === 'run') {
+        const item = examQs[examIdx];
+        const options = item.options.map((text, i) => (
+            '<button class="exam-opt" type="button" data-exam-pick="' + i + '">' + esc(text) + '</button>'
+        )).join('');
+        box.innerHTML =
+            '<div class="game-head">' +
+                '<span>سؤال ' + (examIdx + 1) + ' من ' + examQs.length + '</span>' +
+                '<span class="exam-timer" id="exam-time">' + examClock(Math.max(0, examLeft)) + '</span>' +
+            '</div>' +
+            '<div class="exam-bar"><i style="width:' + Math.round((examIdx / examQs.length) * 100) + '%"></i></div>' +
+            '<div class="exam-card">' +
+                '<p class="exam-q">' + esc(item.q) + '</p>' +
+                '<div class="exam-opts">' + options + '</div>' +
+            '</div>' +
+            '<button class="btn btn-ghost" type="button" data-exam-stop>اقفل الامتحان</button>';
+        return;
+    }
+
+    const result = examResult || { correct: 0, total: EXAM_COUNT, pct: 0, pass: false };
+    const wrong = examQs.map((item, i) => ({ item: item, given: examAnswers[i] }))
+        .filter((row) => row.given !== row.item.answer);
+
+    box.innerHTML =
+        '<div class="game-end ' + (result.pass ? 'is-pass' : 'is-fail') + '">' +
+            '<p class="ge-score">' + result.correct + ' من ' + result.total + ' — ' + result.pct + '%</p>' +
+            '<p class="ge-note">' + (result.pass
+                ? 'ناجح. عدّيت الـ' + EXAM_PASS + '%.'
+                : 'مش ناجح المرة دي. محتاج ' + Math.ceil(result.total * EXAM_PASS / 100) + ' إجابة صح عشان تعدّي.') + '</p>' +
+            '<button class="btn btn-primary" type="button" data-exam-restart>' + (result.pass ? 'امتحان تاني' : 'جرّب تاني') + '</button>' +
+        '</div>' +
+        (result.pass
+            ? '<div class="panel-card"><h3 class="block-title">شهادة الامتحان</h3>' +
+                '<canvas class="cert-canvas" id="exam-cert" aria-label="شهادة اجتياز الامتحان"></canvas>' +
+                '<div class="cert-actions"><button class="btn btn-primary" type="button" data-exam-download>نزّل شهادة الامتحان PNG</button></div>' +
+              '</div>'
+            : '') +
+        '<div class="panel-card">' +
+            '<h3 class="block-title">اللي محتاج تراجعه</h3>' +
+            (wrong.length === 0
+                ? '<p class="ge-note">مفيش ولا غلطة. تمام.</p>'
+                : '<div class="review">' + wrong.map((row) => (
+                    '<div class="review-row">' +
+                        '<p class="review-q">' + esc(row.item.q) + '</p>' +
+                        '<p class="review-a">إجابتك: <b>' + esc(row.given === undefined ? 'مفيش إجابة' : row.item.options[row.given]) + '</b></p>' +
+                        '<p class="review-a is-ok">الصح: <b>' + esc(row.item.options[row.item.answer]) + '</b></p>' +
+                        '<p class="review-why">' + esc(row.item.why) + '</p>' +
+                    '</div>'
+                )).join('') + '</div>') +
+        '</div>';
+
+    if (result.pass) {
+        const canvas = $('#exam-cert');
+        if (canvas) drawExamCert(canvas, result);
+    }
+}
+
+function drawExamCert(canvas, result) {
+    const dpr = 2;
+    const width = 1000;
+    const height = 700;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, '#0a1a12');
+    grad.addColorStop(1, '#05080a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = '#22ff88';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(26, 26, width - 52, height - 52);
+    ctx.strokeStyle = 'rgba(34,255,136,0.35)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(40, 40, width - 80, height - 80);
+
+    ctx.fillStyle = '#8dffc4';
+    ctx.font = 'bold 26px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('مهاب جوكر', width / 2, 105);
+
+    ctx.fillStyle = '#22ff88';
+    ctx.font = 'bold 50px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('اجتزت الامتحان النهائي', width / 2, 185);
+
+    ctx.fillStyle = '#d8ffe9';
+    ctx.font = '24px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('الشهادة دي لـ', width / 2, 245);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 44px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText(certName(), width / 2, 310);
+
+    ctx.fillStyle = '#d8ffe9';
+    ctx.font = '24px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('بعد اجتياز امتحان أمن المعلومات في تطبيق مهاب جوكر', width / 2, 360);
+
+    ctx.fillStyle = '#8dffc4';
+    ctx.font = 'bold 30px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('الدرجة: ' + result.correct + ' من ' + result.total + ' (' + result.pct + '%)', width / 2, 435);
+    ctx.font = 'bold 24px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('حد النجاح: ' + EXAM_PASS + '%', width / 2, 480);
+
+    ctx.fillStyle = '#74a189';
+    ctx.font = '20px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('التاريخ: ' + dayKey(), width / 2, 560);
+
+    ctx.fillStyle = '#0f7a44';
+    ctx.font = '17px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('اتعمل على تطبيق مهاب جوكر — تعليم وحماية بس', width / 2, 625);
+}
+
+function initExam() {
+    const box = $('#exam');
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+        if (event.target.closest('[data-exam-start]')) {
+            examBuild();
+            examState = 'run';
+            examLeft = EXAM_MINUTES * 60;
+            examStop();
+            examTimer = window.setInterval(examTick, 1000);
+            renderExam();
+            return;
+        }
+        const pick = event.target.closest('[data-exam-pick]');
+        if (pick && examState === 'run') {
+            examAnswers[examIdx] = Number(pick.dataset.examPick);
+            if (examIdx >= examQs.length - 1) {
+                examFinish();
+            } else {
+                examIdx += 1;
+                renderExam();
+            }
+            return;
+        }
+        if (event.target.closest('[data-exam-stop]')) {
+            examFinish();
+            return;
+        }
+        if (event.target.closest('[data-exam-restart]')) {
+            examState = 'idle';
+            examResult = null;
+            examStop();
+            renderExam();
+            return;
+        }
+        if (event.target.closest('[data-exam-download]')) {
+            const canvas = $('#exam-cert');
+            if (!canvas) return;
+            const link = document.createElement('a');
+            link.download = 'mohab-joker-exam.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    });
+    renderExam();
+}
+
+/* ==================== لعبة المطابقة ==================== */
+
+const MATCH_ROUNDS = 3;
+const MATCH_PAIRS = 6;
+const MATCH_SECONDS = 90;
+
+let matchState = 'idle';
+let matchRound = 1;
+let matchPairs = [];
+let matchDone = [];
+let matchSelTerm = null;
+let matchSelDef = null;
+let matchLeft = MATCH_SECONDS;
+let matchTimer = null;
+let matchScore = 0;
+
+function matchStop() {
+    if (matchTimer) {
+        window.clearInterval(matchTimer);
+        matchTimer = null;
+    }
+}
+
+function matchBuild() {
+    const pool = shuffleList(GLOSSARY).slice(0, MATCH_PAIRS);
+    matchPairs = pool.map((item) => ({ ar: item.ar, en: item.en, desc: item.desc }));
+    matchDone = [];
+    matchSelTerm = null;
+    matchSelDef = null;
+    matchLeft = MATCH_SECONDS;
+}
+
+function matchTick() {
+    matchLeft -= 1;
+    const node = $('#match-time');
+    if (node) node.textContent = matchLeft + 'ث';
+    if (matchLeft <= 0) {
+        matchStop();
+        matchState = 'done';
+        renderMatch();
+    }
+}
+
+function matchRoundDone() {
+    matchStop();
+    const bonus = Math.floor(matchLeft / 10) * 2;
+    matchScore += bonus;
+    if (matchRound >= MATCH_ROUNDS) {
+        matchState = 'done';
+    } else {
+        matchState = 'between';
+    }
+    renderMatch();
+}
+
+function renderMatch() {
+    const box = $('#match');
+    if (!box) return;
+
+    if (matchState === 'idle') {
+        box.innerHTML =
+            '<div class="panel-card">' +
+                '<h3 class="block-title">لعبة المطابقة</h3>' +
+                '<ul class="rules">' +
+                    '<li>' + MATCH_PAIRS + ' أزواج في كل دور: وصّل المصطلح بمعناه.</li>' +
+                    '<li>' + MATCH_SECONDS + ' ثانية لكل دور، و' + MATCH_ROUNDS + ' أدوار.</li>' +
+                    '<li>كل زوج صح = 10 نقط، وكل 10 ثواني فاضلة في آخر الدور = 2 نقط بونص.</li>' +
+                '</ul>' +
+                '<button class="btn btn-primary" type="button" data-match-start>ابدأ اللعب</button>' +
+            '</div>';
+        return;
+    }
+
+    if (matchState === 'between') {
+        box.innerHTML =
+            '<div class="game-end">' +
+                '<p class="ge-score">خلصت الدور ' + matchRound + ' من ' + MATCH_ROUNDS + '</p>' +
+                '<p class="ge-note">مجموع نقاطك: ' + matchScore + '</p>' +
+                '<button class="btn btn-primary" type="button" data-match-next>الدور اللي بعده</button>' +
+            '</div>';
+        return;
+    }
+
+    if (matchState === 'done') {
+        box.innerHTML =
+            '<div class="game-end">' +
+                '<p class="ge-score">نقاطك: ' + matchScore + '</p>' +
+                '<p class="ge-note">' + (matchScore >= 150 ? 'سرعة وذاكرة حلوة.' : 'كرر اللعب وهتبقى أسرع.') + '</p>' +
+                '<button class="btn btn-primary" type="button" data-match-restart>العب تاني</button>' +
+            '</div>';
+        return;
+    }
+
+    const terms = matchPairs.map((pair, i) => {
+        const cls = 'match-item' + (matchDone.indexOf(i) > -1 ? ' is-done' : '') + (matchSelTerm === i ? ' is-sel' : '');
+        return '<button class="' + cls + '" type="button" data-mt="' + i + '"' + (matchDone.indexOf(i) > -1 ? ' disabled' : '') + '>' +
+            '<b>' + esc(pair.ar) + '</b><small dir="ltr">' + esc(pair.en) + '</small></button>';
+    }).join('');
+
+    const defs = matchPairs.map((pair, i) => i);
+    const shuffledDefs = matchPairs.map((pair, i) => ({ desc: pair.desc, i: i }));
+    const mixedDefs = shuffleList(shuffledDefs);
+    const defHtml = mixedDefs.map((row) => {
+        const cls = 'match-item match-def' + (matchDone.indexOf(row.i) > -1 ? ' is-done' : '') + (matchSelDef === row.i ? ' is-sel' : '');
+        return '<button class="' + cls + '" type="button" data-md="' + row.i + '"' + (matchDone.indexOf(row.i) > -1 ? ' disabled' : '') + '>' +
+            esc(row.desc) + '</button>';
+    }).join('');
+
+    box.innerHTML =
+        '<div class="game-head">' +
+            '<span>دور ' + matchRound + ' من ' + MATCH_ROUNDS + '</span>' +
+            '<span class="exam-timer" id="match-time">' + matchLeft + 'ث</span>' +
+            '<span>نقاط: ' + matchScore + '</span>' +
+        '</div>' +
+        '<div class="match-grid">' +
+            '<div class="match-col">' + terms + '</div>' +
+            '<div class="match-col">' + defHtml + '</div>' +
+        '</div>' +
+        '<p class="ge-note">دوس على المصطلح بعدين على معناه.</p>';
+}
+
+function initMatch() {
+    const box = $('#match');
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+        if (event.target.closest('[data-match-start]') || event.target.closest('[data-match-restart]')) {
+            matchRound = 1;
+            matchScore = 0;
+            matchState = 'run';
+            matchBuild();
+            matchStop();
+            matchTimer = window.setInterval(matchTick, 1000);
+            renderMatch();
+            return;
+        }
+        if (event.target.closest('[data-match-next]')) {
+            matchRound += 1;
+            matchState = 'run';
+            matchBuild();
+            matchStop();
+            matchTimer = window.setInterval(matchTick, 1000);
+            renderMatch();
+            return;
+        }
+        const term = event.target.closest('[data-mt]');
+        if (term && matchState === 'run') {
+            matchSelTerm = Number(term.dataset.mt);
+            renderMatch();
+            return;
+        }
+        const def = event.target.closest('[data-md]');
+        if (def && matchState === 'run') {
+            matchSelDef = Number(def.dataset.md);
+            if (matchSelTerm !== null && matchSelDef === matchSelTerm) {
+                matchDone.push(matchSelTerm);
+                matchScore += 10;
+                matchSelTerm = null;
+                matchSelDef = null;
+                if (matchDone.length === matchPairs.length) {
+                    matchRoundDone();
+                    return;
+                }
+                renderMatch();
+            } else if (matchSelTerm !== null) {
+                renderMatch();
+                const wrong = $('#match .match-item.is-sel');
+                if (wrong) wrong.classList.add('is-bad');
+                window.setTimeout(() => {
+                    matchSelTerm = null;
+                    matchSelDef = null;
+                    renderMatch();
+                }, 420);
+            } else {
+                renderMatch();
+            }
+        }
+    });
+    renderMatch();
+}
+
+/* ==================== مقياس قوة الباسورد ==================== */
+
+const PW_COMMON = ['password', '123456', '123456789', '12345678', 'qwerty', '111111', 'iloveyou',
+    'admin', 'welcome', 'monkey', 'dragon', 'football', 'abc123', 'letmein', '000000',
+    'password1', 'sunshine', 'princess', '123123', 'qwerty123', '1q2w3e4r', 'egypt123', 'ahmed123'];
+
+function pwCheck(value) {
+    if (!value) {
+        return { pct: 0, label: 'لسه مفيش حاجة', cls: '', reasons: [{ ok: false, text: 'اكتب باسورد في الخانة عشان تشوف قوته. متكتبش باسوردك الحقيقي لو مش مرتاح.' }] };
+    }
+    const len = value.length;
+    const hasLower = /[a-z]/.test(value);
+    const hasUpper = /[A-Z]/.test(value);
+    const hasDigit = /[0-9]/.test(value);
+    const hasSym = /[^A-Za-z0-9]/.test(value);
+    const classes = [hasLower, hasUpper, hasDigit, hasSym].filter(Boolean).length;
+    const lower = value.toLowerCase();
+    const reasons = [];
+    let score = 0;
+
+    if (len >= 8) score += 1;
+    if (len >= 12) score += 1;
+    if (len >= 16) score += 1;
+    if (classes >= 2) score += 1;
+    if (classes >= 3) score += 1;
+    if (classes >= 4) score += 1;
+
+    if (PW_COMMON.indexOf(lower) > -1 || PW_COMMON.some((word) => lower === word)) {
+        score -= 3;
+        reasons.push({ ok: false, text: 'الباسورد ده من أشهر الباسوردات في العالم — أول حاجة أي حد بيجربها.' });
+    }
+    if (/(.)\1{2,}/.test(value)) {
+        score -= 1;
+        reasons.push({ ok: false, text: 'فيه نفس الحرف متكرر 3 مرات أو أكتر.' });
+    }
+    if (/0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf/i.test(value)) {
+        score -= 1;
+        reasons.push({ ok: false, text: 'فيه تسلسل معروف زي 1234 أو qwer.' });
+    }
+    if (/^[0-9]+$/.test(value)) {
+        score -= 1;
+        reasons.push({ ok: false, text: 'أرقام بس — أضعف نوع باسورد.' });
+    }
+    if (/(19|20)\d{2}/.test(value)) {
+        score -= 1;
+        reasons.push({ ok: false, text: 'فيه سنة — تاريخ الميلاد من أول الحاجات اللي بتتجرب.' });
+    }
+    if (len < 8) {
+        reasons.push({ ok: false, text: 'قصير: أقل من 8 حروف سهل التخمين بسرعة.' });
+    }
+    if (len >= 12) {
+        reasons.push({ ok: true, text: 'طوله كويس (' + len + ' حرف) — الطول أهم من الرموز.' });
+    }
+    if (classes >= 3) {
+        reasons.push({ ok: true, text: 'فيه تنويع كويس: ' + classes + ' أنواع مختلفة من الحروف والأرقام والرموز.' });
+    }
+    if (classes <= 1 && len >= 8) {
+        reasons.push({ ok: false, text: 'نوع واحد بس من الحروف — زوّد رقم أو رمز أو حرف كابيتال.' });
+    }
+
+    score = Math.max(0, Math.min(6, score));
+    const pct = Math.round((score / 6) * 100);
+    let label = 'ضعيف';
+    let cls = 'is-weak';
+    if (score >= 5) { label = 'جامد جدًا'; cls = 'is-strong'; }
+    else if (score >= 4) { label = 'قوي'; cls = 'is-good'; }
+    else if (score >= 2) { label = 'متوسط'; cls = 'is-mid'; }
+
+    if (!reasons.length) reasons.push({ ok: true, text: 'مفيش علامات خطر واضحة — بس خليه فريد لكل موقع.' });
+    return { pct: pct, label: label, cls: cls, reasons: reasons };
+}
+
+function renderPw() {
+    const input = $('#pw-input');
+    const fill = $('#pw-fill');
+    const label = $('#pw-label');
+    const list = $('#pw-reasons');
+    if (!input || !fill || !label || !list) return;
+    const result = pwCheck(input.value);
+    fill.style.width = result.pct + '%';
+    fill.className = result.cls;
+    label.textContent = result.label + (input.value ? ' — ' + result.pct + '%' : '');
+    label.className = 'pw-label ' + result.cls;
+    list.innerHTML = result.reasons.map((row) => (
+        '<li class="' + (row.ok ? 'ok' : 'no') + '">' + esc(row.text) + '</li>'
+    )).join('');
+}
+
+function initPw() {
+    const input = $('#pw-input');
+    const eye = $('#pw-eye');
+    if (!input) return;
+    input.addEventListener('input', renderPw);
+    if (eye) {
+        eye.addEventListener('click', () => {
+            const showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            eye.classList.toggle('is-on', !showing);
+            eye.setAttribute('aria-label', showing ? 'إظهار الباسورد' : 'إخفاء الباسورد');
+        });
+    }
+    renderPw();
+}
+
+/* ==================== تبديل ألعاب القسم ==================== */
+
+function initPlay() {
+    const seg = $('#play-seg');
+    if (seg) {
+        seg.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-play]');
+            if (!btn) return;
+            const name = btn.dataset.play;
+            seg.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-on', b === btn));
+            document.querySelectorAll('.play-pane').forEach((pane) => {
+                pane.classList.toggle('is-on', pane.id === 'pane-' + name);
+            });
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        });
+    }
+    initPhish();
+    initScenario();
+    initExam();
+    initMatch();
+}
+
+/* ==================== خط زمني تفاعلي ==================== */
+
+let timelineBuilt = false;
+
+function renderTimeline() {
+    const box = $('#timeline');
+    if (!box) return;
+    box.innerHTML = '<div class="tl">' + STORIES.map((story, i) => (
+        '<details class="tl-item">' +
+            '<summary>' +
+                '<span class="tl-year">' + esc(story.y) + '</span>' +
+                '<span class="tl-head"><b>' + esc(story.title) + '</b><small>' + esc(story.tag) + '</small></span>' +
+            '</summary>' +
+            '<div class="tl-body">' +
+                '<p><span class="lbl">إيه اللي حصل:</span>' + esc(story.what) + '</p>' +
+                '<p><span class="lbl">إزاي حصل:</span>' + esc(story.how) + '</p>' +
+                '<p class="lesson"><span class="lbl">الدرس:</span>' + esc(story.lesson) + '</p>' +
+                '<button class="fav-btn' + (isFav('story', i) ? ' is-on' : '') + '" type="button" data-fav-story="' + i + '">' + (isFav('story', i) ? '★ في المفضلة' : '☆ ضيف للمفضلة') + '</button>' +
+            '</div>' +
+        '</details>'
+    )).join('') + '</div>';
+    timelineBuilt = true;
+}
+
+function initStoriesSeg() {
+    const seg = $('#stories-seg');
+    if (!seg) return;
+    seg.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-stories]');
+        if (!btn) return;
+        const mode = btn.dataset.stories;
+        seg.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-on', b === btn));
+        const list = $('#stories');
+        const line = $('#timeline');
+        if (list) list.hidden = mode !== 'list';
+        if (line) {
+            line.hidden = mode !== 'timeline';
+            if (mode === 'timeline' && !timelineBuilt) renderTimeline();
+        }
+    });
+}
+
+/* ==================== المفضلة ==================== */
+
+const FAV_KEY = 'mohab-joker-fav';
+
+function favStore() {
+    const raw = quizGet(FAV_KEY, null);
+    const safe = { stories: [], gloss: [] };
+    if (raw && Array.isArray(raw.stories)) safe.stories = raw.stories.filter((n) => typeof n === 'number');
+    if (raw && Array.isArray(raw.gloss)) safe.gloss = raw.gloss.filter((n) => typeof n === 'number');
+    return safe;
+}
+
+function favSave(store) {
+    quizSet(FAV_KEY, store);
+}
+
+function isFav(kind, index) {
+    const store = favStore();
+    return (kind === 'story' ? store.stories : store.gloss).indexOf(index) > -1;
+}
+
+function toggleFav(kind, index) {
+    const store = favStore();
+    const list = kind === 'story' ? store.stories : store.gloss;
+    const at = list.indexOf(index);
+    if (at > -1) list.splice(at, 1);
+    else list.push(index);
+    favSave(store);
+    refreshFavButtons();
+    renderFavSheet();
+}
+
+function refreshFavButtons() {
+    document.querySelectorAll('[data-fav-story]').forEach((btn) => {
+        const on = isFav('story', Number(btn.dataset.favStory));
+        btn.classList.toggle('is-on', on);
+        btn.textContent = on ? '★ في المفضلة' : '☆ ضيف للمفضلة';
+    });
+    document.querySelectorAll('[data-fav-gloss]').forEach((btn) => {
+        const on = isFav('gloss', Number(btn.dataset.favGloss));
+        btn.classList.toggle('is-on', on);
+        btn.textContent = on ? '★' : '☆';
+    });
+}
+
+function renderFavSheet() {
+    const box = $('#fav-list');
+    if (!box) return;
+    const store = favStore();
+    const rows = [];
+    store.stories.forEach((i) => {
+        const story = STORIES[i];
+        if (!story) return;
+        rows.push({ kind: 'قصة', kindKey: 'story', index: i, title: story.y + ' — ' + story.title, sub: story.tag });
+    });
+    store.gloss.forEach((i) => {
+        const term = GLOSSARY[i];
+        if (!term) return;
+        rows.push({ kind: 'مصطلح', kindKey: 'gloss', index: i, title: term.ar + ' — ' + term.en, sub: term.desc });
+    });
+    if (!rows.length) {
+        box.innerHTML = '<p class="sheet-empty">مفيش حاجة في المفضلة لسه. دوس ☆ جنب أي قصة أو مصطلح وهو يتسجل هنا.</p>';
+        return;
+    }
+    box.innerHTML = rows.map((row) => (
+        '<div class="res-row">' +
+            '<button class="fav-open" type="button" data-open-kind="' + row.kindKey + '" data-open-index="' + row.index + '">' +
+                '<span class="res-kind">' + esc(row.kind) + '</span>' +
+                '<span class="res-title">' + esc(row.title) + '</span>' +
+                '<span class="res-sub">' + esc(row.sub) + '</span>' +
+            '</button>' +
+            '<button class="fav-btn is-on" type="button" data-fav-remove="' + row.kindKey + ':' + row.index + '">★ شيل</button>' +
+        '</div>'
+    )).join('');
+}
+
+/* ==================== البحث ==================== */
+
+function searchAll(query) {
+    const term = query.trim().toLowerCase();
+    if (term.length < 2) return [];
+    const out = [];
+
+    STORIES.forEach((story, i) => {
+        const hay = (story.y + ' ' + story.title + ' ' + story.tag + ' ' + story.what + ' ' + story.how + ' ' + story.lesson).toLowerCase();
+        if (hay.indexOf(term) > -1) {
+            out.push({ kind: 'قصة', kindKey: 'story', index: i, title: story.y + ' — ' + story.title, sub: story.tag });
+        }
+    });
+
+    GLOSSARY.forEach((term2, i) => {
+        const hay = (term2.ar + ' ' + term2.en + ' ' + term2.desc).toLowerCase();
+        if (hay.indexOf(term) > -1) {
+            out.push({ kind: 'مصطلح', kindKey: 'gloss', index: i, title: term2.ar + ' — ' + term2.en, sub: term2.desc });
+        }
+    });
+
+    QUIZ.forEach((item, i) => {
+        const hay = (item.q + ' ' + item.options.join(' ')).toLowerCase();
+        if (hay.indexOf(term) > -1) {
+            out.push({ kind: 'سؤال', kindKey: 'quiz', index: i, title: item.q, sub: 'الإجابة: ' + item.options[item.answer] });
+        }
+    });
+
+    return out.slice(0, 30);
+}
+
+function renderSearchResults() {
+    const input = $('#search-input');
+    const box = $('#search-results');
+    if (!input || !box) return;
+    const query = input.value;
+    if (query.trim().length < 2) {
+        box.innerHTML = '<p class="sheet-empty">اكتب حرفين على الأقل. البحث بيدور في ' + STORIES.length + ' قصة و' + GLOSSARY.length + ' مصطلح و' + QUIZ.length + ' سؤال.</p>';
+        return;
+    }
+    const rows = searchAll(query);
+    if (!rows.length) {
+        box.innerHTML = '<p class="sheet-empty">مفيش نتيجة للكلمة دي. جرّب كلمة أقصر أو بالإنجليزي.</p>';
+        return;
+    }
+    box.innerHTML = rows.map((row) => (
+        '<button class="res-row" type="button" data-open-kind="' + row.kindKey + '" data-open-index="' + row.index + '">' +
+            '<span class="res-kind">' + esc(row.kind) + '</span>' +
+            '<span class="res-title">' + esc(row.title) + '</span>' +
+            '<span class="res-sub">' + esc(row.sub) + '</span>' +
+        '</button>'
+    )).join('');
+}
+
+function openResult(kind, index) {
+    closeSheets();
+    if (kind === 'story') {
+        showView('stories');
+        const seg = $('#stories-seg');
+        const listBtn = seg ? seg.querySelector('[data-stories="list"]') : null;
+        if (listBtn) listBtn.click();
+        const card = document.querySelectorAll('#stories > *')[index];
+        if (card) {
+            card.open = true;
+            card.scrollIntoView({ block: 'center' });
+            card.classList.add('is-hit');
+            window.setTimeout(() => card.classList.remove('is-hit'), 2200);
+        }
+        return;
+    }
+    if (kind === 'gloss') {
+        showView('glossary');
+        const search = $('#gsearch');
+        if (search && search.value) {
+            search.value = '';
+            renderGlossary();
+        }
+        const card = document.querySelectorAll('#glossary > *')[index];
+        if (card) {
+            card.scrollIntoView({ block: 'center' });
+            card.classList.add('is-hit');
+            window.setTimeout(() => card.classList.remove('is-hit'), 2200);
+        }
+        return;
+    }
+    showView('quiz');
+}
+
+function closeSheets() {
+    const search = $('#search-sheet');
+    const fav = $('#fav-sheet');
+    if (search) search.hidden = true;
+    if (fav) fav.hidden = true;
+}
+
+function initSearch() {
+    const open = $('#open-search');
+    const close = $('#close-search');
+    const sheet = $('#search-sheet');
+    const input = $('#search-input');
+    if (open && sheet) {
+        open.addEventListener('click', () => {
+            sheet.hidden = false;
+            renderSearchResults();
+            if (input) {
+                input.value = '';
+                renderSearchResults();
+                window.setTimeout(() => input.focus(), 60);
+            }
+        });
+    }
+    if (close) close.addEventListener('click', closeSheets);
+    if (sheet) sheet.addEventListener('click', (event) => {
+        if (event.target === sheet) closeSheets();
+    });
+    if (input) input.addEventListener('input', renderSearchResults);
+
+    const favOpen = $('#open-fav');
+    const favClose = $('#close-fav');
+    const favSheet = $('#fav-sheet');
+    if (favOpen && favSheet) {
+        favOpen.addEventListener('click', () => {
+            favSheet.hidden = false;
+            renderFavSheet();
+        });
+    }
+    if (favClose) favClose.addEventListener('click', closeSheets);
+    if (favSheet) favSheet.addEventListener('click', (event) => {
+        if (event.target === favSheet) closeSheets();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeSheets();
+    });
+
+    document.addEventListener('click', (event) => {
+        const story = event.target.closest('[data-fav-story]');
+        if (story) {
+            toggleFav('story', Number(story.dataset.favStory));
+            return;
+        }
+        const term = event.target.closest('[data-fav-gloss]');
+        if (term) {
+            toggleFav('gloss', Number(term.dataset.favGloss));
+            return;
+        }
+        const remove = event.target.closest('[data-fav-remove]');
+        if (remove) {
+            const parts = remove.dataset.favRemove.split(':');
+            toggleFav(parts[0], Number(parts[1]));
+            return;
+        }
+        const open = event.target.closest('[data-open-kind]');
+        if (open) {
+            openResult(open.dataset.openKind, Number(open.dataset.openIndex));
+        }
+    });
+}
+
+/* ==================== تحدي صحابك ==================== */
+
+const DUEL_KEY = 'mohab-joker-duel-best';
+const DUEL_COUNT = 10;
+
+let duelState = 'idle';
+let duelRival = null;
+let duelQs = [];
+let duelIdx = 0;
+let duelCorrect = 0;
+let duelMine = 0;
+
+function duelEncode(score) {
+    return btoa(encodeURIComponent('m|' + score + '|' + certName())).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function duelDecode(token) {
+    try {
+        const raw = decodeURIComponent(atob(token.replace(/-/g, '+').replace(/_/g, '/')));
+        const parts = raw.split('|');
+        if (parts[0] !== 'm') return null;
+        const score = Number(parts[1]);
+        if (isNaN(score)) return null;
+        return { score: score, name: parts[2] || 'حد' };
+    } catch (error) {
+        return null;
+    }
+}
+
+function duelLink(score) {
+    return window.location.origin + window.location.pathname + '#duel=' + duelEncode(score);
+}
+
+function duelStart() {
+    duelQs = shuffleList(QUIZ).slice(0, DUEL_COUNT).map((item) => {
+        const opts = item.options.map((text, i) => ({ text: text, ok: i === item.answer }));
+        const mixed = shuffleList(opts);
+        return { q: item.q, options: mixed.map((o) => o.text), answer: mixed.map((o) => o.ok).indexOf(true) };
+    });
+    duelIdx = 0;
+    duelCorrect = 0;
+    duelState = 'run';
+    renderDuel();
+}
+
+function renderDuel() {
+    const box = $('#duel');
+    if (!box) return;
+    const best = Number(quizGet(DUEL_KEY, 0)) || 0;
+
+    if (duelState === 'idle') {
+        box.innerHTML =
+            '<div class="panel-card">' +
+                '<h3 class="block-title">تحدّي صحابك</h3>' +
+                '<p class="ge-note">اللعبة دي من غير سيرفر: إنت بتلعب ' + DUEL_COUNT + ' أسئلة، وبعدها بنعملك لينك فيه نتيجتك. اللي يفتحه يشوف نتيجتك ويلعب هو كمان، وآخر الشاشة بتقول مين كسب.</p>' +
+                (best ? '<p class="ge-best">أحسن نتيجة ليك في التحدي: ' + best + ' من ' + DUEL_COUNT + '</p>' : '') +
+                '<button class="btn btn-primary" type="button" data-duel-start>العب وابعت التحدي</button>' +
+            '</div>';
+        return;
+    }
+
+    if (duelState === 'challenge') {
+        box.innerHTML =
+            '<div class="game-end">' +
+                '<p class="ge-score">حد تحدّاك بـ' + duelRival.score + ' من ' + DUEL_COUNT + '</p>' +
+                '<p class="ge-note">عايز تقبل؟ ' + DUEL_COUNT + ' أسئلة عشوائية، وبنشوف مين كسب.</p>' +
+                '<button class="btn btn-primary" type="button" data-duel-start>اقبل التحدي</button>' +
+            '</div>';
+        return;
+    }
+
+    if (duelState === 'run') {
+        const item = duelQs[duelIdx];
+        box.innerHTML =
+            '<div class="game-head">' +
+                '<span>سؤال ' + (duelIdx + 1) + ' من ' + DUEL_COUNT + '</span>' +
+                '<span>صح: ' + duelCorrect + '</span>' +
+            '</div>' +
+            '<div class="exam-card">' +
+                '<p class="exam-q">' + esc(item.q) + '</p>' +
+                '<div class="exam-opts">' + item.options.map((text, i) => (
+                    '<button class="exam-opt" type="button" data-duel-pick="' + i + '">' + esc(text) + '</button>'
+                )).join('') + '</div>' +
+            '</div>';
+        return;
+    }
+
+    const best2 = Number(quizGet(DUEL_KEY, 0)) || 0;
+    const mine = duelMine;
+    let verdict = 'نتيجتك: ' + mine + ' من ' + DUEL_COUNT;
+    if (duelRival) {
+        if (mine > duelRival.score) verdict = 'كسبت! ' + mine + ' مقابل ' + duelRival.score;
+        else if (mine < duelRival.score) verdict = 'خسرت المرة دي: ' + mine + ' مقابل ' + duelRival.score;
+        else verdict = 'تعادل: ' + mine + ' لكل واحد';
+    }
+
+    box.innerHTML =
+        '<div class="game-end">' +
+            '<p class="ge-score">' + esc(verdict) + '</p>' +
+            '<p class="ge-note">' + (duelRival ? 'نتيجة اللي تحدّاك: ' + duelRival.score + ' من ' + DUEL_COUNT : 'دلوقتي ابعت اللينك لصاحبك وهو يلعب.') + '</p>' +
+            '<button class="btn btn-primary" type="button" data-duel-again>العب تاني</button>' +
+        '</div>' +
+        (duelRival ? '' :
+            '<div class="panel-card">' +
+                '<h3 class="block-title">لينك التحدي</h3>' +
+                '<input class="pw-input duel-input" id="duel-link" type="text" readonly value="' + esc(duelLink(mine)) + '">' +
+                '<div class="cert-actions">' +
+                    '<button class="btn btn-primary" type="button" data-duel-copy>انسخ اللينك</button>' +
+                    '<button class="btn btn-ghost" type="button" data-duel-share>شارك</button>' +
+                '</div>' +
+                '<p class="pw-note">اللينك فيه نتيجتك بس، مفيش أي بيانات تانية ولا اتصال بسيرفر. لو حد عدّل الرقم في اللينك، التطبيق هيعرض اللي مكتوب فيه — دي لعبة بين صحاب.</p>' +
+            '</div>') +
+        (best2 ? '<p class="ge-best">أحسن نتيجة ليك: ' + best2 + ' من ' + DUEL_COUNT + '</p>' : '');
+}
+
+function checkDuelHash() {
+    const hash = window.location.hash || '';
+    if (hash.indexOf('#duel=') !== 0) return;
+    const rival = duelDecode(hash.slice(6));
+    if (!rival) return;
+    duelRival = rival;
+    duelState = 'challenge';
+}
+
+function initDuel() {
+    const box = $('#duel');
+    if (!box) return;
+
+    checkDuelHash();
+    window.addEventListener('hashchange', () => {
+        checkDuelHash();
+        renderDuel();
+    });
+
+    box.addEventListener('click', (event) => {
+        if (event.target.closest('[data-duel-start]') || event.target.closest('[data-duel-again]')) {
+            duelStart();
+            return;
+        }
+        const pick = event.target.closest('[data-duel-pick]');
+        if (pick && duelState === 'run') {
+            const chosen = Number(pick.dataset.duelPick);
+            if (chosen === duelQs[duelIdx].answer) duelCorrect += 1;
+            if (duelIdx >= DUEL_COUNT - 1) {
+                duelMine = duelCorrect;
+                const best = Number(quizGet(DUEL_KEY, 0)) || 0;
+                if (duelCorrect > best) quizSet(DUEL_KEY, duelCorrect);
+                meAddPoints(duelCorrect);
+                duelState = 'done';
+                renderDuel();
+            } else {
+                duelIdx += 1;
+                renderDuel();
+            }
+            return;
+        }
+        if (event.target.closest('[data-duel-copy]')) {
+            const input = $('#duel-link');
+            if (!input) return;
+            input.select();
+            const done = () => {
+                const btn = box.querySelector('[data-duel-copy]');
+                if (btn) {
+                    btn.textContent = 'اتنسخ ✓';
+                    window.setTimeout(() => { btn.textContent = 'انسخ اللينك'; }, 1600);
+                }
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(input.value).then(done).catch(done);
+            } else {
+                try { document.execCommand('copy'); } catch (error) { /* مش مشكلة */ }
+                done();
+            }
+            return;
+        }
+        if (event.target.closest('[data-duel-share]')) {
+            const url = duelLink(duelMine);
+            if (navigator.share) {
+                navigator.share({ title: 'مهاب جوكر', text: 'تحدّي أمن معلومات — نتيجتي ' + duelMine + ' من ' + DUEL_COUNT, url: url }).catch(() => {});
+            } else {
+                const input = $('#duel-link');
+                if (input) input.select();
+            }
+        }
+    });
+
+    renderDuel();
+}
+
+/* ==================== كارت النتيجة ==================== */
+
+function drawShareCard(canvas) {
+    const width = 1080;
+    const height = 1920;
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, '#0a1a12');
+    grad.addColorStop(0.55, '#05080a');
+    grad.addColorStop(1, '#08160f');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = '#22ff88';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(40, 40, width - 80, height - 80);
+    ctx.strokeStyle = 'rgba(34,255,136,0.35)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(62, 62, width - 124, height - 124);
+
+    ctx.fillStyle = '#22ff88';
+    ctx.font = 'bold 84px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('مهاب جوكر', width / 2, 210);
+
+    ctx.save();
+    ctx.direction = 'ltr';
+    ctx.fillStyle = '#8dffc4';
+    ctx.font = '34px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('@MOHAB_EL_JOKER', width / 2, 270);
+    ctx.restore();
+
+    const stats = meStats();
+    const badges = meBadges();
+    const on = badges.filter((b) => b.on).length;
+    const best = quizBestFor('all');
+    const examBest = Number(quizGet(EXAM_BEST_KEY, 0)) || 0;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 60px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText(certName(), width / 2, 400);
+
+    ctx.fillStyle = '#74a189';
+    ctx.font = '32px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('كارت النتيجة', width / 2, 470);
+
+    const rows = [
+        { k: 'النقاط', v: String(stats.points) },
+        { k: 'الشارات', v: on + ' من ' + badges.length },
+        { k: 'أحسن نتيجة كويز', v: best ? best + ' من ' + QUIZ.length : 'لسه' },
+        { k: 'امتحان نهائي', v: examBest ? examBest + '%' : 'لسه' },
+        { k: 'أسئلة اتجاوبت', v: String(stats.answered) }
+    ];
+
+    let y = 640;
+    rows.forEach((row) => {
+        ctx.fillStyle = 'rgba(34,255,136,0.07)';
+        ctx.fillRect(120, y - 46, width - 240, 104);
+        ctx.strokeStyle = 'rgba(34,255,136,0.28)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(120, y - 46, width - 240, 104);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#8dffc4';
+        ctx.font = 'bold 38px system-ui, "Segoe UI", Tahoma, sans-serif';
+        ctx.fillText(row.k, width - 160, y + 20);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#22ff88';
+        ctx.font = 'bold 42px system-ui, "Segoe UI", Tahoma, sans-serif';
+        ctx.fillText(row.v, 160, y + 20);
+        ctx.textAlign = 'center';
+        y += 148;
+    });
+
+    ctx.fillStyle = 'rgba(34,255,136,0.10)';
+    ctx.fillRect(width / 2 - 90, y + 10, 180, 4);
+
+    ctx.fillStyle = '#74a189';
+    ctx.font = '30px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('التاريخ: ' + dayKey(), width / 2, y + 90);
+
+    ctx.fillStyle = '#0f7a44';
+    ctx.font = '28px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('تعليم وحماية بس — مفيش هنا أي أداة هجوم', width / 2, height - 150);
+    ctx.fillStyle = '#22ff88';
+    ctx.font = 'bold 30px system-ui, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText('mohab-tools-bot/hacker', width / 2, height - 100);
+}
+
+function renderShareCard() {
+    const box = $('#share-card');
+    if (!box) return;
+    if (!box.dataset.built) {
+        box.innerHTML =
+            '<h3 class="block-title">كارت النتيجة</h3>' +
+            '<div class="panel-card">' +
+                '<canvas class="share-canvas" id="share-canvas" aria-label="كارت النتيجة"></canvas>' +
+                '<div class="cert-actions">' +
+                    '<button class="btn btn-primary" type="button" data-share-download>نزّل الكارت PNG</button>' +
+                    '<button class="btn btn-ghost" type="button" data-share-send>شارك</button>' +
+                '</div>' +
+                '<p class="pw-note">مقاس الستوري 1080×1920. الكارت بيتبني على جهازك من غير أي سيرفر.</p>' +
+            '</div>';
+        box.dataset.built = '1';
+    }
+    const canvas = $('#share-canvas');
+    if (canvas) drawShareCard(canvas);
+}
+
+function initShareCard() {
+    const box = $('#share-card');
+    if (!box) return;
+    box.addEventListener('click', (event) => {
+        const canvas = $('#share-canvas');
+        if (!canvas) return;
+        if (event.target.closest('[data-share-download]')) {
+            const link = document.createElement('a');
+            link.download = 'mohab-joker-card.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            return;
+        }
+        if (event.target.closest('[data-share-send]')) {
+            if (!canvas.toBlob) {
+                const link = document.createElement('a');
+                link.download = 'mohab-joker-card.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                return;
+            }
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                const file = new File([blob], 'mohab-joker-card.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                    navigator.share({ files: [file], title: 'كارت نتيجتي — مهاب جوكر' }).catch(() => {});
+                } else {
+                    const link = document.createElement('a');
+                    link.download = 'mohab-joker-card.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                }
+            }, 'image/png');
+        }
+    });
+    renderShareCard();
 }
 
 /* ---------------------- التشغيل ---------------------- */

@@ -70,7 +70,15 @@
                 <span class="brand-handle" dir="ltr">@MOHAB_EL_JOKER</span>
             </div>
         </div>
-        <button class="btn-lock" id="lock-again" type="button" aria-label="اقفل التطبيق">قفل</button>
+        <div class="top-actions">
+            <button class="icon-btn" id="open-search" type="button" aria-label="بحث">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </button>
+            <button class="icon-btn" id="open-fav" type="button" aria-label="المفضلة">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+            <button class="btn-lock" id="lock-again" type="button" aria-label="اقفل التطبيق">قفل</button>
+        </div>
     </header>
 
     <nav class="tabs" id="tabs" aria-label="أقسام التطبيق">
@@ -83,6 +91,7 @@
         <button class="tab" type="button" data-view="glossary">قاموس</button>
         <button class="tab" type="button" data-view="path">مسار</button>
         <button class="tab" type="button" data-view="audit">افحص</button>
+        <button class="tab" type="button" data-view="play">اللعب</button>
         <button class="tab" type="button" data-view="me">حسابي</button>
         <button class="tab" type="button" data-view="contact">تواصل</button>
     </nav>
@@ -109,7 +118,12 @@
             <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">cat stories.log</span></p>
             <h2 class="h2" id="stories-title">أشهر اختراقات العالم</h2>
             <p class="lead">كل قصة: إيه اللي حصل، إزاي حصل، وإيه الدرس اللي يخصك إنت.</p>
+            <div class="seg" id="stories-seg" role="tablist" aria-label="طريقة العرض">
+                <button class="seg-btn is-on" type="button" data-stories="list">قائمة</button>
+                <button class="seg-btn" type="button" data-stories="timeline">خط زمني</button>
+            </div>
             <div class="stories" id="stories"></div>
+            <div id="timeline" hidden></div>
         </section>
 
         <section class="view" id="view-attacks" aria-labelledby="attacks-title">
@@ -191,7 +205,54 @@
             <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">./audit.sh --me</span></p>
             <h2 class="h2" id="audit-title">افحص أمانك</h2>
             <p class="lead">12 سؤال على وضعك إنت. جاوب بصراحة، وهتلاقي درجة من 100 وخطوة عملية لكل حاجة ناقصة. كله على جهازك.</p>
+            <div class="panel-block" id="pw">
+                <h3 class="block-title">قوة الباسورد</h3>
+                <div class="pw-box">
+                    <label class="sr-only" for="pw-input">اكتب باسورد تجربه</label>
+                    <div class="pw-row">
+                        <input class="pw-input" id="pw-input" type="password" placeholder="اكتب باسورد هنا وجرّب..." autocomplete="off" autocapitalize="off" spellcheck="false">
+                        <button class="icon-btn" id="pw-eye" type="button" aria-label="إظهار الباسورد">👁</button>
+                    </div>
+                    <div class="pw-bar"><i id="pw-fill"></i></div>
+                    <p class="pw-label" id="pw-label">لسه مفيش حاجة</p>
+                    <ul class="pw-reasons" id="pw-reasons"></ul>
+                    <p class="pw-note">الحساب كله جوه المتصفح بتاعك: مفيش أي إرسال ولا تخزين. الباسورد مش بيتسجل ولا بيتبعت لأي مكان، وأول ما تقفل الصفحة بيروح.</p>
+                </div>
+            </div>
             <div class="audit" id="audit"></div>
+        </section>
+        <section class="view" id="view-play" aria-labelledby="play-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">./play.sh --training</span></p>
+            <h2 class="h2" id="play-title">اللعب والتحدي</h2>
+            <p class="lead">كل اللي هنا تدريب وهمي على أجهزتك وعلى رسايل مفيش منها ضرر: حالات تصيّد مزيفة، مواقف تختار فيها، امتحان، ولعبة مطابقة. مفيش أي أداة تتستخدم ضد حد.</p>
+
+            <div class="seg" id="play-seg" role="tablist" aria-label="ألعاب">
+                <button class="seg-btn is-on" type="button" data-play="phish">محاكي تصيّد</button>
+                <button class="seg-btn" type="button" data-play="scenario">سيناريوهات</button>
+                <button class="seg-btn" type="button" data-play="exam">امتحان نهائي</button>
+                <button class="seg-btn" type="button" data-play="match">مطابقة</button>
+                <button class="seg-btn" type="button" data-play="duel">تحدّي صحابك</button>
+            </div>
+
+            <div class="play-pane is-on" id="pane-phish">
+                <div id="phish"></div>
+            </div>
+
+            <div class="play-pane" id="pane-scenario">
+                <div id="scenario"></div>
+            </div>
+
+            <div class="play-pane" id="pane-exam">
+                <div id="exam"></div>
+            </div>
+
+            <div class="play-pane" id="pane-match">
+                <div id="match"></div>
+            </div>
+
+            <div class="play-pane" id="pane-duel">
+                <div id="duel"></div>
+            </div>
         </section>
         <section class="view" id="view-me" aria-labelledby="me-title">
             <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">cat profile.json</span></p>
@@ -201,6 +262,7 @@
             <div class="panel-block" id="daily"></div>
             <div class="panel-block" id="achievements"></div>
             <div class="panel-block" id="cert"></div>
+            <div class="panel-block" id="share-card"></div>
             <div class="panel-block" id="board"></div>
             <div class="panel-block" id="notify"></div>
         </section>
@@ -218,6 +280,28 @@
         <p class="foot-dim">القفل هنا شكلي: كود الصفحة مفتوح لأي حد يفتحها. القفل الحقيقي هو إنك تحمي حساباتك بباسورد قوي وتحقق بخطوتين.</p>
     </footer>
 
+</div>
+
+<!-- ================= بحث ================= -->
+<div class="sheet" id="search-sheet" hidden>
+    <div class="sheet-card">
+        <div class="sheet-head">
+            <input class="sheet-input" id="search-input" type="search" placeholder="دوّر على قصة أو مصطلح أو سؤال..." autocomplete="off" aria-label="بحث">
+            <button class="icon-btn" id="close-search" type="button" aria-label="اقفل البحث">✕</button>
+        </div>
+        <div class="sheet-body" id="search-results"></div>
+    </div>
+</div>
+
+<!-- ================= المفضلة ================= -->
+<div class="sheet" id="fav-sheet" hidden>
+    <div class="sheet-card">
+        <div class="sheet-head">
+            <h3 class="sheet-title">المفضلة</h3>
+            <button class="icon-btn" id="close-fav" type="button" aria-label="اقفل المفضلة">✕</button>
+        </div>
+        <div class="sheet-body" id="fav-list"></div>
+    </div>
 </div>
 
 <script src="app.js"></script>
