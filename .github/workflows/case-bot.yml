@@ -10,7 +10,9 @@ on:
   schedule:
     - cron: "*/30 * * * *"
 
-concurrency: {group: case-bot, cancel-in-progress: true}
+# جلسات اللاعبين في الذاكرة: ممنوع نلغي التشغيلة الشغالة عشان منقتلش جلسة حد في نص قضية.
+# التشغيلة اللي بعدها بتستنى في الطابور وتبدأ فورًا لما اللي قبلها تخلص.
+concurrency: {group: case-bot, cancel-in-progress: false}
 
 jobs:
   run:
