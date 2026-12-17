@@ -152,6 +152,22 @@ html[data-theme="light"] .top{background:linear-gradient(180deg, rgba(246,241,25
 }
 .filters button.on{background:linear-gradient(135deg,var(--pink),var(--violet)); color:#fff; border-color:transparent}
 
+/* ---------- تابعني ---------- */
+.follow{display:flex; gap:8px; margin:10px 0 2px}
+.follow a{
+  flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:6px;
+  padding:11px 8px; border-radius:14px; font-size:12px; font-weight:800; color:var(--txt);
+  background:var(--panel); border:1px solid var(--line); text-decoration:none;
+  transition:transform .12s ease, border-color .18s ease;
+}
+.follow a:active{transform:scale(.97)}
+.follow svg{width:16px; height:16px; flex:0 0 16px}
+.follow a.tg{border-color:rgba(41,182,246,.55)}
+.follow a.tg svg{fill:#29b6f6}
+.follow a.wa{border-color:rgba(37,211,102,.55)}
+.follow a.wa svg{fill:#25d366}
+.follow-title{margin:16px 2px 8px; font-size:15px; font-weight:900; text-align:center; color:var(--dim)}
+
 /* ---------- كروت ---------- */
 .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-top:14px}
 .card{

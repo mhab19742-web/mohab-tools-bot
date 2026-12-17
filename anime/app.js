@@ -10,6 +10,7 @@ const T = {
     lockSub: 'مكتبتك الخاصة — اكتب الباسورد',
     lockWrong: 'الباسورد غلط', lockRight: 'أهلاً بيك 👋',
     devLabel: 'كلم المطور:', devName: 'مهاب جوكر',
+    followTitle: 'تابعني', tg: 'قناة تليجرام', waCh: 'قناة واتساب', waGrp: 'جروب واتساب',
     heroTitle: 'مكتبة الأنمي', heroSub: '50 أنمي — بترتيب المشاهدة والتريلر الرسمي',
     search: 'دوّر على أنمي…', navHome: 'الرئيسية', navFav: 'المفضلة', navLater: 'بعدين', navProgress: 'تقدّمي',
     fav: 'المفضلة', later: 'هشوفه بعدين', progress: 'تقدّمي',
@@ -27,6 +28,7 @@ const T = {
     lockSub: 'Your private library — enter the passcode',
     lockWrong: 'Wrong passcode', lockRight: 'Welcome back 👋',
     devLabel: 'Contact dev:', devName: 'Mohab Joker',
+    followTitle: 'Follow me', tg: 'Telegram', waCh: 'WhatsApp channel', waGrp: 'WhatsApp group',
     heroTitle: 'Anime Library', heroSub: '50 anime — watch order and official trailers',
     search: 'Search anime…', navHome: 'Home', navFav: 'Favorites', navLater: 'Later', navProgress: 'Progress',
     fav: 'Favorites', later: 'Watch later', progress: 'My progress',
@@ -74,6 +76,28 @@ let favs = store.get(LS.fav, []);
 let later = store.get(LS.later, []);
 let watched = store.get(LS.watched, {});
 
+const LINKS = {
+  tg: 'https://t.me/mohab_jokr',
+  waCh: 'https://whatsapp.com/channel/0029VbEN8xv4o7qJ10PGQd02',
+  waGrp: 'https://chat.whatsapp.com/HIFB3yyVH3r2IhnDPOG073'
+};
+
+function followHTML() {
+  return `
+    <a class="tg" href="${LINKS.tg}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.3 18.6 20c-.2 1-.9 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-8c.4-.3-.1-.5-.6-.2L6.6 13.2 1.9 11.7c-1-.3-1-1 .2-1.5l18.4-7.1c.9-.3 1.6.2 1.4 1.2z"/></svg>
+      ${t('tg')}
+    </a>
+    <a class="wa" href="${LINKS.waCh}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1l-.6.7c-.1.1-.2.2-.4.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.3.1-.4l.5-.6c.1-.2.1-.3 0-.5l-.7-1.6c-.1-.3-.3-.3-.5-.3h-.5c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2s.9 2.2 1 2.4c.1.1 1.7 2.7 4.2 3.7 1.5.6 2.1.7 2.9.6.5-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2 0-.1-.1-.2-.3-.2z"/></svg>
+      ${t('waCh')}
+    </a>
+    <a class="wa" href="${LINKS.waGrp}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7.5 6.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-4a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM9 13c-3.3 0-6 1.8-6 4v3h12v-3c0-2.2-2.7-4-6-4zm4 5H5v-1c0-1.1 1.8-2 4-2s4 .9 4 2v1zm4.5-5c-.6 0-1.2.1-1.7.2 1.1.9 1.7 2 1.7 2.8v3h4v-2.5c0-2-1.8-3.5-4-3.5z"/></svg>
+      ${t('waGrp')}
+    </a>`;
+}
+
 const byId = (id) => ANIME.find((a) => a.id === id);
 const title = (a) => (state.lang === 'ar' ? a.ar : a.en);
 const subTitle = (a) => (state.lang === 'ar' ? a.en : a.ar);
@@ -103,6 +127,8 @@ function applyLang() {
   $('#title-later').textContent = t('later');
   $('#title-progress').textContent = t('progress');
   $('#btn-lang').textContent = t('langBtn');
+  const fh = $('#follow-home');
+  if (fh) fh.innerHTML = followHTML();
   $('#grid-empty').textContent = t('emptySearch');
   $('#empty-fav').textContent = t('emptyFav');
   $('#empty-later').textContent = t('emptyLater');
@@ -252,7 +278,10 @@ function renderDetail(id, keepSeason) {
         ${a.seasons.map((s, i) => `<button type="button" data-season="${i}" class="${i === si ? 'on' : ''}">${s[0]} · ${s[1]}</button>`).join('')}
       </div>
       <div class="eps">${eps}</div>
-    </div>`;
+    </div>
+
+    <p class="follow-title">${t('followTitle')}</p>
+    <div class="follow">${followHTML()}</div>`;
 }
 
 /* ==================== المشغّل ==================== */
