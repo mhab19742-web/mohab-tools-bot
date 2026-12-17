@@ -7353,11 +7353,12 @@ function initNav() {
                 '<span class="bnav-label">' + esc(item.label) + '</span>' +
             '</button>'
         )).join('');
-        bar.innerHTML = items +
-            '<button class="bnav-btn" type="button" data-more="1">' +
-                '<span class="bnav-glyph" aria-hidden="true">⋯</span>' +
-                '<span class="bnav-label">المزيد</span>' +
-            '</button>';
+        bar.innerHTML = items;
+        const fabBtn = $('#fab');
+        if (fabBtn) {
+            fabBtn.classList.add('bnav-fab');
+            bar.appendChild(fabBtn);
+        }
         const current = document.querySelector('.view.is-on');
         const name = current ? current.id.replace('view-', '') : 'home';
         bar.querySelectorAll('.bnav-btn[data-view]').forEach((btn) => {
@@ -7395,6 +7396,7 @@ function initNav() {
         }
     });
 
+    /* الزر العائم بقى جوه شريط التنقّل نفسه، فمش بيغطي أي محتوى */
     const fab = $('#fab');
     if (fab) {
         fab.addEventListener('click', () => {
