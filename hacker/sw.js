@@ -1,12 +1,12 @@
 // كاش خاص بتطبيق «مهاب جوكر» لوحده، عشان ميتلخبطش مع كاش الستور ولا البروفايل.
-const CACHE = 'mohab-joker-hacker-v31';
+const CACHE = 'mohab-joker-hacker-v32';
 const ASSETS = [
     './',
     './index.html',
-    './style.css?v=30',
-    './app.js?v=30',
-    './vendor/libphonenumber-max.min.js?v=30',
-    './vendor/qrcode.min.js?v=30',
+    './style.css?v=31',
+    './app.js?v=31',
+    './vendor/libphonenumber-max.min.js?v=31',
+    './vendor/qrcode.min.js?v=31',
     './manifest.webmanifest',
     './icons/icon-192.png',
     './icons/icon-512.png',
