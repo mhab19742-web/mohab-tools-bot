@@ -6358,6 +6358,27 @@ function searchAll(query) {
         }
     });
 
+    ATTACKS.forEach((attack, i) => {
+        const hay = normAr(attack.title + ' ' + attack.sub + ' ' + attack.what + ' ' + attack.how.join(' ') + ' ' + attack.fix.join(' '));
+        if (hay.indexOf(term) > -1) {
+            out.push({ kind: 'درس', kindKey: 'attack', index: i, title: attack.title, sub: attack.what.slice(0, 90) });
+        }
+    });
+
+    PATH.forEach((step, i) => {
+        const hay = normAr(step.m + ' ' + step.title + ' ' + step.lvl + ' ' + step.learn.join(' '));
+        if (hay.indexOf(term) > -1) {
+            out.push({ kind: 'مسار', kindKey: 'path', index: i, title: step.m + ' — ' + step.title, sub: step.lvl + ' · ' + step.source });
+        }
+    });
+
+    SAFETY.forEach((sec) => {
+        const hay = normAr(sec.title + ' ' + sec.intro + ' ' + sec.items.map((it) => it.h + ' ' + it.t).join(' ') + ' ' + sec.tip);
+        if (hay.indexOf(term) > -1) {
+            out.push({ kind: 'أمان', kindKey: 'safety', index: sec.id, title: sec.title, sub: sec.intro.slice(0, 90) });
+        }
+    });
+
     return out.slice(0, 30);
 }
 
@@ -6367,7 +6388,7 @@ function renderSearchResults() {
     if (!input || !box) return;
     const query = input.value;
     if (query.trim().length < 2) {
-        box.innerHTML = '<p class="sheet-empty">اكتب حرفين على الأقل. البحث بيدور في ' + STORIES.length + ' قصة و' + GLOSSARY.length + ' مصطلح و' + QUIZ.length + ' سؤال.</p>';
+        box.innerHTML = '<p class="sheet-empty">اكتب حرفين على الأقل. البحث بيدور في ' + STORIES.length + ' قصة و' + ATTACKS.length + ' درس و' + GLOSSARY.length + ' مصطلح و' + QUIZ.length + ' سؤال و' + PATH.length + ' مرحلة و' + SAFETY.length + ' قسم أمان.</p>';
         return;
     }
     const rows = searchAll(query);
@@ -6386,6 +6407,36 @@ function renderSearchResults() {
 
 function openResult(kind, index) {
     closeSheets();
+    if (kind === 'attack') {
+        showView('attacks');
+        const card = document.querySelectorAll('#attacks > *')[index];
+        if (card) {
+            card.scrollIntoView({ block: 'center' });
+            card.classList.add('is-hit');
+            window.setTimeout(() => card.classList.remove('is-hit'), 2200);
+        }
+        return;
+    }
+    if (kind === 'path') {
+        showView('path');
+        const card = document.getElementById('path-step-' + index);
+        if (card) {
+            card.scrollIntoView({ block: 'center' });
+            card.classList.add('is-hit');
+            window.setTimeout(() => card.classList.remove('is-hit'), 2200);
+        }
+        return;
+    }
+    if (kind === 'safety') {
+        showView('safety');
+        const card = document.getElementById('safety-' + index);
+        if (card) {
+            card.scrollIntoView({ block: 'start' });
+            card.classList.add('is-hit');
+            window.setTimeout(() => card.classList.remove('is-hit'), 2200);
+        }
+        return;
+    }
     if (kind === 'story') {
         showView('stories');
         const seg = $('#stories-seg');
