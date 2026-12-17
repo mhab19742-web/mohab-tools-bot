@@ -493,6 +493,13 @@ function boot() {
   }
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    // أول ما نسخة جديدة تاخد السيطرة، نعمل reload مرة واحدة عشان الواجهة تتحدّث
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
   }
 }
 document.addEventListener('DOMContentLoaded', boot);

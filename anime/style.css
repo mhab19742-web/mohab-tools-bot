@@ -11,7 +11,7 @@ html[data-theme="light"]{
   --shadow:0 14px 30px rgba(80,20,120,.18);
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0; overscroll-behavior-y:contain}
 body{
   font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   background:var(--bg); color:var(--txt); min-height:100dvh;
@@ -144,7 +144,7 @@ html[data-theme="light"] .top{background:linear-gradient(180deg, rgba(246,241,25
 }
 #search::placeholder{color:var(--dim2)}
 #search:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255,45,149,.16)}
-.filters{display:flex; gap:8px; overflow-x:auto; padding:10px 0 4px; scrollbar-width:none}
+.filters{display:flex; gap:8px; overflow-x:auto; padding:10px 0 4px; scrollbar-width:none; overscroll-behavior:none}
 .filters::-webkit-scrollbar{display:none}
 .filters button{
   white-space:nowrap; padding:8px 13px; border-radius:999px; font-size:12.5px;
@@ -252,14 +252,14 @@ html[data-theme="light"] .top{background:linear-gradient(180deg, rgba(246,241,25
 .bigbar{height:9px; border-radius:999px; background:rgba(255,255,255,.10); overflow:hidden; margin:12px 0 6px}
 .bigbar i{display:block; height:100%; background:linear-gradient(90deg,var(--pink),var(--cyan)); transition:width .4s ease}
 
-.seasons{display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none}
+.seasons{display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none; overscroll-behavior:none}
 .seasons::-webkit-scrollbar{display:none}
 .seasons button{
   flex:0 0 auto; white-space:nowrap; padding:9px 13px; border-radius:12px; font-size:12.5px; color:var(--dim);
   background:var(--panel); border:1px solid var(--line);
 }
 .seasons button.on{background:linear-gradient(135deg,var(--pink),var(--violet)); color:#fff; border-color:transparent}
-.eps{display:flex; flex-direction:column; gap:8px; margin-top:12px; max-height:420px; overflow-y:auto}
+.eps{display:flex; flex-direction:column; gap:8px; margin-top:12px; max-height:420px; overflow-y:auto; overscroll-behavior:none}
 .ep{
   display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:14px;
   background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07);
