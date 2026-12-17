@@ -5703,6 +5703,336 @@ function initToolSuite() {
     initPhoneGuard();
 }
 
+/* ==================== حماية رقمك: سجل بلاغات + فاحص انتحال + احمي رقمك ==================== */
+const SCAM_KEY = 'mohab-joker-scamlog';
+const PROTECT_KEY = 'mohab-joker-protect';
+
+const SCAM_TYPES = ['بنك', 'شحنة / توصيل', 'جوايز / مكسب', 'قرقرة / تهديد', 'تاني'];
+
+const PROTECT_STEPS = [
+    'متشاركش رقمك في العلن: ولا في بوست، ولا في بايو، ولا في جروب كبير.',
+    'فعّل التحقق بخطوتين (2FA) على واتساب وتيليجرام والإيميل، ويفضّل بتطبيق مصادقة مش SMS.',
+    'لو حد اتصل وقال إنه من البنك أو شركة: اقفل السكة، وكلّم الرقم الرسمي إنت بنفسك.',
+    'متضغطش على لينك جالك في رسالة من رقم غريب. افتح موقع الجهة بنفسك من المتصفح.',
+    'متبعتش كود التحقق (OTP) لأي حد، مهما قال إنه موظف أو إن الحساب هيتقفل.',
+    'فعّل قفل الشريحة (SIM PIN) عند مشغّلك، وبلّغ فورًا لو الخط فصل من غير سبب.',
+    'ظبط خصوصية رقمك في واتساب/تيليجرام على «جهات الاتصال» بس، وامنع ظهور رقمك لأي حد.',
+    'بلّغ عن أي رقم بيضايقك أو بيحتال عليك، واحفظ لقطات الشاشة والوقت قبل ما تمسح أي حاجة.'
+];
+
+const SPOOF_BRANDS = [
+    'بنك مصر', 'البنك الأهلي', 'الأهلي المصري', 'بنك القاهرة', 'بنك الإسكندرية', 'البنك التجاري',
+    'cib', 'qnb', 'بنك الاستثمار', 'بنك التنمية', 'انستاباي', 'instapay', 'ميزة', 'meeza', 'فوري', 'fawry',
+    'فودافون', 'vodafone', 'اتصالات', 'etisalat', 'أورنج', 'اورنج', 'orange', 'we ', 'وي ',
+    'أمازون', 'امازون', 'amazon', 'نون', 'noon', 'فاليو', 'valu', 'باي بال', 'paypal', 'فيزا', 'visa', 'ماستركارد',
+    'وزارة الداخلية', 'الداخلية', 'الشهر العقاري', 'مصلحة الضرائب', 'التموين', 'البريد المصري', 'بريد مصر',
+    'جوجل', 'google', 'واتساب', 'whatsapp', 'انستجرام', 'instagram', 'فيسبوك', 'facebook'
+];
+
+function scamState() {
+    const raw = quizGet(SCAM_KEY, []);
+    return Array.isArray(raw) ? raw.filter((item) => item && typeof item === 'object') : [];
+}
+
+function scamSave(list) {
+    quizSet(SCAM_KEY, list);
+}
+
+function two(n) {
+    return (n < 10 ? '0' : '') + n;
+}
+
+function whenText(ts) {
+    const d = new Date(Number(ts) || Date.now());
+    return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' - ' + two(d.getHours()) + ':' + two(d.getMinutes());
+}
+
+function protectState() {
+    const raw = quizGet(PROTECT_KEY, []);
+    return Array.isArray(raw) ? raw.map(Number) : [];
+}
+
+function renderProtect() {
+    const box = document.getElementById('pr-list');
+    if (!box) return;
+    const done = protectState();
+    box.innerHTML = PROTECT_STEPS.map((item, i) => (
+        '<label class="ck-row' + (done.indexOf(i) > -1 ? ' is-on' : '') + '">' +
+            '<input type="checkbox" data-pr="' + i + '"' + (done.indexOf(i) > -1 ? ' checked' : '') + '>' +
+            '<span>' + esc(item) + '</span>' +
+        '</label>'
+    )).join('');
+    const bar = document.getElementById('pr-bar');
+    const label = document.getElementById('pr-label');
+    const pct = Math.round((done.length / PROTECT_STEPS.length) * 100);
+    if (bar) bar.style.width = pct + '%';
+    if (label) label.textContent = 'خلصت ' + done.length + ' من ' + PROTECT_STEPS.length + ' (' + pct + '%)';
+}
+
+function toggleProtect(index) {
+    const done = protectState();
+    const at = done.indexOf(index);
+    if (at > -1) done.splice(at, 1);
+    else done.push(index);
+    quizSet(PROTECT_KEY, done);
+    renderProtect();
+}
+
+function renderScamLog() {
+    const box = document.getElementById('sc-list');
+    const count = document.getElementById('sc-count');
+    if (!box) return;
+    const list = scamState();
+    if (count) count.textContent = list.length ? 'الأرقام اللي بلّغت عنها: ' + list.length : 'لسه مفيش أرقام مسجلة.';
+    if (!list.length) {
+        box.innerHTML = '<p class="tr-empty">لسه مفيش بلاغات. سجّل أول رقم من الفورم فوق.</p>';
+        return;
+    }
+    box.innerHTML = list.map((item, i) => (
+        '<div class="sc-item">' +
+            '<div class="sc-item-top">' +
+                '<b class="sc-num" dir="ltr">' + esc(item.n || '') + '</b>' +
+                '<span class="sc-type">' + esc(item.t || '') + '</span>' +
+                '<span class="sc-when">' + esc(whenText(item.ts)) + '</span>' +
+            '</div>' +
+            (item.note ? '<p class="sc-note">' + esc(item.note) + '</p>' : '') +
+            '<button class="btn sc-del" type="button" data-sc-del="' + i + '">احذف</button>' +
+        '</div>'
+    )).join('');
+}
+
+function addScamReport() {
+    const numEl = document.getElementById('sc-in');
+    const typeEl = document.getElementById('sc-type');
+    const noteEl = document.getElementById('sc-note');
+    const out = document.getElementById('sc-out');
+    const num = (numEl.value || '').trim();
+    const digits = num.replace(/[^\d]/g, '');
+    if (digits.length < 6) {
+        out.innerHTML = '<p class="tr-bad">اكتب رقم صحيح (6 أرقام على الأقل) قبل ما تسجل.</p>';
+        return;
+    }
+    const list = scamState();
+    list.unshift({ n: num, t: typeEl.value || 'تاني', note: (noteEl.value || '').trim().slice(0, 200), ts: Date.now() });
+    scamSave(list);
+    numEl.value = '';
+    noteEl.value = '';
+    out.innerHTML = '<p class="tr-ok-line">اتسجل على جهازك. تقدر تجهّز شكوى من الزرار اللي تحت.</p>';
+    renderScamLog();
+}
+
+function delScamReport(index) {
+    const list = scamState();
+    if (index < 0 || index >= list.length) return;
+    list.splice(index, 1);
+    scamSave(list);
+    renderScamLog();
+    const out = document.getElementById('sc-out');
+    if (out) out.innerHTML = '<p class="tr-empty">اتحذف من السجل.</p>';
+}
+
+function scamComplaint() {
+    const box = document.getElementById('sc-text');
+    if (!box) return;
+    const list = scamState();
+    if (!list.length) {
+        box.innerHTML = '<p class="tr-empty">سجّل رقم الأول، وبعدها جهّز الشكوى.</p>';
+        return;
+    }
+    const lines = [];
+    lines.push('بلاغ عن أرقام مشبوهة');
+    lines.push('');
+    list.forEach((item, i) => {
+        lines.push((i + 1) + ') الرقم: ' + (item.n || ''));
+        lines.push('   نوع النصب: ' + (item.t || ''));
+        lines.push('   التاريخ: ' + whenText(item.ts));
+        if (item.note) lines.push('   ملاحظة: ' + item.note);
+        lines.push('');
+    });
+    lines.push('محتاج أبلغ الجهات دي:');
+    lines.push('- الإدارة العامة لمكافحة جرائم تقنية المعلومات (وزارة الداخلية): الخط الساخن 108، متاح 24 ساعة. وللطوارئ 122.');
+    lines.push('- لو الموضوع رسايل أو مكالمات على خطك: الجهاز القومي لتنظيم الاتصالات 155، أو منصة الشكاوى complaints.tra.gov.eg');
+    lines.push('- لو حد قال إنه من البنك: كلّم البنك من الرقم اللي على ظهر الكارت أو من تطبيق البنك الرسمي. ولو مردش في 15 يوم عمل، ارفع شكوى للبنك المركزي من موقعه الرسمي cbe.org.eg');
+    lines.push('');
+    lines.push('معايا: لقطات شاشة للرسايل، ووقت المكالمات، وده رقم البلاغ.');
+    box.value = lines.join('\n');
+    box.rows = 14;
+    box.hidden = false;
+    box.focus();
+    box.select();
+}
+
+function spoofCheck() {
+    const numEl = document.getElementById('sp-in');
+    const msgEl = document.getElementById('sp-msg');
+    const out = document.getElementById('sp-out');
+    const numRaw = (numEl.value || '').trim();
+    const msg = (msgEl.value || '').trim();
+    const lower = msg.toLowerCase();
+    const num = numRaw.replace(/[^\d+]/g, '');
+    const plain = num.replace(/^\+/, '');
+    const local = plain.replace(/^0020/, '').replace(/^20/, '');
+    if (!num && !msg) {
+        out.innerHTML = '<p class="tr-empty">اكتب الرقم، ولو معاك نص الرسالة اكتبه كمان — التحليل بيبقى أدق.</p>';
+        return;
+    }
+    const flags = [];
+    const isEgMobile = /^01[0125]\d{8}$/.test(local) || /^1[0125]\d{8}$/.test(local);
+    const isShort = num.length > 0 && num.length <= 6;
+    const isForeign = num.indexOf('+') === 0 && !/^\+20/.test(num);
+
+    if (isShort) {
+        flags.push(['warn', 'ده رقم قصير (' + num.length + ' أرقام). الأرقام القصيرة بتتزور بسهولة، ومتعتبرهاش دليل هوية — اتأكد من الرقم نفسه على موقع الجهة الرسمي.']);
+    }
+    if (isEgMobile) {
+        flags.push(['warn', 'ده رقم موبايل مصري عادي، مش رقم خدمة. البنوك والشركات الرسمية بتكلم من أرقام مختصرة مكتوبة على موقعها الرسمي.']);
+    }
+    if (isForeign) {
+        flags.push(['warn', 'ده رقم دولي. النصب من أرقام دولية شايع جدًا، وخد بالك من أي مكالمة أجنبية بتقول إنها جهة رسمية مصرية.']);
+    }
+
+    const brand = SPOOF_BRANDS.filter((name) => lower.indexOf(name.trim()) > -1)[0];
+    if (brand && (isEgMobile || isForeign || isShort)) {
+        flags.push(['bad', 'النص بيقول إنه من «' + brand.trim() + '» والرقم اللي جاي منه مش رقم خدمة رسمي. ده أشهر أسلوب انتحال اسم جهة.']);
+    } else if (brand) {
+        flags.push(['warn', 'النص فيه اسم «' + brand.trim() + '». اسم الجهة لوحده مش دليل — أي حد يقدر يكتبه.']);
+    }
+
+    const rules = [
+        [/(كود|otp|رمز التحقق|رمز التفعيل|باسورد|كلمة السر|الرقم السري|\bpin\b)/i, 'bad', 'بيطلب كود أو باسورد. مفيش بنك ولا شركة بتطلب كود التحقق أو الباسورد في مكالمة أو رسالة — ده نصب.'],
+        [/(حسابك|حسابك\s+(اتقفل|اتوقف|هيتقفل|معلق)|تم\s+(إيقاف|ايقاف|تعليق|غلق))/i, 'bad', 'بيقول إن حسابك اتقفل أو هيتوقف. ده أسلوب تخويف عشان تستعجل وتديهم بياناتك.'],
+        [/(حوّل|تحويل|مبلغ|فلوس|محفظة|فودافون كاش|انستاباي|instapay)/i, 'bad', 'بيتكلم عن تحويل فلوس. أي طلب تحويل في مكالمة أو رسالة من رقم غريب = نصب.'],
+        [/(الرقم القومي|بطاقتك|بياناتك|كارت|بطاقة|ccv|cvv|تاريخ الانتهاء)/i, 'bad', 'بيطلب بياناتك أو بيانات بطاقتك. مفيش جهة رسمية بتطلب ده على التليفون.'],
+        [/(جوايز|جائزة|جوايز|مكسب|كسبت|اربح|فزت|تعويض)/i, 'warn', 'طعم جوايز أو مكسب. الجوايز الحقيقية مش بتطلب منك تدفع أو تبعت كود.'],
+        [/(https?:\/\/|www\.|\.com|\.net|\.link|\.top|bit\.ly|t\.me)/i, 'warn', 'فيه لينك في الرسالة. متضغطش عليه — افتح موقع الجهة بنفسك من المتصفح.'],
+        [/(فورًا|فورا|حالًا|حالا|آخر فرصة|اخر فرصة|النهارده بس|خلال ساعات)/i, 'warn', 'أسلوب استعجال. النصب بيعتمد على إنك متلحقش تفكر.'],
+        [/(مبروك|اخترناك|تم اختيارك|عميل مميز)/i, 'warn', 'أسلوب «إنت مختار». الشركات مبتختارش ناس بالطريقة دي.']
+    ];
+    rules.forEach((rule) => {
+        if (rule[0].test(msg)) flags.push([rule[1], rule[2]]);
+    });
+
+    const bads = flags.filter((f) => f[0] === 'bad').length;
+    const warns = flags.filter((f) => f[0] === 'warn').length;
+    let verdict = '';
+    let verdictClass = 'lk-ok';
+    if (bads > 0) {
+        verdict = 'تحذير قوي: فيه ' + bads + ' علامة خطيرة — ده شبه مؤكد نصب. متبعتش أي بيانات، ومتحولش أي فلوس.';
+        verdictClass = 'lk-bad';
+    } else if (warns > 0) {
+        verdict = 'فيه ' + warns + ' علامة مشبوهة. خد حذرك، ومتجاوبش على الرقم ده.';
+        verdictClass = 'lk-warn';
+    } else {
+        verdict = 'القواعد المحلية ملقيتش علامات. ده مش معناه إنه آمن — القواعد دي إرشادية بس.';
+    }
+
+    out.innerHTML =
+        '<p class="lk-verdict ' + verdictClass + '">' + esc(verdict) + '</p>' +
+        (flags.length ? '<ul class="lk-flags">' + flags.map((f) => '<li class="lk-' + f[0] + '">' + esc(f[1]) + '</li>').join('') + '</ul>' : '') +
+        '<p class="sc-rule">القاعدة الأساسية: البنك أو الشركة عمرها ما بتطلب كود، ولا باسورد، ولا تحويل فلوس، في مكالمة أو رسالة. لو حصل، اقفل وكلّم الرقم الرسمي بنفسك.</p>' +
+        '<p class="tr-note">التحليل ده محلي بالكود على جهازك — مفيش أي API ولا أي بيانات بتطلع بره.</p>';
+}
+
+function phoneGuardHTML() {
+    return '' +
+        '<section class="ts-card" id="ts-scam">' +
+            '<h3>📝 سجل بلاغات النصب</h3>' +
+            '<p class="ts-sub">سجّل الأرقام اللي بتحتال عليك، وجهّز شكوى جاهزة للجهات الرسمية.</p>' +
+            '<p class="sc-local">🔒 السجل ده على جهازك إنت بس — مش قاعدة بيانات مشتركة، ومحدش غيرك بيشوفه.</p>' +
+            '<div class="ts-row">' +
+                '<input class="ts-input" id="sc-in" type="tel" inputmode="tel" placeholder="رقم النصب" dir="ltr" autocomplete="off">' +
+                '<select class="ts-input" id="sc-type" aria-label="نوع النصب">' +
+                    SCAM_TYPES.map((t) => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('') +
+                '</select>' +
+            '</div>' +
+            '<div class="ts-row">' +
+                '<input class="ts-input" id="sc-note" type="text" placeholder="ملاحظة قصيرة (اختياري)" maxlength="200" autocomplete="off">' +
+                '<button class="btn btn-primary ts-btn" type="button" id="sc-go">سجّل البلاغ</button>' +
+            '</div>' +
+            '<div class="ts-out" id="sc-out"></div>' +
+            '<p class="sc-count" id="sc-count"></p>' +
+            '<div class="sc-list" id="sc-list"></div>' +
+            '<div class="ts-row" style="margin-top:10px">' +
+                '<button class="btn ts-btn" type="button" id="sc-make">جهّز شكوى</button>' +
+                '<button class="btn ts-btn" type="button" id="sc-copy">انسخ النص</button>' +
+            '</div>' +
+            '<textarea class="sc-text" id="sc-text" dir="rtl" readonly hidden></textarea>' +
+            '<div class="tr-tips">' +
+                '<p class="tr-tips-t">الجهات الرسمية في مصر</p>' +
+                '<ul class="bullets">' +
+                    '<li><b>مكافحة جرائم تقنية المعلومات</b> (وزارة الداخلية): الخط الساخن <b dir="ltr">108</b> — متاح 24 ساعة. الطوارئ العامة <b dir="ltr">122</b>.</li>' +
+                    '<li><b>الجهاز القومي لتنظيم الاتصالات</b>: الرقم المختصر <b dir="ltr">155</b> للشكاوى، أو منصة الشكاوى <b dir="ltr">complaints.tra.gov.eg</b>.</li>' +
+                    '<li><b>شكوى على بنك</b>: كلّم البنك الأول من الرقم اللي على ظهر الكارت، ولو مردش في 15 يوم عمل ارفع شكوى للبنك المركزي من <b dir="ltr">cbe.org.eg</b>.</li>' +
+                '</ul>' +
+                '<p class="tr-note">الأرقام دي من المواقع الرسمية (moi.gov.eg و tra.gov.eg). لو أي رقم اتغير، اتأكد من الموقع الرسمي قبل ما تكلم.</p>' +
+            '</div>' +
+        '</section>' +
+
+        '<section class="ts-card" id="ts-spoof">' +
+            '<h3>🎭 رقم بينتحل اسم جهة</h3>' +
+            '<p class="ts-sub">حط الرقم ونص الرسالة (لو معاك) — التحليل بالقواعد المحلية، مفيش أي API.</p>' +
+            '<div class="ts-row">' +
+                '<input class="ts-input" id="sp-in" type="tel" inputmode="tel" placeholder="الرقم اللي اتصل أو بعت" dir="ltr" autocomplete="off">' +
+            '</div>' +
+            '<div class="ts-row">' +
+                '<textarea class="ts-input sc-msg" id="sp-msg" rows="3" placeholder="نص الرسالة أو اللي قاله في المكالمة (اختياري)" autocomplete="off"></textarea>' +
+            '</div>' +
+            '<div class="ts-row">' +
+                '<button class="btn btn-primary ts-btn" type="button" id="sp-go">افحص</button>' +
+            '</div>' +
+            '<div class="ts-out" id="sp-out"></div>' +
+        '</section>' +
+
+        '<section class="ts-card" id="ts-protect">' +
+            '<h3>🛡️ احمي رقمك</h3>' +
+            '<p class="ts-sub">8 خطوات عملية. علّم اللي خلصته، وحالتك بتتحفظ على جهازك.</p>' +
+            '<div class="ck-bar"><i id="pr-bar"></i></div>' +
+            '<p class="ck-label" id="pr-label"></p>' +
+            '<div class="ck-list" id="pr-list"></div>' +
+        '</section>';
+}
+
+function initPhoneGuard() {
+    const log = document.getElementById('sc-list');
+    if (!log) return;
+
+    document.getElementById('sc-go').addEventListener('click', addScamReport);
+    document.getElementById('sc-make').addEventListener('click', scamComplaint);
+    document.getElementById('sc-copy').addEventListener('click', () => {
+        const box = document.getElementById('sc-text');
+        if (!box || box.hidden || !box.value) {
+            scamComplaint();
+        }
+        const area = document.getElementById('sc-text');
+        if (!area || !area.value) return;
+        const out = document.getElementById('sc-out');
+        try {
+            area.select();
+            document.execCommand('copy');
+            if (out) out.innerHTML = '<p class="tr-ok-line">اتنسخ. الصقه في أي مكان تبعته منه.</p>';
+        } catch (error) {
+            if (out) out.innerHTML = '<p class="tr-empty">النسخ مش متاح — علّم على النص وانسخه بإيدك.</p>';
+        }
+    });
+    log.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-sc-del]');
+        if (btn) delScamReport(Number(btn.dataset.scDel));
+    });
+
+    document.getElementById('sp-go').addEventListener('click', spoofCheck);
+    document.getElementById('sp-msg').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) spoofCheck();
+    });
+
+    document.getElementById('pr-list').addEventListener('change', (event) => {
+        const hit = event.target.closest('[data-pr]');
+        if (hit) toggleProtect(Number(hit.dataset.pr));
+    });
+
+    renderScamLog();
+    renderProtect();
+}
+
 function initExtras() {
     initInstallEvents();
     initInstall();
@@ -8550,333 +8880,3 @@ initTabs();
 initExtras();
 initLock();
 initServiceWorker();
-
-/* ==================== حماية رقمك: سجل بلاغات + فاحص انتحال + احمي رقمك ==================== */
-const SCAM_KEY = 'mohab-joker-scamlog';
-const PROTECT_KEY = 'mohab-joker-protect';
-
-const SCAM_TYPES = ['بنك', 'شحنة / توصيل', 'جوايز / مكسب', 'قرقرة / تهديد', 'تاني'];
-
-const PROTECT_STEPS = [
-    'متشاركش رقمك في العلن: ولا في بوست، ولا في بايو، ولا في جروب كبير.',
-    'فعّل التحقق بخطوتين (2FA) على واتساب وتيليجرام والإيميل، ويفضّل بتطبيق مصادقة مش SMS.',
-    'لو حد اتصل وقال إنه من البنك أو شركة: اقفل السكة، وكلّم الرقم الرسمي إنت بنفسك.',
-    'متضغطش على لينك جالك في رسالة من رقم غريب. افتح موقع الجهة بنفسك من المتصفح.',
-    'متبعتش كود التحقق (OTP) لأي حد، مهما قال إنه موظف أو إن الحساب هيتقفل.',
-    'فعّل قفل الشريحة (SIM PIN) عند مشغّلك، وبلّغ فورًا لو الخط فصل من غير سبب.',
-    'ظبط خصوصية رقمك في واتساب/تيليجرام على «جهات الاتصال» بس، وامنع ظهور رقمك لأي حد.',
-    'بلّغ عن أي رقم بيضايقك أو بيحتال عليك، واحفظ لقطات الشاشة والوقت قبل ما تمسح أي حاجة.'
-];
-
-const SPOOF_BRANDS = [
-    'بنك مصر', 'البنك الأهلي', 'الأهلي المصري', 'بنك القاهرة', 'بنك الإسكندرية', 'البنك التجاري',
-    'cib', 'qnb', 'بنك الاستثمار', 'بنك التنمية', 'انستاباي', 'instapay', 'ميزة', 'meeza', 'فوري', 'fawry',
-    'فودافون', 'vodafone', 'اتصالات', 'etisalat', 'أورنج', 'اورنج', 'orange', 'we ', 'وي ',
-    'أمازون', 'امازون', 'amazon', 'نون', 'noon', 'فاليو', 'valu', 'باي بال', 'paypal', 'فيزا', 'visa', 'ماستركارد',
-    'وزارة الداخلية', 'الداخلية', 'الشهر العقاري', 'مصلحة الضرائب', 'التموين', 'البريد المصري', 'بريد مصر',
-    'جوجل', 'google', 'واتساب', 'whatsapp', 'انستجرام', 'instagram', 'فيسبوك', 'facebook'
-];
-
-function scamState() {
-    const raw = quizGet(SCAM_KEY, []);
-    return Array.isArray(raw) ? raw.filter((item) => item && typeof item === 'object') : [];
-}
-
-function scamSave(list) {
-    quizSet(SCAM_KEY, list);
-}
-
-function two(n) {
-    return (n < 10 ? '0' : '') + n;
-}
-
-function whenText(ts) {
-    const d = new Date(Number(ts) || Date.now());
-    return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' - ' + two(d.getHours()) + ':' + two(d.getMinutes());
-}
-
-function protectState() {
-    const raw = quizGet(PROTECT_KEY, []);
-    return Array.isArray(raw) ? raw.map(Number) : [];
-}
-
-function renderProtect() {
-    const box = document.getElementById('pr-list');
-    if (!box) return;
-    const done = protectState();
-    box.innerHTML = PROTECT_STEPS.map((item, i) => (
-        '<label class="ck-row' + (done.indexOf(i) > -1 ? ' is-on' : '') + '">' +
-            '<input type="checkbox" data-pr="' + i + '"' + (done.indexOf(i) > -1 ? ' checked' : '') + '>' +
-            '<span>' + esc(item) + '</span>' +
-        '</label>'
-    )).join('');
-    const bar = document.getElementById('pr-bar');
-    const label = document.getElementById('pr-label');
-    const pct = Math.round((done.length / PROTECT_STEPS.length) * 100);
-    if (bar) bar.style.width = pct + '%';
-    if (label) label.textContent = 'خلصت ' + done.length + ' من ' + PROTECT_STEPS.length + ' (' + pct + '%)';
-}
-
-function toggleProtect(index) {
-    const done = protectState();
-    const at = done.indexOf(index);
-    if (at > -1) done.splice(at, 1);
-    else done.push(index);
-    quizSet(PROTECT_KEY, done);
-    renderProtect();
-}
-
-function renderScamLog() {
-    const box = document.getElementById('sc-list');
-    const count = document.getElementById('sc-count');
-    if (!box) return;
-    const list = scamState();
-    if (count) count.textContent = list.length ? 'الأرقام اللي بلّغت عنها: ' + list.length : 'لسه مفيش أرقام مسجلة.';
-    if (!list.length) {
-        box.innerHTML = '<p class="tr-empty">لسه مفيش بلاغات. سجّل أول رقم من الفورم فوق.</p>';
-        return;
-    }
-    box.innerHTML = list.map((item, i) => (
-        '<div class="sc-item">' +
-            '<div class="sc-item-top">' +
-                '<b class="sc-num" dir="ltr">' + esc(item.n || '') + '</b>' +
-                '<span class="sc-type">' + esc(item.t || '') + '</span>' +
-                '<span class="sc-when">' + esc(whenText(item.ts)) + '</span>' +
-            '</div>' +
-            (item.note ? '<p class="sc-note">' + esc(item.note) + '</p>' : '') +
-            '<button class="btn sc-del" type="button" data-sc-del="' + i + '">احذف</button>' +
-        '</div>'
-    )).join('');
-}
-
-function addScamReport() {
-    const numEl = document.getElementById('sc-in');
-    const typeEl = document.getElementById('sc-type');
-    const noteEl = document.getElementById('sc-note');
-    const out = document.getElementById('sc-out');
-    const num = (numEl.value || '').trim();
-    const digits = num.replace(/[^\d]/g, '');
-    if (digits.length < 6) {
-        out.innerHTML = '<p class="tr-bad">اكتب رقم صحيح (6 أرقام على الأقل) قبل ما تسجل.</p>';
-        return;
-    }
-    const list = scamState();
-    list.unshift({ n: num, t: typeEl.value || 'تاني', note: (noteEl.value || '').trim().slice(0, 200), ts: Date.now() });
-    scamSave(list);
-    numEl.value = '';
-    noteEl.value = '';
-    out.innerHTML = '<p class="tr-ok-line">اتسجل على جهازك. تقدر تجهّز شكوى من الزرار اللي تحت.</p>';
-    renderScamLog();
-}
-
-function delScamReport(index) {
-    const list = scamState();
-    if (index < 0 || index >= list.length) return;
-    list.splice(index, 1);
-    scamSave(list);
-    renderScamLog();
-    const out = document.getElementById('sc-out');
-    if (out) out.innerHTML = '<p class="tr-empty">اتحذف من السجل.</p>';
-}
-
-function scamComplaint() {
-    const box = document.getElementById('sc-text');
-    if (!box) return;
-    const list = scamState();
-    if (!list.length) {
-        box.innerHTML = '<p class="tr-empty">سجّل رقم الأول، وبعدها جهّز الشكوى.</p>';
-        return;
-    }
-    const lines = [];
-    lines.push('بلاغ عن أرقام مشبوهة');
-    lines.push('');
-    list.forEach((item, i) => {
-        lines.push((i + 1) + ') الرقم: ' + (item.n || ''));
-        lines.push('   نوع النصب: ' + (item.t || ''));
-        lines.push('   التاريخ: ' + whenText(item.ts));
-        if (item.note) lines.push('   ملاحظة: ' + item.note);
-        lines.push('');
-    });
-    lines.push('محتاج أبلغ الجهات دي:');
-    lines.push('- الإدارة العامة لمكافحة جرائم تقنية المعلومات (وزارة الداخلية): الخط الساخن 108، متاح 24 ساعة. وللطوارئ 122.');
-    lines.push('- لو الموضوع رسايل أو مكالمات على خطك: الجهاز القومي لتنظيم الاتصالات 155، أو منصة الشكاوى complaints.tra.gov.eg');
-    lines.push('- لو حد قال إنه من البنك: كلّم البنك من الرقم اللي على ظهر الكارت أو من تطبيق البنك الرسمي. ولو مردش في 15 يوم عمل، ارفع شكوى للبنك المركزي من موقعه الرسمي cbe.org.eg');
-    lines.push('');
-    lines.push('معايا: لقطات شاشة للرسايل، ووقت المكالمات، وده رقم البلاغ.');
-    box.value = lines.join('\n');
-    box.rows = 14;
-    box.hidden = false;
-    box.focus();
-    box.select();
-}
-
-function spoofCheck() {
-    const numEl = document.getElementById('sp-in');
-    const msgEl = document.getElementById('sp-msg');
-    const out = document.getElementById('sp-out');
-    const numRaw = (numEl.value || '').trim();
-    const msg = (msgEl.value || '').trim();
-    const lower = msg.toLowerCase();
-    const num = numRaw.replace(/[^\d+]/g, '');
-    const plain = num.replace(/^\+/, '');
-    const local = plain.replace(/^0020/, '').replace(/^20/, '');
-    if (!num && !msg) {
-        out.innerHTML = '<p class="tr-empty">اكتب الرقم، ولو معاك نص الرسالة اكتبه كمان — التحليل بيبقى أدق.</p>';
-        return;
-    }
-    const flags = [];
-    const isEgMobile = /^01[0125]\d{8}$/.test(local) || /^1[0125]\d{8}$/.test(local);
-    const isShort = num.length > 0 && num.length <= 6;
-    const isForeign = num.indexOf('+') === 0 && !/^\+20/.test(num);
-
-    if (isShort) {
-        flags.push(['warn', 'ده رقم قصير (' + num.length + ' أرقام). الأرقام القصيرة بتتزور بسهولة، ومتعتبرهاش دليل هوية — اتأكد من الرقم نفسه على موقع الجهة الرسمي.']);
-    }
-    if (isEgMobile) {
-        flags.push(['warn', 'ده رقم موبايل مصري عادي، مش رقم خدمة. البنوك والشركات الرسمية بتكلم من أرقام مختصرة مكتوبة على موقعها الرسمي.']);
-    }
-    if (isForeign) {
-        flags.push(['warn', 'ده رقم دولي. النصب من أرقام دولية شايع جدًا، وخد بالك من أي مكالمة أجنبية بتقول إنها جهة رسمية مصرية.']);
-    }
-
-    const brand = SPOOF_BRANDS.filter((name) => lower.indexOf(name.trim()) > -1)[0];
-    if (brand && (isEgMobile || isForeign || isShort)) {
-        flags.push(['bad', 'النص بيقول إنه من «' + brand.trim() + '» والرقم اللي جاي منه مش رقم خدمة رسمي. ده أشهر أسلوب انتحال اسم جهة.']);
-    } else if (brand) {
-        flags.push(['warn', 'النص فيه اسم «' + brand.trim() + '». اسم الجهة لوحده مش دليل — أي حد يقدر يكتبه.']);
-    }
-
-    const rules = [
-        [/(كود|otp|رمز التحقق|رمز التفعيل|باسورد|كلمة السر|الرقم السري|\bpin\b)/i, 'bad', 'بيطلب كود أو باسورد. مفيش بنك ولا شركة بتطلب كود التحقق أو الباسورد في مكالمة أو رسالة — ده نصب.'],
-        [/(حسابك|حسابك\s+(اتقفل|اتوقف|هيتقفل|معلق)|تم\s+(إيقاف|ايقاف|تعليق|غلق))/i, 'bad', 'بيقول إن حسابك اتقفل أو هيتوقف. ده أسلوب تخويف عشان تستعجل وتديهم بياناتك.'],
-        [/(حوّل|تحويل|مبلغ|فلوس|محفظة|فودافون كاش|انستاباي|instapay)/i, 'bad', 'بيتكلم عن تحويل فلوس. أي طلب تحويل في مكالمة أو رسالة من رقم غريب = نصب.'],
-        [/(الرقم القومي|بطاقتك|بياناتك|كارت|بطاقة|ccv|cvv|تاريخ الانتهاء)/i, 'bad', 'بيطلب بياناتك أو بيانات بطاقتك. مفيش جهة رسمية بتطلب ده على التليفون.'],
-        [/(جوايز|جائزة|جوايز|مكسب|كسبت|اربح|فزت|تعويض)/i, 'warn', 'طعم جوايز أو مكسب. الجوايز الحقيقية مش بتطلب منك تدفع أو تبعت كود.'],
-        [/(https?:\/\/|www\.|\.com|\.net|\.link|\.top|bit\.ly|t\.me)/i, 'warn', 'فيه لينك في الرسالة. متضغطش عليه — افتح موقع الجهة بنفسك من المتصفح.'],
-        [/(فورًا|فورا|حالًا|حالا|آخر فرصة|اخر فرصة|النهارده بس|خلال ساعات)/i, 'warn', 'أسلوب استعجال. النصب بيعتمد على إنك متلحقش تفكر.'],
-        [/(مبروك|اخترناك|تم اختيارك|عميل مميز)/i, 'warn', 'أسلوب «إنت مختار». الشركات مبتختارش ناس بالطريقة دي.']
-    ];
-    rules.forEach((rule) => {
-        if (rule[0].test(msg)) flags.push([rule[1], rule[2]]);
-    });
-
-    const bads = flags.filter((f) => f[0] === 'bad').length;
-    const warns = flags.filter((f) => f[0] === 'warn').length;
-    let verdict = '';
-    let verdictClass = 'lk-ok';
-    if (bads > 0) {
-        verdict = 'تحذير قوي: فيه ' + bads + ' علامة خطيرة — ده شبه مؤكد نصب. متبعتش أي بيانات، ومتحولش أي فلوس.';
-        verdictClass = 'lk-bad';
-    } else if (warns > 0) {
-        verdict = 'فيه ' + warns + ' علامة مشبوهة. خد حذرك، ومتجاوبش على الرقم ده.';
-        verdictClass = 'lk-warn';
-    } else {
-        verdict = 'القواعد المحلية ملقيتش علامات. ده مش معناه إنه آمن — القواعد دي إرشادية بس.';
-    }
-
-    out.innerHTML =
-        '<p class="lk-verdict ' + verdictClass + '">' + esc(verdict) + '</p>' +
-        (flags.length ? '<ul class="lk-flags">' + flags.map((f) => '<li class="lk-' + f[0] + '">' + esc(f[1]) + '</li>').join('') + '</ul>' : '') +
-        '<p class="sc-rule">القاعدة الأساسية: البنك أو الشركة عمرها ما بتطلب كود، ولا باسورد، ولا تحويل فلوس، في مكالمة أو رسالة. لو حصل، اقفل وكلّم الرقم الرسمي بنفسك.</p>' +
-        '<p class="tr-note">التحليل ده محلي بالكود على جهازك — مفيش أي API ولا أي بيانات بتطلع بره.</p>';
-}
-
-function phoneGuardHTML() {
-    return '' +
-        '<section class="ts-card" id="ts-scam">' +
-            '<h3>📝 سجل بلاغات النصب</h3>' +
-            '<p class="ts-sub">سجّل الأرقام اللي بتحتال عليك، وجهّز شكوى جاهزة للجهات الرسمية.</p>' +
-            '<p class="sc-local">🔒 السجل ده على جهازك إنت بس — مش قاعدة بيانات مشتركة، ومحدش غيرك بيشوفه.</p>' +
-            '<div class="ts-row">' +
-                '<input class="ts-input" id="sc-in" type="tel" inputmode="tel" placeholder="رقم النصب" dir="ltr" autocomplete="off">' +
-                '<select class="ts-input" id="sc-type" aria-label="نوع النصب">' +
-                    SCAM_TYPES.map((t) => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('') +
-                '</select>' +
-            '</div>' +
-            '<div class="ts-row">' +
-                '<input class="ts-input" id="sc-note" type="text" placeholder="ملاحظة قصيرة (اختياري)" maxlength="200" autocomplete="off">' +
-                '<button class="btn btn-primary ts-btn" type="button" id="sc-go">سجّل البلاغ</button>' +
-            '</div>' +
-            '<div class="ts-out" id="sc-out"></div>' +
-            '<p class="sc-count" id="sc-count"></p>' +
-            '<div class="sc-list" id="sc-list"></div>' +
-            '<div class="ts-row" style="margin-top:10px">' +
-                '<button class="btn ts-btn" type="button" id="sc-make">جهّز شكوى</button>' +
-                '<button class="btn ts-btn" type="button" id="sc-copy">انسخ النص</button>' +
-            '</div>' +
-            '<textarea class="sc-text" id="sc-text" dir="rtl" readonly hidden></textarea>' +
-            '<div class="tr-tips">' +
-                '<p class="tr-tips-t">الجهات الرسمية في مصر</p>' +
-                '<ul class="bullets">' +
-                    '<li><b>مكافحة جرائم تقنية المعلومات</b> (وزارة الداخلية): الخط الساخن <b dir="ltr">108</b> — متاح 24 ساعة. الطوارئ العامة <b dir="ltr">122</b>.</li>' +
-                    '<li><b>الجهاز القومي لتنظيم الاتصالات</b>: الرقم المختصر <b dir="ltr">155</b> للشكاوى، أو منصة الشكاوى <b dir="ltr">complaints.tra.gov.eg</b>.</li>' +
-                    '<li><b>شكوى على بنك</b>: كلّم البنك الأول من الرقم اللي على ظهر الكارت، ولو مردش في 15 يوم عمل ارفع شكوى للبنك المركزي من <b dir="ltr">cbe.org.eg</b>.</li>' +
-                '</ul>' +
-                '<p class="tr-note">الأرقام دي من المواقع الرسمية (moi.gov.eg و tra.gov.eg). لو أي رقم اتغير، اتأكد من الموقع الرسمي قبل ما تكلم.</p>' +
-            '</div>' +
-        '</section>' +
-
-        '<section class="ts-card" id="ts-spoof">' +
-            '<h3>🎭 رقم بينتحل اسم جهة</h3>' +
-            '<p class="ts-sub">حط الرقم ونص الرسالة (لو معاك) — التحليل بالقواعد المحلية، مفيش أي API.</p>' +
-            '<div class="ts-row">' +
-                '<input class="ts-input" id="sp-in" type="tel" inputmode="tel" placeholder="الرقم اللي اتصل أو بعت" dir="ltr" autocomplete="off">' +
-            '</div>' +
-            '<div class="ts-row">' +
-                '<textarea class="ts-input sc-msg" id="sp-msg" rows="3" placeholder="نص الرسالة أو اللي قاله في المكالمة (اختياري)" autocomplete="off"></textarea>' +
-            '</div>' +
-            '<div class="ts-row">' +
-                '<button class="btn btn-primary ts-btn" type="button" id="sp-go">افحص</button>' +
-            '</div>' +
-            '<div class="ts-out" id="sp-out"></div>' +
-        '</section>' +
-
-        '<section class="ts-card" id="ts-protect">' +
-            '<h3>🛡️ احمي رقمك</h3>' +
-            '<p class="ts-sub">8 خطوات عملية. علّم اللي خلصته، وحالتك بتتحفظ على جهازك.</p>' +
-            '<div class="ck-bar"><i id="pr-bar"></i></div>' +
-            '<p class="ck-label" id="pr-label"></p>' +
-            '<div class="ck-list" id="pr-list"></div>' +
-        '</section>';
-}
-
-function initPhoneGuard() {
-    const log = document.getElementById('sc-list');
-    if (!log) return;
-
-    document.getElementById('sc-go').addEventListener('click', addScamReport);
-    document.getElementById('sc-make').addEventListener('click', scamComplaint);
-    document.getElementById('sc-copy').addEventListener('click', () => {
-        const box = document.getElementById('sc-text');
-        if (!box || box.hidden || !box.value) {
-            scamComplaint();
-        }
-        const area = document.getElementById('sc-text');
-        if (!area || !area.value) return;
-        const out = document.getElementById('sc-out');
-        try {
-            area.select();
-            document.execCommand('copy');
-            if (out) out.innerHTML = '<p class="tr-ok-line">اتنسخ. الصقه في أي مكان تبعته منه.</p>';
-        } catch (error) {
-            if (out) out.innerHTML = '<p class="tr-empty">النسخ مش متاح — علّم على النص وانسخه بإيدك.</p>';
-        }
-    });
-    log.addEventListener('click', (event) => {
-        const btn = event.target.closest('[data-sc-del]');
-        if (btn) delScamReport(Number(btn.dataset.scDel));
-    });
-
-    document.getElementById('sp-go').addEventListener('click', spoofCheck);
-    document.getElementById('sp-msg').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) spoofCheck();
-    });
-
-    document.getElementById('pr-list').addEventListener('change', (event) => {
-        const hit = event.target.closest('[data-pr]');
-        if (hit) toggleProtect(Number(hit.dataset.pr));
-    });
-
-    renderScamLog();
-    renderProtect();
-}
