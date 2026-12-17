@@ -13,9 +13,11 @@ on:
       - ".github/workflows/cv-bot.yml"
 
 # تشغيل واحد بس في نفس الوقت (البوت ماينفعش يشتغل نسختين)
+# جلسات المحادثة في الذاكرة (ConversationHandler): ممنوع نلغي التشغيلة الشغالة
+# عشان محادثة أي مستخدم في نصها متتقطعش. التشغيلة اللي بعدها بتستنى في الطابور.
 concurrency:
   group: cv-bot
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
