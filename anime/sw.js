@@ -1,8 +1,8 @@
 /* كاش الأنمي — زوّد الرقم مع كل نشر */
-const CACHE = 'anime-v1';
+const CACHE = 'anime-v2';
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './data.js', './manifest.webmanifest',
-  './media/bg.mp4', './media/bg-poster.jpg',
+  './media/bg.mp4', './media/bg-poster.jpg', './media/ambient.ogg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
 ];
 

@@ -121,6 +121,7 @@ html[data-theme="light"] .top{background:linear-gradient(180deg, rgba(246,241,25
   background:var(--panel); border:1px solid var(--line);
 }
 .chip:active{transform:scale(.96)}
+.chip.is-on{background:linear-gradient(135deg,var(--pink),var(--violet)); color:#fff; border-color:transparent}
 
 .view{padding:16px; max-width:1100px; margin:0 auto}
 .hero{padding:18px 4px 10px}

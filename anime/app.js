@@ -2,7 +2,7 @@
 const PASSCODE = '2026';   // ← الباسورد من هنا
 const LS = {
   lang: 'anime:lang', theme: 'anime:theme', fav: 'anime:fav', later: 'anime:later',
-  watched: 'anime:watched', unlocked: 'anime:unlocked'
+  watched: 'anime:watched', unlocked: 'anime:unlocked', music: 'anime:music'
 };
 
 const T = {
@@ -20,7 +20,8 @@ const T = {
     favAdd: 'ضيف للمفضلة', favDel: 'شيل من المفضلة', laterAdd: 'هشوفه بعدين', laterDel: 'شيل من بعدين',
     epWatched: 'شوفت', epNot: 'شوفت الحلقة', minutes: '≈ 24 دقيقة',
     progressBar: 'اتفرجت {a} من {b}', trailerNote: 'تريلر رسمي من يوتيوب — محتاج نت',
-    langBtn: 'EN', total: 'إجمالي', filterAll: 'الكل'
+    langBtn: 'EN', total: 'إجمالي', filterAll: 'الكل',
+    musicOn: 'الموسيقى شغالة — دوس توقفها', musicOff: 'شغّل الموسيقى'
   },
   en: {
     lockSub: 'Your private library — enter the passcode',
@@ -36,7 +37,8 @@ const T = {
     favAdd: 'Add to favorites', favDel: 'Remove favorite', laterAdd: 'Watch later', laterDel: 'Remove from later',
     epWatched: 'Watched', epNot: 'Mark watched', minutes: '≈ 24 min',
     progressBar: '{a} of {b} watched', trailerNote: 'Official trailer on YouTube — needs internet',
-    langBtn: 'ع', total: 'Total', filterAll: 'All'
+    langBtn: 'ع', total: 'Total', filterAll: 'All',
+    musicOn: 'Music is on — tap to stop', musicOff: 'Play background music'
   }
 };
 
@@ -99,6 +101,7 @@ function applyLang() {
   $('#title-later').textContent = t('later');
   $('#title-progress').textContent = t('progress');
   $('#btn-lang').textContent = t('langBtn');
+  paintMusic();
   $('#grid-empty').textContent = t('emptySearch');
   $('#empty-fav').textContent = t('emptyFav');
   $('#empty-later').textContent = t('emptyLater');
@@ -277,6 +280,35 @@ function showView(name) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+/* ==================== الموسيقى ==================== */
+const MUSIC_VOLUME = 0.35;
+let musicOn = localStorage.getItem(LS.music) === '1';
+
+function paintMusic() {
+  const b = $('#btn-music');
+  if (!b) return;
+  b.textContent = musicOn ? '♫' : '♪';
+  b.classList.toggle('is-on', musicOn);
+  b.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+  b.title = musicOn ? t('musicOn') : t('musicOff');
+}
+
+function playMusic() {
+  const m = $('#bg-music');
+  if (!m) return;
+  m.volume = MUSIC_VOLUME;
+  const p = m.play();
+  if (p && p.catch) p.catch(() => {});
+}
+
+function setMusic(on) {
+  musicOn = on;
+  localStorage.setItem(LS.music, on ? '1' : '0');
+  const m = $('#bg-music');
+  if (on) playMusic(); else if (m) m.pause();
+  paintMusic();
+}
+
 /* ==================== القفل ==================== */
 let entry = '';
 function paintDots() {
@@ -287,7 +319,10 @@ function tryUnlock() {
     $('#lock-msg').textContent = t('lockRight');
     sessionStorage.setItem(LS.unlocked, '1');
     $('#lock').classList.add('is-open');
-    setTimeout(() => { $('#lock').hidden = true; $('#app').hidden = false; startBg(); }, 420);
+    setTimeout(() => {
+      $('#lock').hidden = true; $('#app').hidden = false; startBg();
+      if (musicOn) playMusic();
+    }, 420);
   } else {
     $('#lock-msg').textContent = t('lockWrong');
     $('#lock').classList.add('shake');
@@ -321,13 +356,20 @@ function startBg() {
   const p = v.play();
   if (p && p.catch) p.catch(() => { v.hidden = true; poster.hidden = false; });
   document.addEventListener('visibilitychange', () => {
-    if (!bgStarted) return;
-    if (document.hidden) v.pause(); else v.play().catch(() => {});
+    const m = $('#bg-music');
+    if (document.hidden) {
+      v.pause();
+      if (m) m.pause();
+    } else {
+      v.play().catch(() => {});
+      if (musicOn && m) playMusic();
+    }
   });
 }
 
 /* ==================== ربط الأحداث ==================== */
 function bindApp() {
+  $('#btn-music').addEventListener('click', () => setMusic(!musicOn));
   $('#btn-lang').addEventListener('click', () => {
     state.lang = state.lang === 'ar' ? 'en' : 'ar';
     localStorage.setItem(LS.lang, state.lang);
@@ -414,10 +456,12 @@ function boot() {
   bindLock();
   bindApp();
   applyLang();
+  paintMusic();
   if (sessionStorage.getItem(LS.unlocked) === '1') {
     $('#lock').hidden = true;
     $('#app').hidden = false;
     startBg();
+    if (musicOn) playMusic();
   }
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
