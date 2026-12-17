@@ -314,3 +314,190 @@ html[data-theme="light"] .bnav{background:rgba(246,241,251,.92)}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
 }
+
+/* ==================== منصة: إضافات ==================== */
+.top{gap:12px; flex-wrap:wrap}
+.top-search{flex:1 1 220px; min-width:140px}
+.top-search input{
+  width:100%; padding:10px 14px; border-radius:12px; font-size:13.5px; color:var(--txt);
+  background:var(--panel); border:1px solid var(--line); outline:none;
+}
+.top-search input:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255,45,149,.16)}
+.top-actions{display:flex; gap:6px; flex-wrap:wrap}
+.chip em{font-style:normal; font-size:12px}
+@media (max-width:640px){
+  .top-actions .chip em{display:none}
+  .top-actions .chip{padding:9px 10px}
+  .brand-txt{font-size:15px}
+}
+
+/* سايدبار */
+.sidebar{
+  position:fixed; top:0; inset-inline-start:0; z-index:70; width:min(300px,86vw); height:100dvh;
+  padding:16px; overflow-y:auto; background:rgba(10,1,16,.97); backdrop-filter:blur(18px);
+  border-inline-end:1px solid var(--line); display:flex; flex-direction:column; gap:4px;
+}
+html[data-theme="light"] .sidebar{background:rgba(248,243,253,.98)}
+.sidebar-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px}
+.sidebar-head strong{font-size:16px}
+.sidebar a{
+  display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:12px;
+  color:var(--txt); text-decoration:none; font-size:14px; font-weight:700;
+}
+.sidebar a:active{background:rgba(255,45,149,.14)}
+.sidebar-sep{height:1px; background:var(--line); margin:8px 0}
+.scrim{position:fixed; inset:0; z-index:65; background:rgba(3,0,6,.6); backdrop-filter:blur(2px)}
+
+/* هيرو */
+.hero-actions{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px}
+
+/* كمّل من حيث وقفت */
+.continue{margin:16px 0 4px}
+.continue h3{margin:0 0 10px; font-size:17px}
+.continue-list{display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; overscroll-behavior:none}
+.cont-item{
+  flex:0 0 auto; width:250px; display:flex; gap:10px; align-items:center; text-align:start;
+  padding:10px; border-radius:16px; background:var(--panel); border:1px solid var(--line); color:var(--txt);
+}
+.cont-cover{
+  flex:0 0 46px; height:60px; border-radius:12px; display:grid; place-items:center;
+  font-weight:900; color:#fff; background:linear-gradient(160deg,var(--c1),var(--c2));
+}
+.cont-main{flex:1; min-width:0}
+.cont-main b{display:block; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cont-main small{display:block; color:var(--dim2); font-size:11.5px; margin:2px 0 6px}
+.cont-bar{display:block; height:5px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden}
+.cont-bar i{display:block; height:100%; background:linear-gradient(90deg,var(--pink),var(--cyan))}
+
+/* أقسام الرئيسية */
+.sec-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 8px; flex-wrap:wrap}
+.sec-head h3{margin:0; font-size:18px}
+.tabs{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; overscroll-behavior:none}
+.tabs button{
+  white-space:nowrap; padding:8px 12px; border-radius:999px; font-size:12px; font-weight:700;
+  background:var(--panel); border:1px solid var(--line); color:var(--dim);
+}
+.tabs button.on{background:linear-gradient(135deg,var(--pink),var(--violet)); color:#fff; border-color:transparent}
+.row{display:flex; gap:12px; overflow-x:auto; padding:4px 0 10px; overscroll-behavior:none; scroll-snap-type:x mandatory}
+.row .card{flex:0 0 170px; scroll-snap-align:start}
+.row.small .card{flex:0 0 140px}
+.view-toggle{display:flex; gap:6px}
+.view-toggle button{padding:8px 11px; border-radius:10px; background:var(--panel); border:1px solid var(--line); color:var(--dim)}
+.view-toggle button.on{background:linear-gradient(135deg,var(--pink),var(--violet)); color:#fff; border-color:transparent}
+
+/* فلاتر */
+.filters{display:flex; gap:8px; overflow-x:auto; padding:6px 0 10px; overscroll-behavior:none}
+.fld{display:flex; flex-direction:column; gap:4px; flex:0 0 auto}
+.fld span{font-size:11px; color:var(--dim2)}
+.fld select{
+  padding:9px 10px; border-radius:11px; font-size:12.5px; font-weight:700; color:var(--txt);
+  background:var(--panel); border:1px solid var(--line); outline:none;
+}
+
+/* كارت: تقييم ومشاركة */
+.cover-rating{
+  position:absolute; top:10px; inset-inline-end:10px; z-index:3; padding:4px 8px; border-radius:999px;
+  font-size:11.5px; font-weight:900; color:#fff; background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.28);
+}
+.card-share{
+  display:block; width:100%; padding:9px; font-size:11.5px; font-weight:800; color:var(--dim);
+  background:rgba(255,255,255,.03); border-top:1px solid rgba(255,255,255,.06);
+}
+.card-share:active{background:rgba(255,45,149,.16); color:#fff}
+.grid.rows{grid-template-columns:1fr}
+.grid.rows .card{display:flex; align-items:center; gap:12px; padding:10px}
+.grid.rows .cover{flex:0 0 84px; width:84px; aspect-ratio:1; border-radius:14px; padding:6px}
+.grid.rows .cover-initial{font-size:30px}
+.grid.rows .cover-body{display:none}
+.grid.rows .card-meta{flex:1; padding:0; background:none}
+.grid.rows .card-bar{display:none}
+.grid.rows .card-share{width:auto; border:1px solid var(--line); border-radius:10px; padding:8px 10px}
+
+/* قائمة قوائمي */
+.menu{
+  position:absolute; z-index:80; min-width:180px; padding:6px; border-radius:14px;
+  background:rgba(14,2,22,.98); border:1px solid var(--line); box-shadow:var(--shadow); display:flex; flex-direction:column;
+}
+.menu button{text-align:start; padding:11px 12px; border-radius:10px; font-size:13.5px; font-weight:700; color:var(--txt)}
+.menu button:active{background:rgba(255,45,149,.16)}
+
+/* توست */
+.toast{
+  position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(14px); z-index:90;
+  padding:11px 16px; border-radius:14px; font-size:13px; font-weight:800; color:#fff;
+  background:linear-gradient(135deg,var(--pink),var(--violet)); opacity:0; pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease; max-width:86vw; text-align:center;
+}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+
+/* زرار الزائر + الفوتر */
+.guest-btn{
+  margin-top:12px; padding:11px 16px; border-radius:14px; font-size:13.5px; font-weight:800;
+  color:#fff; background:rgba(255,255,255,.08); border:1px solid rgba(255,45,149,.5);
+}
+.guest-btn:active{background:rgba(255,45,149,.22)}
+.foot{padding:26px 16px 110px; text-align:center; max-width:1100px; margin:0 auto}
+.foot-rights{margin:14px 0 4px; font-size:12.5px; color:var(--dim2)}
+.foot-note{margin:0; font-size:11.5px; color:var(--dim2); line-height:1.7}
+
+/* ==================== صفحات ثابتة ==================== */
+body.page{background:radial-gradient(90% 60% at 50% 0%, rgba(255,45,149,.16), transparent 60%), var(--bg); color:var(--txt)}
+.page-wrap{max-width:760px; margin:0 auto; padding:28px 18px 60px; line-height:1.9}
+.page-wrap h1{font-size:28px; margin:14px 0 12px}
+.page-wrap h2{font-size:19px; margin:22px 0 8px; color:var(--pink)}
+.page-wrap p,.page-wrap li{font-size:14.5px; color:var(--dim)}
+.page-wrap a{color:var(--pink)}
+.page-wrap ul{padding-inline-start:20px}
+.page-wrap .back{display:inline-block; padding:9px 14px; border-radius:12px; font-size:13px; font-weight:700;
+  background:var(--panel); border:1px solid var(--line); color:var(--txt); text-decoration:none}
+
+/* ==================== إضافات المنصة: نجوم/يومي/أقسام/إنجازات ==================== */
+.cover-new{
+  position:absolute; top:10px; inset-inline-start:10px; z-index:3; padding:4px 9px; border-radius:999px;
+  font-size:11px; font-weight:900; color:#0a0110; background:#22ff88;
+}
+.stars-mini{display:flex; justify-content:center; gap:2px; padding:6px 0 4px; font-size:13px; color:rgba(255,255,255,.25)}
+.stars-mini .star{color:rgba(255,255,255,.22)}
+.stars-mini .star.on{color:#ffd166}
+.stars-row{display:flex; align-items:center; gap:10px; margin:12px 0 4px; flex-wrap:wrap}
+.stars{display:inline-flex; gap:4px}
+.stars .star{font-size:24px; line-height:1; color:rgba(255,255,255,.22); background:none; border:0; padding:0}
+.stars .star.on{color:#ffd166; text-shadow:0 0 12px rgba(255,209,102,.6)}
+.stars-hint{font-size:12px; color:var(--dim2)}
+
+.daily{margin:14px 0 6px}
+.daily-tag{display:inline-block; margin-bottom:8px; padding:5px 11px; border-radius:999px; font-size:11.5px;
+  font-weight:800; color:#fff; background:linear-gradient(135deg,var(--pink),var(--violet))}
+.daily-card{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:start; padding:12px;
+  border-radius:18px; color:var(--txt); background:var(--panel); border:1px solid var(--line);
+}
+.daily-cover{
+  flex:0 0 56px; height:72px; border-radius:14px; display:grid; place-items:center; font-size:24px; font-weight:900;
+  color:#fff; background:linear-gradient(160deg,var(--c1),var(--c2));
+}
+.daily-main{flex:1; min-width:0}
+.daily-main b{display:block; font-size:15px}
+.daily-main small{display:block; color:var(--dim2); font-size:12px; margin-top:3px}
+.daily-go{font-size:26px; color:var(--pink)}
+.newstrip h3{margin:18px 0 8px; font-size:17px}
+
+.sections-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-top:12px}
+.sec-card{
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:4px;
+  min-height:96px; padding:14px; border-radius:18px; color:#fff; text-align:start;
+  background:linear-gradient(150deg,var(--c1),var(--c2)); border:1px solid rgba(255,255,255,.14);
+  box-shadow:var(--shadow);
+}
+.sec-card b{font-size:16px}
+.sec-card small{font-size:12px; opacity:.85}
+
+.stats-panel{margin-top:12px}
+.stats-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin:8px 0 14px}
+.badges-h{margin:6px 0 10px !important; font-size:15px !important}
+.badges{display:flex; flex-wrap:wrap; gap:8px}
+.badge{
+  padding:8px 12px; border-radius:999px; font-size:12px; font-weight:800;
+  background:rgba(255,255,255,.05); border:1px solid var(--line); color:var(--dim2); opacity:.55;
+}
+.badge.on{opacity:1; color:#fff; border-color:rgba(34,255,136,.6); background:rgba(34,255,136,.12)}
