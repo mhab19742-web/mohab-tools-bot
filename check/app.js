@@ -360,10 +360,10 @@
       var carrier = null;
       if (type === "MOBILE" || type === "FIXED_LINE_OR_MOBILE") carrier = egCarrier(national);
       if (carrier) {
-        rows.push([t("rNet"), carrier.name + " — " + carrier.prefix, { hi: true }]);
+        rows.push([t("rNet"), carrier.name + " · " + carrier.prefix, { hi: true }]);
       } else if (type === "FIXED_LINE") {
         var area = national.charAt(0) === "2" ? "02" : national.slice(0, 2);
-        rows.push([t("rNet"), t("tFIXED_LINE") + " — " + area, { hi: true }]);
+        rows.push([t("rNet"), t("tFIXED_LINE") + " · " + area, { hi: true }]);
       } else {
         rows.push([t("rNet"), t("unknown")]);
       }

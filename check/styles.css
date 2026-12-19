@@ -296,7 +296,7 @@ input[type="tel"]::placeholder { color: #6d5760; letter-spacing: 1px; }
   margin: 0; font-size: 0.9rem; font-weight: 700; text-align: end;
   word-break: break-word;
 }
-.rows dd.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; unicode-bidi: plaintext; }
+.rows dd.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; unicode-bidi: isolate; }
 .rows dd.hi { color: var(--red-soft); }
 
 .btn.copy {
