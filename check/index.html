@@ -24,7 +24,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=8">
+<link rel="stylesheet" href="./styles.css?v=9">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -112,7 +112,15 @@
       <h2 data-i18n="profTitle">صورة بروفايل جاهزة</h2>
       <span class="chip">500×500</span>
     </div>
-    <div class="prof-grid" id="profGrid"></div>
+    <figure class="prof-feature">
+      <img id="profImg" alt="" width="500" height="500" decoding="async">
+      <figcaption id="profCap" class="prof-cap"></figcaption>
+    </figure>
+    <div class="prof-actions">
+      <a id="profDl" class="btn prof-dl" data-i18n="profDl">نزّل الصورة</a>
+      <button id="profSh" class="btn prof-sh" type="button" data-i18n="profShare">شارك</button>
+      <button id="profNext" class="btn prof-next" type="button" data-i18n="profNext">صورة تانية</button>
+    </div>
   </section>
 
   <section class="card history" id="historyCard" hidden>
@@ -162,7 +170,7 @@
   <span>مهاب الجوكࢪ</span>
 </footer>
 
-<script src="./vendor/libphonenumber-js.max.js?v=8"></script>
-<script src="./app.js?v=8"></script>
+<script src="./vendor/libphonenumber-js.max.js?v=9"></script>
+<script src="./app.js?v=9"></script>
 </body>
 </html>

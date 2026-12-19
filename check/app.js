@@ -81,12 +81,21 @@
         "الرقم اتكسّر في النص، جرّب تاني"
       ],
       profTitle: "صورة بروفايل جاهزة",
-      prof1: "بإطار متوهج",
-      prof2: "إضاءة حمراء",
-      prof3: "بنجمة الجوكر",
-      prof4: "بدون إطار",
+      prof1: "تدرّج أحمر",
+      prof2: "أزرق سماوي",
+      prof3: "بنفسجي",
+      prof4: "أخضر",
+      prof5: "إضاءة قوية",
+      prof6: "تعتيم دارك",
+      prof7: "إطار متوهج وشبكة",
+      prof8: "إطار رفيع",
+      prof9: "نجمة الجوكر",
+      prof10: "MJ في الركن",
+      prof11: "أبيض وأسود",
+      prof12: "قصّة قريبة",
       profDl: "نزّل الصورة",
       profShare: "شارك",
+      profNext: "صورة تانية",
       histTitle: "آخر ١٠ فحوصات",
       histClear: "امسح السجل",
       histEmpty: "لسه مفيش فحوصات.",
@@ -180,13 +189,22 @@
         "That number took a wrong turn",
         "It broke in the middle, try again"
       ],
-      profTitle: "Ready profile pictures",
-      prof1: "Glowing frame",
-      prof2: "Red light",
-      prof3: "Joker star",
-      prof4: "No frame",
+      profTitle: "Ready profile picture",
+      prof1: "Red gradient",
+      prof2: "Sky blue",
+      prof3: "Purple",
+      prof4: "Green",
+      prof5: "Strong light",
+      prof6: "Dark dim",
+      prof7: "Glowing frame and grid",
+      prof8: "Thin frame",
+      prof9: "Joker star",
+      prof10: "MJ in the corner",
+      prof11: "Black and white",
+      prof12: "Close crop",
       profDl: "Download",
       profShare: "Share",
+      profNext: "Another picture",
       histTitle: "Last 10 checks",
       histClear: "Clear history",
       histEmpty: "No checks yet.",
@@ -304,7 +322,11 @@
   var cardBtn = $("cardBtn");
   var cardNoteEl = $("cardNote");
   var profilesCard = $("profilesCard");
-  var profGrid = $("profGrid");
+  var profImg = $("profImg");
+  var profCap = $("profCap");
+  var profDl = $("profDl");
+  var profSh = $("profSh");
+  var profNext = $("profNext");
   var histCard = $("historyCard");
   var histList = $("histList");
   var histClear = $("clearHist");
@@ -446,6 +468,7 @@
 
     cardBtn.hidden = !(kind === "ok" || kind === "bad");
     profilesCard.hidden = kind !== "ok";
+    if (kind === "ok" && intlCopy) profileForNumber(intlCopy);
     cardNoteEl.hidden = true;
     cardNoteEl.textContent = "";
     copyNoteEl.hidden = true;
@@ -489,66 +512,50 @@
   }
 
   /* ---------- profile pictures ---------- */
-  var PROFILES = [
-    { file: "assets/profile-1-frame.jpg", key: "prof1" },
-    { file: "assets/profile-2-red.jpg", key: "prof2" },
-    { file: "assets/profile-3-star.jpg", key: "prof3" },
-    { file: "assets/profile-4-plain.jpg", key: "prof4" }
-  ];
-  var profBuilt = false;
-
-  function buildProfiles() {
-    if (profBuilt) return;
-    profBuilt = true;
-    for (var i = 0; i < PROFILES.length; i++) {
-      (function (item) {
-        var fig = document.createElement("figure");
-        fig.className = "prof-item";
-
-        var img = document.createElement("img");
-        img.src = item.file;
-        img.alt = t("profTitle") + " · " + t(item.key);
-        img.width = 500;
-        img.height = 500;
-        img.loading = "lazy";
-        img.decoding = "async";
-
-        var cap = document.createElement("figcaption");
-        cap.className = "prof-cap";
-        cap.setAttribute("data-prof-key", item.key);
-        cap.textContent = t(item.key);
-
-        var actions = document.createElement("div");
-        actions.className = "prof-actions";
-
-        var dl = document.createElement("a");
-        dl.className = "btn prof-dl";
-        dl.href = item.file;
-        dl.setAttribute("download", "mohab-joker-" + item.file.split("/").pop());
-        dl.setAttribute("data-i18n", "profDl");
-        dl.textContent = t("profDl");
-
-        actions.appendChild(dl);
-
-        if (navigator.share && navigator.canShare) {
-          var sh = document.createElement("button");
-          sh.type = "button";
-          sh.className = "btn prof-sh";
-          sh.setAttribute("data-i18n", "profShare");
-          sh.textContent = t("profShare");
-          sh.addEventListener("click", function () { shareProfile(item.file); });
-          actions.appendChild(sh);
-        }
-
-        fig.appendChild(img);
-        fig.appendChild(cap);
-        fig.appendChild(actions);
-        profGrid.appendChild(fig);
-      })(PROFILES[i]);
-    }
+  var PROFILES = [];
+  for (var pi = 1; pi <= 12; pi++) {
+    var pnum = (pi < 10 ? "0" : "") + pi;
+    PROFILES.push({ file: "assets/profile-" + pnum + ".jpg", key: "prof" + pi });
   }
 
-  function shareProfile(src) {
+  var profIndex = 0;
+  var profBase = 0;
+
+  function hashIndex(str, mod) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) % mod;
+  }
+
+  function renderProfile() {
+    var item = PROFILES[profIndex];
+    if (!item) return;
+    var name = "mohab-joker-" + item.file.split("/").pop();
+    profImg.src = item.file;
+    profImg.alt = t("profTitle") + " · " + t(item.key);
+    profCap.textContent = t(item.key);
+    profDl.href = item.file;
+    profDl.setAttribute("download", name);
+  }
+
+  function profileForNumber(intl) {
+    profBase = hashIndex(intl || "", PROFILES.length);
+    profIndex = profBase;
+    renderProfile();
+  }
+
+  function nextProfile() {
+    profIndex = (profIndex + 1) % PROFILES.length;
+    renderProfile();
+  }
+
+  function shareProfile() {
+    var item = PROFILES[profIndex];
+    if (!item) return;
+    var src = item.file;
     var name = "mohab-joker-" + src.split("/").pop();
     var fallback = function () {
       var a = document.createElement("a");
@@ -562,7 +569,7 @@
     fetch(src).then(function (r) { return r.blob(); }).then(function (blob) {
       var file = null;
       try { file = new File([blob], name, { type: blob.type || "image/jpeg" }); } catch (e) { file = null; }
-      if (file && navigator.canShare({ files: [file] })) {
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
         navigator.share({ files: [file], title: t("profTitle") }).catch(function () {});
       } else {
         fallback();
@@ -956,10 +963,7 @@
       var pk = phNodes[j].getAttribute("data-i18n-ph");
       if (T[lang][pk]) phNodes[j].setAttribute("placeholder", T[lang][pk]);
     }
-    var caps = document.querySelectorAll("[data-prof-key]");
-    for (var c = 0; c < caps.length; c++) {
-      caps[c].textContent = t(caps[c].getAttribute("data-prof-key"));
-    }
+    renderProfile();
     langBtn.textContent = lang === "ar" ? "EN" : "ع";
     fillCountries();
     renderHist();
@@ -986,6 +990,9 @@
   cardBtn.addEventListener("click", makeCard);
   langBtn.addEventListener("click", function () { applyLang(lang === "ar" ? "en" : "ar"); });
 
+  profNext.addEventListener("click", nextProfile);
+  profSh.addEventListener("click", shareProfile);
+
   histClear.addEventListener("click", function () {
     saveHist([]);
     renderHist();
@@ -1010,7 +1017,6 @@
   }
 
   /* ---------- boot ---------- */
-  buildProfiles();
   applyLang(lang);
 
   if ("serviceWorker" in navigator) {
