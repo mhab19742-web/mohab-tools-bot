@@ -1003,6 +1003,12 @@
   cardBtn.addEventListener("click", makeCard);
   langBtn.addEventListener("click", function () { applyLang(lang === "ar" ? "en" : "ar"); });
 
+  if (profVid) {
+    profVid.addEventListener("click", function () {
+      var pp = profVid.play();
+      if (pp && pp.catch) pp.catch(function () {});
+    });
+  }
   profNext.addEventListener("click", nextProfile);
   profSh.addEventListener("click", shareProfile);
 
