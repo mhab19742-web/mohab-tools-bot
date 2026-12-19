@@ -3,10 +3,10 @@ var CACHE = "check-v1";
 var ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=1",
+  "./app.js?v=1",
   "./manifest.webmanifest",
-  "./vendor/libphonenumber-js.max.js",
+  "./vendor/libphonenumber-js.max.js?v=1",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png"
