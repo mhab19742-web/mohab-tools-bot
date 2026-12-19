@@ -299,13 +299,38 @@ input[type="tel"]::placeholder { color: #6d5760; letter-spacing: 1px; }
 .rows dd.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; unicode-bidi: isolate; }
 .rows dd.hi { color: var(--red-soft); }
 
+.res-actions {
+  display: flex; gap: 10px; margin-top: 14px;
+}
+.res-actions .btn { flex: 1 1 0; text-align: center; }
+
 .btn.copy {
-  width: 100%; margin-top: 14px;
   color: var(--red-soft);
   background: rgba(255, 43, 77, 0.09);
   border: 1px solid var(--line);
+  padding: 13px 10px;
+  font-size: 0.86rem;
 }
 .btn.copy:active { background: rgba(255, 43, 77, 0.2); }
+
+.btn.wa {
+  color: #9df5c4;
+  background: rgba(37, 211, 102, 0.1);
+  border: 1px solid rgba(37, 211, 102, 0.38);
+  padding: 13px 10px;
+  font-size: 0.86rem;
+  text-decoration: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn.wa:active { background: rgba(37, 211, 102, 0.2); }
+
+.wa-note {
+  margin: 9px 0 0;
+  font-size: 0.73rem;
+  color: var(--muted);
+  text-align: center;
+}
+.wa-note[hidden] { display: none; }
 
 .copy-note { margin: 8px 0 0; font-size: 0.74rem; color: var(--ok); text-align: center; }
 .copy-note[hidden] { display: none; }

@@ -24,7 +24,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=1">
+<link rel="stylesheet" href="./styles.css?v=2">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -97,7 +97,11 @@
     <p id="joke" class="joke"></p>
     <p id="resReason" class="res-reason"></p>
     <dl id="resRows" class="rows"></dl>
-    <button id="copyBtn" class="btn copy" type="button" hidden data-i18n="copyBtn">انسخ الرقم بصيغة دولية</button>
+    <div class="res-actions">
+      <button id="copyBtn" class="btn copy" type="button" hidden data-i18n="copyBtn">انسخ الرقم بصيغة دولية</button>
+      <a id="waBtn" class="btn wa" hidden target="_blank" rel="noopener noreferrer" data-i18n="waBtn">افتح على واتساب</a>
+    </div>
+    <p id="waNote" class="wa-note" hidden data-i18n="waNote">واتساب هو اللي هيقولك لو الرقم مش متسجل.</p>
     <p id="copyNote" class="copy-note" hidden></p>
   </section>
 
@@ -107,7 +111,7 @@
       <span class="chip" data-i18n="localChip">محلي بالكامل</span>
     </div>
     <ul class="about-list">
-      <li data-i18n="a1">كل الفحص بيحصل جوه المتصفح على جهازك. مفيش أي رقم بيتبعت لأي سيرفر أو خدمة تانية.</li>
+      <li data-i18n="a1">كل الفحص بيحصل جوه المتصفح على جهازك. التطبيق نفسه مابيبعتش أي رقم لأي سيرفر؛ بس لو دوست «افتح على واتساب» الرقم بيدخل في لينك wa.me اللي انت اللي بتفتحه بنفسك.</li>
       <li data-i18n="a2">مفيش تخزين لأرقام، ومفيش تبليغ عن أرقام، ومفيش إشعارات بتتبعت لحد.</li>
       <li data-i18n="a3">المكتبة اللي بتفك الأرقام (libphonenumber-js) موجودة جوه الصفحة نفسها، مش بتتحمّل من الإنترنت وقت الفحص.</li>
       <li data-i18n="a4">«صحيح» معناها إن الرقم مطابق لخطة الترقيم الدولية للبلد. مش معناها إن الرقم متوثق ولا إنه لصاحبه الحالي. مفيش هنا أي توثيق.</li>
@@ -124,7 +128,7 @@
   <span>مهاب الجوكࢪ</span>
 </footer>
 
-<script src="./vendor/libphonenumber-js.max.js?v=1"></script>
-<script src="./app.js?v=1"></script>
+<script src="./vendor/libphonenumber-js.max.js?v=2"></script>
+<script src="./app.js?v=2"></script>
 </body>
 </html>

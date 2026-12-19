@@ -22,7 +22,7 @@
       examplesLabel: "جرّب:",
       aboutTitle: "عن التطبيق",
       localChip: "محلي بالكامل",
-      a1: "كل الفحص بيحصل جوه المتصفح على جهازك. مفيش أي رقم بيتبعت لأي سيرفر أو خدمة تانية.",
+      a1: "كل الفحص بيحصل جوه المتصفح على جهازك. التطبيق نفسه مابيبعتش أي رقم لأي سيرفر؛ بس لو دوست «افتح على واتساب» الرقم بيدخل في لينك wa.me اللي انت اللي بتفتحه بنفسك.",
       a2: "مفيش تخزين لأرقام، ومفيش تبليغ عن أرقام، ومفيش إشعارات بتتبعت لحد.",
       a3: "المكتبة اللي بتفك الأرقام (libphonenumber-js) موجودة جوه الصفحة نفسها، مش بتتحمّل من الإنترنت وقت الفحص.",
       a4: "«صحيح» معناها إن الرقم مطابق لخطة الترقيم الدولية للبلد. مش معناها إن الرقم متوثق ولا إنه لصاحبه الحالي. مفيش هنا أي توثيق.",
@@ -31,6 +31,8 @@
       a7: "اللي بيتحفظ في المتصفح هو اختيار اللغة بس.",
       updated: "آخر تحديث: 19 ديسمبر 2026",
       copyBtn: "انسخ الرقم بصيغة دولية",
+      waBtn: "افتح على واتساب",
+      waNote: "واتساب هو اللي هيقولك لو الرقم مش متسجل.",
       copied: "اتنسخ ✓",
       copyFail: "النسخ مش شغال هنا، انسخ الرقم من فوق.",
       autoCountry: "تلقائي · حسب كود +",
@@ -93,7 +95,7 @@
       examplesLabel: "Try:",
       aboutTitle: "About",
       localChip: "Fully local",
-      a1: "All checks run inside your browser, on your device. No number is sent to any server or third-party service.",
+      a1: "All checks run inside your browser, on your device. The app itself never sends a number anywhere; if you tap \"Open in WhatsApp\" the number goes into a wa.me link that you open yourself.",
       a2: "No numbers are stored, none are reported, and nothing is sent to anyone.",
       a3: "The parsing library (libphonenumber-js) is bundled with the page, so it is not fetched from the internet when you check.",
       a4: "\"Valid\" means the number matches the country's international numbering plan. It does not mean the number is verified or that it belongs to anyone in particular. There is no verification here.",
@@ -102,6 +104,8 @@
       a7: "The only thing saved in your browser is your language choice.",
       updated: "Last updated: December 19, 2026",
       copyBtn: "Copy international format",
+      waBtn: "Open in WhatsApp",
+      waNote: "WhatsApp is the one that tells you if the number isn't registered.",
       copied: "Copied ✓",
       copyFail: "Copy is blocked here, copy the number above.",
       autoCountry: "Auto · from the + code",
@@ -230,6 +234,8 @@
   var jokeEl = $("joke");
   var resRowsEl = $("resRows");
   var copyBtn = $("copyBtn");
+  var waBtn = $("waBtn");
+  var waNote = $("waNote");
   var copyNoteEl = $("copyNote");
   var lastIntl = "";
 
@@ -293,6 +299,17 @@
 
     lastIntl = intlCopy || "";
     copyBtn.hidden = !lastIntl;
+
+    if (kind === "ok" && lastIntl) {
+      waBtn.href = "https://wa.me/" + lastIntl.replace(/\D/g, "");
+      waBtn.hidden = false;
+      waNote.hidden = false;
+    } else {
+      waBtn.removeAttribute("href");
+      waBtn.hidden = true;
+      waNote.hidden = true;
+    }
+
     copyNoteEl.hidden = true;
     copyNoteEl.textContent = "";
     resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
