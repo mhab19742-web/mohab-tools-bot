@@ -638,7 +638,7 @@
 
     /* star mark */
     x.save();
-    x.translate(W - 168, 150);
+    x.translate(W / 2, 152);
     x.beginPath();
     for (var k = 0; k < 10; k++) {
       var ang = -Math.PI / 2 + k * Math.PI / 5;
@@ -655,27 +655,27 @@
 
     /* name + subtitle */
     x.direction = "rtl";
-    x.textAlign = "right";
+    x.textAlign = "center";
     x.fillStyle = "#ffffff";
     x.shadowColor = "rgba(255,43,77,0.55)";
     x.shadowBlur = 34;
-    x.font = '700 78px "Cairo", "Tajawal", "Segoe UI", system-ui, sans-serif';
-    x.fillText("مهاب الجوكࢪ", W - 120, 172);
+    x.font = '700 82px "Cairo", "Tajawal", "Segoe UI", system-ui, sans-serif';
+    x.fillText("مهاب الجوكࢪ", W / 2, 268);
     x.shadowBlur = 0;
     x.fillStyle = "#b39097";
-    x.font = '400 34px "Cairo", "Tajawal", "Segoe UI", system-ui, sans-serif';
-    x.fillText(t("tagline"), W - 120, 228);
+    x.font = '400 32px "Cairo", "Tajawal", "Segoe UI", system-ui, sans-serif';
+    x.fillText(t("tagline"), W / 2, 326);
 
     /* number */
     x.direction = "ltr";
     x.textAlign = "center";
     x.fillStyle = "#ffffff";
     x.font = '700 64px ui-monospace, "SFMono-Regular", Menlo, monospace';
-    x.fillText(r.intlPretty || r.intl, W / 2, 430);
+    x.fillText(r.intlPretty || r.intl, W / 2, 470);
 
     /* badge */
     var ok = r.kind === "ok";
-    var bw = 460, bh = 108, bx = (W - bw) / 2, by = 500;
+    var bw = 460, bh = 108, bx = (W - bw) / 2, by = 545;
     var grad = x.createLinearGradient(0, by, 0, by + bh);
     if (ok) { grad.addColorStop(0, "#5cf0a3"); grad.addColorStop(1, "#17c46c"); }
     else { grad.addColorStop(0, "#ff4757"); grad.addColorStop(1, "#c00018"); }
@@ -701,7 +701,7 @@
     if (ok && r.country === "EG" && r.network) rows.push([t("rNet"), r.network]);
     if (!ok && r.reason) rows.push([t("bulkHeadRes"), r.reason]);
 
-    var ry = 720;
+    var ry = 760;
     var rowH = 108;
     for (var i = 0; i < rows.length; i++) {
       x.fillStyle = "rgba(0,0,0,0.38)";
