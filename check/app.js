@@ -390,6 +390,7 @@
   var lastIntl = "";
   var lastResult = null;
   var skipHist = false;
+  var suppressScroll = false;
 
   /* ---------- country list ---------- */
   var countries = [];
@@ -494,6 +495,53 @@
     return list[Math.floor(Math.random() * list.length)];
   }
 
+  /* ---------- state that survives a reload ---------- */
+  var STATE_KEY = "mj-check-state";
+  var STATE_TTL = 2 * 60 * 60 * 1000;
+
+  function saveState() {
+    var payload = {
+      phone: phoneInput.value || "",
+      country: countrySel.value || "",
+      prof: profIndex,
+      t: Date.now()
+    };
+    try { sessionStorage.setItem(STATE_KEY, JSON.stringify(payload)); } catch (e) {}
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(payload)); } catch (e) {}
+  }
+
+  function clearState() {
+    try { sessionStorage.removeItem(STATE_KEY); } catch (e) {}
+    try { localStorage.removeItem(STATE_KEY); } catch (e) {}
+  }
+
+  function readState() {
+    var raw = null;
+    try { raw = JSON.parse(sessionStorage.getItem(STATE_KEY) || "null"); } catch (e) { raw = null; }
+    if (!raw) {
+      try { raw = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch (e) { raw = null; }
+    }
+    if (!raw || !raw.phone) return null;
+    if (raw.t && (Date.now() - raw.t) > STATE_TTL) { clearState(); return null; }
+    return raw;
+  }
+
+  function restoreState() {
+    var st = readState();
+    if (!st) return;
+    if (st.country !== undefined) countrySel.value = st.country;
+    phoneInput.value = st.phone;
+    suppressScroll = true;
+    skipHist = true;
+    check(true);
+    skipHist = false;
+    suppressScroll = false;
+    if (typeof st.prof === "number" && st.prof >= 0 && st.prof < PROFILES.length) {
+      profIndex = st.prof;
+      renderProfile();
+    }
+  }
+
   function showResult(kind, badgeText, displayNum, reason, rows, intlCopy) {
     resRowsEl.innerHTML = "";
     resultBox.hidden = false;
@@ -527,7 +575,10 @@
     copyNoteEl.textContent = "";
     shareCardNoteEl.hidden = true;
     shareCardNoteEl.textContent = "";
-    resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (!suppressScroll) {
+      resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    saveState();
   }
 
   /* ---------- check ---------- */
@@ -621,6 +672,7 @@
   function nextProfile() {
     profIndex = (profIndex + 1) % PROFILES.length;
     renderProfile();
+    saveState();
   }
 
   function shareProfile() {
@@ -1193,12 +1245,14 @@
   }
 
   /* ---------- events ---------- */
+  document.addEventListener("submit", function (e) { e.preventDefault(); }, true);
   checkBtn.addEventListener("click", function () { check(); });
   clearBtn.addEventListener("click", function () {
     phoneInput.value = "";
     resultBox.hidden = true;
     lastIntl = "";
     lastResult = null;
+    clearState();
     phoneInput.focus();
   });
   phoneInput.addEventListener("input", formatWhileTyping);
@@ -1247,6 +1301,7 @@
 
   /* ---------- boot ---------- */
   applyLang(lang);
+  restoreState();
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {

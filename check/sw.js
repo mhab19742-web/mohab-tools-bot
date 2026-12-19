@@ -1,12 +1,12 @@
-/* مهاب الجوكر — service worker (كاش مستقل: check-v17) */
-var CACHE = "check-v17";
+/* مهاب الجوكر — service worker (كاش مستقل: check-v18) */
+var CACHE = "check-v18";
 var ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=17",
-  "./app.js?v=17",
+  "./styles.css?v=18",
+  "./app.js?v=18",
   "./manifest.webmanifest",
-  "./vendor/libphonenumber-js.max.js?v=17",
+  "./vendor/libphonenumber-js.max.js?v=18",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
