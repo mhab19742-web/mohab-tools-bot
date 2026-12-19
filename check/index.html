@@ -24,7 +24,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=3">
+<link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -102,7 +102,32 @@
       <a id="waBtn" class="btn wa" hidden target="_blank" rel="noopener noreferrer" data-i18n="waBtn">افتح على واتساب</a>
     </div>
     <p id="waNote" class="wa-note" hidden data-i18n="waNote">واتساب هو اللي هيقولك لو الرقم مش متسجل.</p>
+    <button id="cardBtn" class="btn card-btn" type="button" hidden data-i18n="cardBtn">اعمل كارت</button>
+    <p id="cardNote" class="copy-note" hidden></p>
     <p id="copyNote" class="copy-note" hidden></p>
+  </section>
+
+  <section class="card history" id="historyCard" hidden>
+    <div class="card-head">
+      <h2 data-i18n="histTitle">آخر ١٠ فحوصات</h2>
+      <button id="clearHist" class="chip chip-btn" type="button" data-i18n="histClear">امسح السجل</button>
+    </div>
+    <ul id="histList" class="hist-list"></ul>
+    <p class="hist-note" data-i18n="histNote">محفوظ على جهازك بس.</p>
+  </section>
+
+  <section class="card bulk" id="bulk">
+    <div class="card-head">
+      <h2 data-i18n="bulkTitle">فحص قايمة أرقام</h2>
+      <span class="chip" data-i18n="bulkChip">حتى ١٠٠ رقم</span>
+    </div>
+    <textarea id="bulkInput" rows="5" dir="ltr" spellcheck="false" data-i18n-ph="bulkPlaceholder" placeholder="كل رقم في سطر، أو مفصولين بفواصل&#10;مثال: 01012345678, +14155552671"></textarea>
+    <div class="actions">
+      <button id="bulkBtn" class="btn primary" type="button" data-i18n="bulkBtn">افحص القايمة</button>
+      <button id="bulkClear" class="btn ghost" type="button" data-i18n="clearBtn">مسح</button>
+    </div>
+    <p id="bulkSummary" class="bulk-summary" hidden></p>
+    <div id="bulkTable" class="bulk-table"></div>
   </section>
 
   <section class="card about" id="about">
@@ -128,7 +153,7 @@
   <span>مهاب الجوكࢪ</span>
 </footer>
 
-<script src="./vendor/libphonenumber-js.max.js?v=3"></script>
-<script src="./app.js?v=3"></script>
+<script src="./vendor/libphonenumber-js.max.js?v=4"></script>
+<script src="./app.js?v=4"></script>
 </body>
 </html>
