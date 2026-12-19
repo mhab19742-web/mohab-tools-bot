@@ -501,7 +501,8 @@ textarea::placeholder { color: #6d5760; font-size: 0.82rem; }
   justify-items: center;
 }
 
-.prof-feature img {
+.prof-feature img,
+.prof-feature video {
   width: 100%;
   max-width: 320px;
   height: auto;

@@ -91,6 +91,7 @@
       prof8: "عين واحدة",
       prof9: "واقف",
       prof10: "ضهره لينا",
+      prof11: "متحركة",
       profDl: "نزّل الصورة",
       profShare: "شارك",
       profNext: "صورة تانية",
@@ -198,6 +199,7 @@
       prof8: "One eye",
       prof9: "Standing",
       prof10: "Back turned",
+      prof11: "Live",
       profDl: "Download",
       profShare: "Share",
       profNext: "Another picture",
@@ -319,6 +321,7 @@
   var cardNoteEl = $("cardNote");
   var profilesCard = $("profilesCard");
   var profImg = $("profImg");
+  var profVid = $("profVid");
   var profCap = $("profCap");
   var profDl = $("profDl");
   var profSh = $("profSh");
@@ -513,6 +516,7 @@
     var pnum = (pi < 10 ? "0" : "") + pi;
     PROFILES.push({ file: "assets/profile-" + pnum + ".jpg", key: "prof" + pi });
   }
+  PROFILES.push({ file: "assets/profile-11.mp4", key: "prof11", type: "video", poster: "assets/profile-11-poster.jpg" });
 
   var profIndex = 0;
   var profBase = 0;
@@ -529,8 +533,21 @@
   function renderProfile() {
     var item = PROFILES[profIndex];
     if (!item) return;
+    var isVid = item.type === "video";
     var name = "mohab-joker-" + item.file.split("/").pop();
-    profImg.src = item.file;
+    profImg.hidden = isVid;
+    if (profVid) profVid.hidden = !isVid;
+    if (isVid && profVid) {
+      if (profVid.getAttribute("src") !== item.file) profVid.setAttribute("src", item.file);
+      if (item.poster) profVid.setAttribute("poster", item.poster);
+      try {
+        var pr = profVid.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+    } else {
+      if (profVid) { try { profVid.pause(); } catch (e) {} }
+      profImg.src = item.file;
+    }
     profImg.alt = t("profTitle") + " · " + t(item.key);
     profCap.textContent = t(item.key);
     profDl.href = item.file;
