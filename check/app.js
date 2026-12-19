@@ -102,6 +102,12 @@
       prof19: "بيظبط الكم",
       prof20: "سطح المدينة",
       prof21: "قعدة المدينة",
+      prof22: "قناع بنفسجي",
+      prof23: "وشوشة الليل",
+      prof24: "حبر بنفسجي",
+      prof25: "هودي أسود",
+      shareResBtn: "شارك النتيجة",
+      shareCardNote: "الكارت جاهز للمشاركة.",
       profDl: "نزّل الصورة",
       profShare: "شارك",
       profNext: "صورة تانية",
@@ -220,6 +226,12 @@
       prof19: "Cuff check",
       prof20: "Rooftop city",
       prof21: "City lounge",
+      prof22: "Purple mask",
+      prof23: "Night whisper",
+      prof24: "Purple ink",
+      prof25: "Black hoodie",
+      shareResBtn: "Share result",
+      shareCardNote: "Card ready to share.",
       profDl: "Download",
       profShare: "Share",
       profNext: "Another picture",
@@ -335,6 +347,8 @@
   var jokeEl = $("joke");
   var copyBtn = $("copyBtn");
   var copyNoteEl = $("copyNote");
+  var shareResBtn = $("shareResBtn");
+  var shareCardNoteEl = $("shareCardNote");
   var waBtn = $("waBtn");
   var waNote = $("waNote");
   var cardBtn = $("cardBtn");
@@ -474,6 +488,7 @@
 
     lastIntl = intlCopy || "";
     copyBtn.hidden = !lastIntl;
+    shareResBtn.hidden = !(kind === "ok" && lastIntl);
 
     if (kind === "ok" && lastIntl) {
       waBtn.href = "https://wa.me/" + lastIntl.replace(/\D/g, "");
@@ -492,6 +507,8 @@
     cardNoteEl.textContent = "";
     copyNoteEl.hidden = true;
     copyNoteEl.textContent = "";
+    shareCardNoteEl.hidden = true;
+    shareCardNoteEl.textContent = "";
     resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -537,7 +554,7 @@
     PROFILES.push({ file: "assets/profile-" + pnum + ".jpg", key: "prof" + pi });
   }
   PROFILES.push({ file: "assets/profile-11.mp4", key: "prof11", type: "video", poster: "assets/profile-11-poster.jpg" });
-  for (var pj = 12; pj <= 21; pj++) {
+  for (var pj = 12; pj <= 25; pj++) {
     PROFILES.push({ file: "assets/profile-" + pj + ".jpg", key: "prof" + pj });
   }
 
@@ -929,6 +946,157 @@
     }, "image/png");
   }
 
+  /* ---------- share card (1080×1080) ---------- */
+  function shareCardFont(size, weight) {
+    return (weight || 700) + " " + size + 'px "Cairo", "Tajawal", "Noto Naskh Arabic", "Segoe UI", system-ui, sans-serif';
+  }
+
+  function drawShareCard(done) {
+    var r = lastResult;
+    if (!r || !r.intl) { done(null); return; }
+    var W = 1080, H = 1080;
+    var cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    var x = cv.getContext("2d");
+    if (!x) { done(null); return; }
+
+    x.fillStyle = "#000000";
+    x.fillRect(0, 0, W, H);
+
+    var glow = x.createRadialGradient(W / 2, 330, 60, W / 2, 330, 820);
+    glow.addColorStop(0, "rgba(255,43,77,0.20)");
+    glow.addColorStop(0.55, "rgba(110,6,24,0.10)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = glow;
+    x.fillRect(0, 0, W, H);
+
+    /* glowing red frame */
+    x.save();
+    x.shadowColor = "rgba(255,43,77,0.9)";
+    x.shadowBlur = 36;
+    x.strokeStyle = "#ff2b4d";
+    x.lineWidth = 7;
+    roundRect(x, 40, 40, W - 80, H - 80, 50);
+    x.stroke();
+    x.stroke();
+    x.restore();
+    x.strokeStyle = "rgba(255,43,77,0.30)";
+    x.lineWidth = 2;
+    roundRect(x, 64, 64, W - 128, H - 128, 38);
+    x.stroke();
+
+    /* header */
+    x.direction = "rtl";
+    x.textAlign = "center";
+    x.textBaseline = "alphabetic";
+    x.fillStyle = "#ff8a9c";
+    x.font = shareCardFont(34, 700);
+    x.fillText("مهاب الجوكࢪ · فاحص الأرقام", W / 2, 148);
+
+    var item = PROFILES[profIndex] || PROFILES[0];
+    var src = item ? (item.type === "video" ? item.poster : item.file) : "";
+    var cx = W / 2, cy = 396, rad = 208;
+
+    function paint(img) {
+      x.save();
+      x.shadowColor = "rgba(255,43,77,0.85)";
+      x.shadowBlur = 30;
+      x.strokeStyle = "#ff2b4d";
+      x.lineWidth = 8;
+      x.beginPath();
+      x.arc(cx, cy, rad + 9, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+
+      if (img && img.width) {
+        x.save();
+        x.beginPath();
+        x.arc(cx, cy, rad, 0, Math.PI * 2);
+        x.closePath();
+        x.clip();
+        var s = Math.max((rad * 2) / img.width, (rad * 2) / img.height);
+        var dw = img.width * s, dh = img.height * s;
+        x.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+        x.restore();
+      }
+
+      /* international number */
+      x.direction = "ltr";
+      x.textAlign = "center";
+      x.fillStyle = "#ffffff";
+      x.font = shareCardFont(76, 800);
+      x.save();
+      x.shadowColor = "rgba(255,43,77,0.55)";
+      x.shadowBlur = 22;
+      x.fillText(r.intlPretty || r.intl, W / 2, 748);
+      x.restore();
+
+      /* valid + country */
+      x.direction = "rtl";
+      x.fillStyle = "#9df5c4";
+      x.font = shareCardFont(34, 700);
+      var line = "✓ " + t("valid");
+      if (r.countryName) line += " · " + r.countryName;
+      x.fillText(line, W / 2, 806);
+
+      /* network / governorate */
+      if (r.network) {
+        x.fillStyle = "#ffb3c0";
+        x.font = shareCardFont(32, 600);
+        x.fillText(t("rNet") + ": " + r.network, W / 2, 856);
+      }
+
+      x.strokeStyle = "rgba(255,43,77,0.45)";
+      x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(W / 2 - 250, 894);
+      x.lineTo(W / 2 + 250, 894);
+      x.stroke();
+
+      /* brand handles */
+      x.direction = "ltr";
+      x.fillStyle = "#ffffff";
+      x.font = shareCardFont(40, 800);
+      x.fillText("@mohab_jokr", W / 2, 952);
+      x.fillStyle = "#ff2b4d";
+      x.font = shareCardFont(29, 600);
+      x.fillText("https://t.me/mohab_jokr", W / 2, 1002);
+
+      done(cv);
+    }
+
+    if (!src) { paint(null); return; }
+    var img = new Image();
+    img.onload = function () { paint(img); };
+    img.onerror = function () { paint(null); };
+    img.src = src;
+  }
+
+  function shareResultCard() {
+    drawShareCard(function (cv) {
+      if (!cv) return;
+      var name = "mohab-joker-result.png";
+      var done = function () {
+        shareCardNoteEl.textContent = t("shareCardNote");
+        shareCardNoteEl.hidden = false;
+      };
+      var fallback = function (blob) {
+        if (downloadBlob(blob, name)) done();
+      };
+      if (!cv.toBlob) return;
+      cv.toBlob(function (blob) {
+        if (!blob) return;
+        var file = null;
+        try { file = new File([blob], name, { type: "image/png" }); } catch (e) { file = null; }
+        if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: t("shareResBtn") }).then(done, function () { fallback(blob); });
+        } else {
+          fallback(blob);
+        }
+      }, "image/png");
+    });
+  }
+
   /* ---------- copy ---------- */
   function copyIntl() {
     if (!lastIntl) return;
@@ -1024,6 +1192,7 @@
   });
   copyBtn.addEventListener("click", copyIntl);
   cardBtn.addEventListener("click", makeCard);
+  shareResBtn.addEventListener("click", shareResultCard);
   langBtn.addEventListener("click", function () { applyLang(lang === "ar" ? "en" : "ar"); });
 
   if (profVid) {
