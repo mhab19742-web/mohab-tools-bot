@@ -10,7 +10,7 @@
   var T = {
     ar: {
       dir: "rtl",
-      title: "مهاب الجوكࢪ 𝓔𝓵𝓼𝓱𝓪𝓯𝓮 — فاحص الأرقام",
+      title: "مهاب الجوكࢪ — فاحص الأرقام",
       tagline: "فاحص أرقام الموبايل — كل الفحص على جهازك",
       checkTitle: "افحص رقم",
       offlineChip: "بدون إنترنت",
@@ -27,7 +27,7 @@
       a3: "المكتبة اللي بتفك الأرقام (libphonenumber-js) موجودة جوه الصفحة نفسها، مش بتتحمّل من الإنترنت وقت الفحص.",
       a4: "«صحيح» معناها إن الرقم مطابق لخطة الترقيم الدولية للبلد. مش معناها إن الرقم متوثق ولا إنه لصاحبه الحالي — مفيش هنا أي توثيق.",
       a5: "الشبكة المصرية بتتحدد من البادئة الأصلية بس. مع نقل الأرقام، الرقم ممكن يكون بقى على شبكة تانية.",
-      a6: "التطبيق مستقل باسم «مهاب الجوكࢪ 𝓔𝓵𝓼𝓱𝓪𝓯𝓮» ومالوش أي علاقة بأي شركة أو تطبيق تاني.",
+      a6: "التطبيق مستقل باسم «مهاب الجوكࢪ» ومالوش أي علاقة بأي شركة أو تطبيق تاني.",
       a7: "اللي بيتحفظ في المتصفح هو اختيار اللغة بس.",
       updated: "آخر تحديث: 19 ديسمبر 2026",
       copyBtn: "انسخ الرقم بصيغة دولية",
@@ -81,7 +81,7 @@
     },
     en: {
       dir: "ltr",
-      title: "Mohab El-Joker 𝓔𝓵𝓼𝓱𝓪𝓯𝓮 — Number Checker",
+      title: "مهاب الجوكࢪ — Number Checker",
       tagline: "Phone number checker — everything runs on your device",
       checkTitle: "Check a number",
       offlineChip: "Offline",
@@ -98,7 +98,7 @@
       a3: "The parsing library (libphonenumber-js) is bundled with the page — it is not fetched from the internet when you check.",
       a4: "\"Valid\" means the number matches the country's international numbering plan. It does not mean the number is verified or that it belongs to anyone in particular — there is no verification here.",
       a5: "The Egyptian network comes from the original prefix only. With number portability, the number may now be on another network.",
-      a6: "This app is independent, named \"مهاب الجوكࢪ 𝓔𝓵𝓼𝓱𝓪𝓯𝓮\", and is not connected to any company or other app.",
+      a6: "This app is independent, named \"مهاب الجوكࢪ\", and is not connected to any company or other app.",
       a7: "The only thing saved in your browser is your language choice.",
       updated: "Last updated: December 19, 2026",
       copyBtn: "Copy international format",
