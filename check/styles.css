@@ -459,32 +459,38 @@ textarea::placeholder { color: #6d5760; font-size: 0.82rem; }
 
 .bt-row {
   display: grid;
-  grid-template-columns: 1.55fr 0.72fr 0.95fr 0.78fr;
-  gap: 6px;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
   align-items: center;
-  padding: 9px 10px;
+  padding: 10px 11px;
   background: rgba(0, 0, 0, 0.34);
   border: 1px solid rgba(255, 43, 77, 0.1);
-  border-radius: 8px;
-  font-size: 0.68rem;
+  border-radius: 9px;
 }
 .bt-row span { overflow-wrap: anywhere; }
-.bt-row .mono {
+.bt-row .bt-num {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   direction: ltr;
   text-align: start;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
+  color: var(--txt);
+}
+.bt-row .bt-meta {
+  grid-column: 1 / -1;
+  font-size: 0.68rem;
+  color: var(--muted);
 }
 .bt-head {
-  background: transparent;
-  border-color: transparent;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   color: var(--muted);
   font-weight: 700;
-  font-size: 0.66rem;
-  padding-bottom: 2px;
+  font-size: 0.64rem;
+  padding: 0 4px 4px;
 }
-.bt-row .res.ok { color: #5cf0a3; font-weight: 800; }
-.bt-row .res.bad { color: #ff6b83; font-weight: 800; }
+.bt-row .res.ok { color: #5cf0a3; font-weight: 800; font-size: 0.72rem; }
+.bt-row .res.bad { color: #ff6b83; font-weight: 800; font-size: 0.72rem; }
 
 @media (min-width: 600px) {
   body { padding-top: 8px; }

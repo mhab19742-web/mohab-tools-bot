@@ -555,12 +555,13 @@
     var frag = document.createDocumentFragment();
 
     var head = document.createElement("div");
-    head.className = "bt-row bt-head";
-    [t("bulkHeadNum"), t("bulkHeadRes"), t("bulkHeadCountry"), t("bulkHeadType")].forEach(function (label) {
-      var s = document.createElement("span");
-      s.textContent = label;
-      head.appendChild(s);
-    });
+    head.className = "bt-head";
+    var h1 = document.createElement("span");
+    h1.textContent = t("bulkHeadNum") + " · " + t("bulkHeadCountry") + " · " + t("bulkHeadType");
+    var h2 = document.createElement("span");
+    h2.textContent = t("bulkHeadRes");
+    head.appendChild(h1);
+    head.appendChild(h2);
     frag.appendChild(head);
 
     for (var i = 0; i < items.length; i++) {
@@ -572,7 +573,7 @@
       row.className = "bt-row";
 
       var c1 = document.createElement("span");
-      c1.className = "mono";
+      c1.className = "bt-num";
       c1.dir = "ltr";
       c1.textContent = r.intlPretty || r.intl || items[i];
 
@@ -581,12 +582,10 @@
       c2.textContent = ok ? "✓ " + t("yes") : (r.kind === "warn" ? "?" : "✗ " + t("no"));
 
       var c3 = document.createElement("span");
-      c3.textContent = r.countryName || "-";
+      c3.className = "bt-meta";
+      c3.textContent = (r.countryName || "-") + (ok && r.typeName ? " · " + r.typeName : "");
 
-      var c4 = document.createElement("span");
-      c4.textContent = ok ? r.typeName : "-";
-
-      row.appendChild(c1); row.appendChild(c2); row.appendChild(c3); row.appendChild(c4);
+      row.appendChild(c1); row.appendChild(c2); row.appendChild(c3);
       frag.appendChild(row);
     }
 
