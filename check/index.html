@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0507">
+<meta name="description" content="مهاب الجوكࢪ 𝓔𝓵𝓼𝓱𝓪𝓯𝓮 — فاحص أرقام موبايل من أي دولة: صحيح ولا غلط، البلد، نوع الخط، وشبكة الرقم المصري. الفحص كله على جهازك.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://mhab19742-web.github.io/mohab-tools-bot/check/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مهاب الجوكࢪ 𝓔𝓵𝓼𝓱𝓪𝓯𝓮">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="مهاب الجوكࢪ 𝓔𝓵𝓼𝓱𝓪𝓯𝓮 — فاحص الأرقام">
+<meta property="og:description" content="اكتب أي رقم موبايل من أي دولة، والتطبيق يقولك صحيح ولا غلط، البلد، نوع الخط، وشبكة الرقم المصري. الفحص كله على جهازك.">
+<meta property="og:url" content="https://mhab19742-web.github.io/mohab-tools-bot/check/">
+<meta property="og:image" content="https://mhab19742-web.github.io/mohab-tools-bot/check/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="مهاب الجوكࢪ 𝓔𝓵𝓼𝓱𝓪𝓯𝓮 — فاحص الأرقام">
+<meta name="twitter:description" content="فحص أرقام موبايل من أي دولة، محلي بالكامل على جهازك.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مهاب الجوكࢪ">
+<title>مهاب الجوكࢪ 𝓔𝓵𝓼𝓱𝓪𝓯𝓮 — فاحص الأرقام</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <div class="bg-scan"></div>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" role="img">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff3b5c"/>
+            <stop offset="1" stop-color="#8a0016"/>
+          </linearGradient>
+        </defs>
+        <rect x="9" y="3" width="46" height="58" rx="8" fill="#120408" stroke="url(#lg)" stroke-width="2.5"/>
+        <path d="M32 13l4.2 8.6 9.3 1.2-6.8 6.6 1.7 9.3L32 34.3 23.6 38.7l1.7-9.3-6.8-6.6 9.3-1.2z" fill="#ff2b4d" opacity=".9"/>
+        <text x="32" y="55" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" font-weight="700" fill="#ffd9df">MJ</text>
+      </svg>
+    </div>
+    <div class="brand-txt">
+      <h1>مهاب الجوكࢪ 𝓔𝓵𝓼𝓱𝓪𝓯𝓮</h1>
+      <p data-i18n="tagline">فاحص أرقام الموبايل — كل الفحص على جهازك</p>
+    </div>
+  </div>
+  <button id="langBtn" class="lang" type="button" aria-label="تغيير اللغة">EN</button>
+</header>
+
+<main>
+  <section class="card check-card">
+    <div class="card-head">
+      <h2 data-i18n="checkTitle">افحص رقم</h2>
+      <span class="chip" data-i18n="offlineChip">بدون إنترنت</span>
+    </div>
+
+    <label class="field-label" for="country" data-i18n="countryLabel">الدولة</label>
+    <div class="select-wrap">
+      <select id="country" autocomplete="country"></select>
+      <span class="caret" aria-hidden="true">▾</span>
+    </div>
+
+    <label class="field-label" for="phone" data-i18n="phoneLabel">رقم الموبايل</label>
+    <div class="input-wrap">
+      <input id="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="off" spellcheck="false"
+             placeholder="01012345678" aria-describedby="hint">
+    </div>
+    <p id="hint" class="hint" data-i18n="hint">اكتب الرقم بصيغة دولية (+20...) أو محلية واختار الدولة.</p>
+
+    <div class="actions">
+      <button id="checkBtn" class="btn primary" type="button" data-i18n="checkBtn">افحص الرقم</button>
+      <button id="clearBtn" class="btn ghost" type="button" data-i18n="clearBtn">مسح</button>
+    </div>
+
+    <div class="examples">
+      <span data-i18n="examplesLabel">جرّب:</span>
+      <button class="ex" type="button" data-ex="01012345678" data-cc="EG">01012345678</button>
+      <button class="ex" type="button" data-ex="+14155552671" data-cc="">+14155552671</button>
+      <button class="ex" type="button" data-ex="12345" data-cc="EG">12345</button>
+    </div>
+  </section>
+
+  <section id="result" class="card result" aria-live="polite" hidden>
+    <div class="res-head">
+      <div id="badge" class="badge"></div>
+      <div id="resNum" class="res-num" dir="ltr"></div>
+    </div>
+    <p id="joke" class="joke"></p>
+    <p id="resReason" class="res-reason"></p>
+    <dl id="resRows" class="rows"></dl>
+    <button id="copyBtn" class="btn copy" type="button" hidden data-i18n="copyBtn">انسخ الرقم بصيغة دولية</button>
+    <p id="copyNote" class="copy-note" hidden></p>
+  </section>
+
+  <section class="card about" id="about">
+    <div class="card-head">
+      <h2 data-i18n="aboutTitle">عن التطبيق</h2>
+      <span class="chip" data-i18n="localChip">محلي بالكامل</span>
+    </div>
+    <ul class="about-list">
+      <li data-i18n="a1">كل الفحص بيحصل جوه المتصفح على جهازك. مفيش أي رقم بيتبعت لأي سيرفر أو خدمة تانية.</li>
+      <li data-i18n="a2">مفيش تخزين لأرقام، ومفيش تبليغ عن أرقام، ومفيش إشعارات بتتبعت لحد.</li>
+      <li data-i18n="a3">المكتبة اللي بتفك الأرقام (libphonenumber-js) موجودة جوه الصفحة نفسها، مش بتتحمّل من الإنترنت وقت الفحص.</li>
+      <li data-i18n="a4">«صحيح» معناها إن الرقم مطابق لخطة الترقيم الدولية للبلد. مش معناها إن الرقم متوثق ولا إنه لصاحبه الحالي — مفيش هنا أي توثيق.</li>
+      <li data-i18n="a5">الشبكة المصرية بتتحدد من البادئة الأصلية بس. مع نقل الأرقام، الرقم ممكن يكون بقى على شبكة تانية.</li>
+      <li data-i18n="a6">التطبيق مستقل باسم «مهاب الجوكر» ومالوش أي علاقة بأي شركة أو تطبيق تاني.</li>
+      <li data-i18n="a7">اللي بيتحفظ في المتصفح هو اختيار اللغة بس.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <span data-i18n="updated">آخر تحديث: 19 ديسمبر 2026</span>
+  <span class="dot" aria-hidden="true">·</span>
+  <span>مهاب الجوكࢪ</span>
+</footer>
+
+<script src="./vendor/libphonenumber-js.max.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "name": "مهاب الجوكࢪ 𝓔𝓵𝓼𝓱𝓪𝓯𝓮 — فاحص الأرقام",
+  "short_name": "مهاب الجوكࢪ",
+  "description": "فاحص أرقام موبايل من أي دولة: صحيح ولا غلط، البلد، نوع الخط، وشبكة الرقم المصري. الفحص كله على جهازك.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07040a",
+  "theme_color": "#0a0507",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
