@@ -106,6 +106,15 @@
       prof23: "وشوشة الليل",
       prof24: "حبر بنفسجي",
       prof25: "هودي أسود",
+      prof26: "ليل المدينة",
+      prof27: "طريق الليل",
+      prof28: "تحت الشجرة",
+      prof29: "قعدة الغابة",
+      prof30: "برج إيفل",
+      prof31: "مطر ونيون",
+      prof32: "جيتار في الضلمة",
+      prof33: "جيتار في النور",
+      prof34: "سيلويت السطوح",
       shareResBtn: "شارك النتيجة",
       shareCardNote: "الكارت جاهز للمشاركة.",
       profDl: "نزّل الصورة",
@@ -230,6 +239,15 @@
       prof23: "Night whisper",
       prof24: "Purple ink",
       prof25: "Black hoodie",
+      prof26: "City night",
+      prof27: "Night road",
+      prof28: "Under the tree",
+      prof29: "Forest sit",
+      prof30: "Eiffel Tower",
+      prof31: "Rain and neon",
+      prof32: "Guitar in the dark",
+      prof33: "Guitar in the light",
+      prof34: "Rooftop silhouette",
       shareResBtn: "Share result",
       shareCardNote: "Card ready to share.",
       profDl: "Download",
@@ -554,7 +572,7 @@
     PROFILES.push({ file: "assets/profile-" + pnum + ".jpg", key: "prof" + pi });
   }
   PROFILES.push({ file: "assets/profile-11.mp4", key: "prof11", type: "video", poster: "assets/profile-11-poster.jpg" });
-  for (var pj = 12; pj <= 25; pj++) {
+  for (var pj = 12; pj <= 34; pj++) {
     PROFILES.push({ file: "assets/profile-" + pj + ".jpg", key: "prof" + pj });
   }
 
