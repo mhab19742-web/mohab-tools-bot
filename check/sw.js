@@ -1,15 +1,19 @@
-/* مهاب الجوكر — service worker (كاش مستقل: check-v6) */
-var CACHE = "check-v6";
+/* مهاب الجوكر — service worker (كاش مستقل: check-v7) */
+var CACHE = "check-v7";
 var ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=6",
-  "./app.js?v=6",
+  "./styles.css?v=7",
+  "./app.js?v=7",
   "./manifest.webmanifest",
-  "./vendor/libphonenumber-js.max.js?v=6",
+  "./vendor/libphonenumber-js.max.js?v=7",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png"
+  "./icons/icon-maskable-512.png",
+  "./assets/profile-1-frame.jpg",
+  "./assets/profile-2-red.jpg",
+  "./assets/profile-3-star.jpg",
+  "./assets/profile-4-plain.jpg"
 ];
 
 self.addEventListener("install", function (event) {

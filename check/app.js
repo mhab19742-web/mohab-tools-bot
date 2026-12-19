@@ -79,6 +79,13 @@
         "الرقم ده مشي في طريق تاني",
         "الرقم اتكسّر في النص، جرّب تاني"
       ],
+      profTitle: "صورة بروفايل جاهزة",
+      prof1: "بإطار متوهج",
+      prof2: "إضاءة حمراء",
+      prof3: "بنجمة الجوكر",
+      prof4: "بدون إطار",
+      profDl: "نزّل الصورة",
+      profShare: "شارك",
       histTitle: "آخر ١٠ فحوصات",
       histClear: "امسح السجل",
       histEmpty: "لسه مفيش فحوصات.",
@@ -171,6 +178,13 @@
         "That number took a wrong turn",
         "It broke in the middle, try again"
       ],
+      profTitle: "Ready profile pictures",
+      prof1: "Glowing frame",
+      prof2: "Red light",
+      prof3: "Joker star",
+      prof4: "No frame",
+      profDl: "Download",
+      profShare: "Share",
       histTitle: "Last 10 checks",
       histClear: "Clear history",
       histEmpty: "No checks yet.",
@@ -287,6 +301,8 @@
   var waNote = $("waNote");
   var cardBtn = $("cardBtn");
   var cardNoteEl = $("cardNote");
+  var profilesCard = $("profilesCard");
+  var profGrid = $("profGrid");
   var histCard = $("historyCard");
   var histList = $("histList");
   var histClear = $("clearHist");
@@ -427,6 +443,7 @@
     }
 
     cardBtn.hidden = !(kind === "ok" || kind === "bad");
+    profilesCard.hidden = kind !== "ok";
     cardNoteEl.hidden = true;
     cardNoteEl.textContent = "";
     copyNoteEl.hidden = true;
@@ -467,6 +484,88 @@
     lastResult = r;
     showResult("ok", "✓ " + t("valid"), r.intlPretty, "", rowsOk, r.intl);
     if (!skipHist) pushHist(r.intl, true);
+  }
+
+  /* ---------- profile pictures ---------- */
+  var PROFILES = [
+    { file: "assets/profile-1-frame.jpg", key: "prof1" },
+    { file: "assets/profile-2-red.jpg", key: "prof2" },
+    { file: "assets/profile-3-star.jpg", key: "prof3" },
+    { file: "assets/profile-4-plain.jpg", key: "prof4" }
+  ];
+  var profBuilt = false;
+
+  function buildProfiles() {
+    if (profBuilt) return;
+    profBuilt = true;
+    for (var i = 0; i < PROFILES.length; i++) {
+      (function (item) {
+        var fig = document.createElement("figure");
+        fig.className = "prof-item";
+
+        var img = document.createElement("img");
+        img.src = item.file;
+        img.alt = t("profTitle") + " · " + t(item.key);
+        img.width = 500;
+        img.height = 500;
+        img.loading = "lazy";
+        img.decoding = "async";
+
+        var cap = document.createElement("figcaption");
+        cap.className = "prof-cap";
+        cap.setAttribute("data-prof-key", item.key);
+        cap.textContent = t(item.key);
+
+        var actions = document.createElement("div");
+        actions.className = "prof-actions";
+
+        var dl = document.createElement("a");
+        dl.className = "btn prof-dl";
+        dl.href = item.file;
+        dl.setAttribute("download", "mohab-joker-" + item.file.split("/").pop());
+        dl.setAttribute("data-i18n", "profDl");
+        dl.textContent = t("profDl");
+
+        actions.appendChild(dl);
+
+        if (navigator.share && navigator.canShare) {
+          var sh = document.createElement("button");
+          sh.type = "button";
+          sh.className = "btn prof-sh";
+          sh.setAttribute("data-i18n", "profShare");
+          sh.textContent = t("profShare");
+          sh.addEventListener("click", function () { shareProfile(item.file); });
+          actions.appendChild(sh);
+        }
+
+        fig.appendChild(img);
+        fig.appendChild(cap);
+        fig.appendChild(actions);
+        profGrid.appendChild(fig);
+      })(PROFILES[i]);
+    }
+  }
+
+  function shareProfile(src) {
+    var name = "mohab-joker-" + src.split("/").pop();
+    var fallback = function () {
+      var a = document.createElement("a");
+      a.href = src;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    };
+    if (!navigator.share) { fallback(); return; }
+    fetch(src).then(function (r) { return r.blob(); }).then(function (blob) {
+      var file = null;
+      try { file = new File([blob], name, { type: blob.type || "image/jpeg" }); } catch (e) { file = null; }
+      if (file && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: t("profTitle") }).catch(function () {});
+      } else {
+        fallback();
+      }
+    }).catch(function () { fallback(); });
   }
 
   /* ---------- history (device only) ---------- */
@@ -855,6 +954,10 @@
       var pk = phNodes[j].getAttribute("data-i18n-ph");
       if (T[lang][pk]) phNodes[j].setAttribute("placeholder", T[lang][pk]);
     }
+    var caps = document.querySelectorAll("[data-prof-key]");
+    for (var c = 0; c < caps.length; c++) {
+      caps[c].textContent = t(caps[c].getAttribute("data-prof-key"));
+    }
     langBtn.textContent = lang === "ar" ? "EN" : "ع";
     fillCountries();
     renderHist();
@@ -905,6 +1008,7 @@
   }
 
   /* ---------- boot ---------- */
+  buildProfiles();
   applyLang(lang);
 
   if ("serviceWorker" in navigator) {
