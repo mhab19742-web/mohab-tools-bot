@@ -92,6 +92,16 @@
       prof9: "واقف",
       prof10: "ضهره لينا",
       prof11: "متحركة",
+      prof12: "ماسك وتاج",
+      prof13: "خلفية مافيا",
+      prof14: "بلكونة المدينة",
+      prof15: "ضهره للمدينة",
+      prof16: "ورد أحمر",
+      prof17: "مطر ونبيتي",
+      prof18: "وردة سودة",
+      prof19: "بيظبط الكم",
+      prof20: "سحابة دخان",
+      prof21: "سينما سيجما",
       profDl: "نزّل الصورة",
       profShare: "شارك",
       profNext: "صورة تانية",
@@ -200,6 +210,16 @@
       prof9: "Standing",
       prof10: "Back turned",
       prof11: "Live",
+      prof12: "Mask and crown",
+      prof13: "Mafia wall",
+      prof14: "City balcony",
+      prof15: "Back to the city",
+      prof16: "Red roses",
+      prof17: "Rain and burgundy",
+      prof18: "Black rose",
+      prof19: "Cuff check",
+      prof20: "Smoke",
+      prof21: "Sigma scene",
       profDl: "Download",
       profShare: "Share",
       profNext: "Another picture",
@@ -517,6 +537,9 @@
     PROFILES.push({ file: "assets/profile-" + pnum + ".jpg", key: "prof" + pi });
   }
   PROFILES.push({ file: "assets/profile-11.mp4", key: "prof11", type: "video", poster: "assets/profile-11-poster.jpg" });
+  for (var pj = 12; pj <= 21; pj++) {
+    PROFILES.push({ file: "assets/profile-" + pj + ".jpg", key: "prof" + pj });
+  }
 
   var profIndex = 0;
   var profBase = 0;
