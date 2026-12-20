@@ -5,6 +5,7 @@ const EN = {
   heroTitle: 'Security Learning Path',
   heroLead: 'Six stages in order, from how a request travels from your browser to the server, to writing a vulnerability report and fixing it. All free, and all practice is on devices you own or on dedicated training platforms.',
   stStages: 'stages', stCost: 'EGP', stRes: 'free resources',
+  stN1: '6', stN2: '0', stN3: '20+',
   progLabel: 'Your progress',
   rulesTitle: 'Path rules',
   rule1: 'Go in order. Starting with web security before networking and Linux means memorizing without understanding.',
