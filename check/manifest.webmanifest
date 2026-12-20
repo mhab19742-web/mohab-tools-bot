@@ -1,7 +1,7 @@
 {
-  "name": "مهاب الجوكࢪ · فاحص الأرقام",
+  "name": "مهاب الجوكࢪ · صندوق الأدوات",
   "short_name": "مهاب الجوكࢪ",
-  "description": "فاحص أرقام موبايل من أي دولة: صحيح ولا غلط، البلد، نوع الخط، وشبكة الرقم المصري. الفحص كله على جهازك.",
+  "description": "صندوق أدوات مهاب الجوكر: فحص أرقام موبايل من أي دولة، فحص IP، فحص إيميل، فحص دومين، QR للرقم، ومولّد باسورد. أدوات الرقم والـQR والباسورد بتشتغل من غير إنترنت.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -34,5 +34,41 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "shortcuts": [
+    {
+      "name": "فحص رقم",
+      "short_name": "رقم",
+      "url": "./?t=phone",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "مولّد باسورد",
+      "short_name": "باسورد",
+      "url": "./?t=pass",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "QR للرقم",
+      "short_name": "QR",
+      "url": "./?t=qr",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "prefer_related_applications": false
 }

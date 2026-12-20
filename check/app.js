@@ -7,8 +7,8 @@
   var T = {
     ar: {
       dir: "rtl",
-      title: "مهاب الجوكࢪ · فاحص الأرقام",
-      tagline: "فاحص أرقام الموبايل · كل الفحص على جهازك",
+      title: "مهاب الجوكࢪ · صندوق الأدوات",
+      tagline: "صندوق أدوات في صفحة واحدة · كل الفحص على جهازك",
       checkTitle: "افحص رقم",
       offlineChip: "بدون إنترنت",
       countryLabel: "الدولة",
@@ -19,7 +19,7 @@
       examplesLabel: "جرّب:",
       aboutTitle: "عن التطبيق",
       localChip: "محلي بالكامل",
-      a1: "فحص الرقم والـQR بيحصلوا جوه المتصفح على جهازك. أدوات الـIP والإيميل محتاجة إنترنت: بيانات الـIP من ipwho.is، وسيرفرات البريد بتتسأل من Google DNS باسم الدومين بس، وصورة جرافتار من Gravatar بالبصمة — ومفيش أي حاجة غير المذكور في كل أداة بتتبعت.",
+      a1: "فحص الرقم والـQR ومولّد الباسورد بيشتغلوا جوه المتصفح على جهازك. أدوات الـIP والإيميل والدومين محتاجة إنترنت: بيانات الـIP من ipwho.is، سيرفرات البريد بتتسأل من Google DNS باسم الدومين بس، صورة جرافتار من Gravatar بالبصمة، وسجلات الدومين وبيانات تسجيله من Google DNS و RDAP — ومفيش أي حاجة غير المذكور في كل أداة بتتبعت.",
       a2: "مفيش تبليغ عن أرقام، ومفيش رفع لأي مكان، ومفيش إشعارات بتتبعت لحد.",
       a3: "المكتبة اللي بتفك الأرقام (libphonenumber-js) موجودة جوه الصفحة نفسها، مش بتتحمّل من الإنترنت وقت الفحص.",
       a4: "«صحيح» معناها إن الرقم مطابق لخطة الترقيم الدولية للبلد. مش معناها إن الرقم متوثق ولا إنه لصاحبه الحالي. مفيش هنا أي توثيق.",
@@ -27,7 +27,9 @@
       a6: "التطبيق مستقل باسم «مهاب الجوكࢪ» ومالوش أي علاقة بأي شركة أو تطبيق تاني.",
       a7: "اللي بيتحفظ في المتصفح على جهازك: اختيار اللغة، وسجل آخر ١٠ أرقام فحصتها (وتقدر تمسحه من زرار «امسح السجل»).",
       a8: "صور البروفايل في القسم ده رسومات أنمي بأسلوب الحبر، موجودة جوه التطبيق، ومفيش أي صور بتتحمّل من الإنترنت.",
-      updated: "آخر تحديث: 19 ديسمبر 2026",
+      a9: "أدوات الرقم والـQR ومولّد الباسورد بتشتغل من غير إنترنت بعد أول فتح، والتطبيق ممكن يتثبّت على شاشة موبايلك ويفتح لوحده زي أي تطبيق.",
+      a10: "قناة التطبيق على تليجرام @mohab_jokr — أي جديد أو أداة بتتنزل هناك الأول.",
+      updated: "آخر تحديث: 20 ديسمبر 2026",
       copyBtn: "انسخ الرقم بصيغة دولية",
       waBtn: "افتح على واتساب",
       waNote: "واتساب هو اللي هيقولك لو الرقم مش متسجل.",
@@ -85,6 +87,50 @@
       tabEmail: "إيميل",
       tabQr: "QR",
       needNet: "محتاج إنترنت",
+      tabDomain: "دومين",
+      tabPass: "باسورد",
+      domainTitle: "فحص دومين",
+      domainLabel: "الدومين (من غير https)",
+      domainBtn: "افحص الدومين",
+      domainNote: "السجلات (DNS) بتتسأل من Google DNS، وبيانات التسجيل من RDAP (سجل الدومينات الرسمي) — مجاني ومن غير مفتاح. اللي بيتبعت هو اسم الدومين بس.",
+      domainLoading: "بنسأل DNS و RDAP...",
+      domainEmpty: "اكتب اسم الدومين الأول.",
+      domainBad: "الشكل مش شكل دومين. اكتب زي example.com",
+      domainIp: "عنوان IP",
+      domainIpv6: "عنوان IPv6",
+      domainNs: "سيرفرات الأسماء (NS)",
+      domainMx: "سيرفرات البريد (MX)",
+      domainNoExist: "الدومين مش مسجّل",
+      domainNoResolve: "مفيش عنوان — الدومين مش بيتحل",
+      domainRegistrar: "المسجّل",
+      domainCreated: "تاريخ التسجيل",
+      domainExpires: "تاريخ الانتهاء",
+      domainStatus: "حالة الدومين",
+      domainNoRdap: "مفيش بيانات تسجيل متاحة للامتداد ده",
+      domainRdapErr: "تعذّر جلب بيانات التسجيل",
+      domainOk: "الدومين مسجّل وبيتحل لعنوان.",
+      domainRegisteredNoDns: "الدومين مسجّل بس مش بيتحل لأي عنوان دلوقتي.",
+      domainFree: "الدومين ده مش مسجّل. (التوفر النهائي بيتأكد وقت الحجز من المسجّل.)",
+      domainDnsErr: "مش عارفين نسأل DNS دلوقتي. جرّب تاني.",
+      passTitle: "مولّد باسورد",
+      passLabel: "الباسورد",
+      passLenLabel: "الطول",
+      passUpper: "حروف كابيتال (A-Z)",
+      passLower: "حروف صغيرة (a-z)",
+      passDigits: "أرقام (0-9)",
+      passSymbols: "رموز (!@#$)",
+      passBtn: "اعمل باسورد جديد",
+      passCopy: "انسخ",
+      passCopied: "اتنسخ على جهازك.",
+      passNeedOne: "اختار نوع حرف واحد على الأقل.",
+      passNote: "بيتولّد على جهازك بمولّد الأرقام العشوائية بتاع المتصفح (crypto)، ومش بيتبعت ولا بيتحفظ في أي مكان.",
+      passStrength: "القوة: {s} · حوالي {b} بت",
+      passWeak: "ضعيف",
+      passMid: "متوسط",
+      passStrong: "قوي",
+      passVstrong: "قوي جدًا",
+      installBtn: "ثبّت التطبيق",
+      installTip: "لو مش لاقي زرار التثبيت: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».",
       ipTitle: "فحص IP",
       ipLabel: "IP (سيبها فاضية عشان تفحص IP بتاعك)",
       ipBtn: "افحص الـIP",
@@ -189,7 +235,7 @@
     en: {
       dir: "ltr",
       title: "مهاب الجوكࢪ · Number Checker",
-      tagline: "Phone number checker · everything runs on your device",
+      tagline: "A whole toolbox in one page · everything runs on your device",
       checkTitle: "Check a number",
       offlineChip: "Offline",
       countryLabel: "Country",
@@ -200,7 +246,7 @@
       examplesLabel: "Try:",
       aboutTitle: "About",
       localChip: "Fully local",
-      a1: "The number check and the QR run inside your browser, on your device. The IP and email tools need the internet: IP data comes from ipwho.is, mail servers are asked from Google DNS by domain name only, and the Gravatar picture comes from Gravatar by hash — nothing beyond what each tool says is sent.",
+      a1: "The number check, the QR and the password generator run inside your browser, on your device. The IP, email and domain tools need the internet: IP data comes from ipwho.is, mail servers are asked from Google DNS by domain name only, the Gravatar picture comes from Gravatar by hash, and domain records and registration data come from Google DNS and RDAP — nothing beyond what each tool says is sent.",
       a2: "No numbers are reported, nothing is uploaded, and nothing is sent to anyone.",
       a3: "The parsing library (libphonenumber-js) is bundled with the page, so it is not fetched from the internet when you check.",
       a4: "\"Valid\" means the number matches the country's international numbering plan. It does not mean the number is verified or that it belongs to anyone in particular. There is no verification here.",
@@ -208,7 +254,9 @@
       a6: "This app is independent, named \"مهاب الجوكࢪ\", and is not connected to any company or other app.",
       a7: "Saved in your browser on this device: your language choice, and the last 10 numbers you checked (you can clear that with \"Clear history\").",
       a8: "The profile pictures here are ink-style anime drawings bundled inside the app; no images are loaded from the internet.",
-      updated: "Last updated: December 19, 2026",
+      a9: "The number, QR and password tools work offline after the first visit, and the app can be installed on your phone's home screen and open on its own like any app.",
+      a10: "The app's Telegram channel: @mohab_jokr — new tools land there first.",
+      updated: "Last updated: December 20, 2026",
       copyBtn: "Copy international format",
       waBtn: "Open in WhatsApp",
       waNote: "WhatsApp is the one that tells you if the number isn't registered.",
@@ -266,6 +314,50 @@
       tabEmail: "Email",
       tabQr: "QR",
       needNet: "Needs internet",
+      tabDomain: "Domain",
+      tabPass: "Password",
+      domainTitle: "Domain check",
+      domainLabel: "Domain (no https)",
+      domainBtn: "Check the domain",
+      domainNote: "DNS records are asked from Google DNS, and registration data from RDAP (the official domain registry) — free, no key. Only the domain name is sent.",
+      domainLoading: "Asking DNS and RDAP...",
+      domainEmpty: "Type a domain first.",
+      domainBad: "That is not a domain shape. Try example.com",
+      domainIp: "IP address",
+      domainIpv6: "IPv6 address",
+      domainNs: "Name servers (NS)",
+      domainMx: "Mail servers (MX)",
+      domainNoExist: "Not registered",
+      domainNoResolve: "No address — the domain does not resolve",
+      domainRegistrar: "Registrar",
+      domainCreated: "Registered",
+      domainExpires: "Expires",
+      domainStatus: "Domain status",
+      domainNoRdap: "No registration data for this extension",
+      domainRdapErr: "Could not fetch registration data",
+      domainOk: "Registered and resolves to an address.",
+      domainRegisteredNoDns: "Registered, but it does not resolve to any address right now.",
+      domainFree: "This domain is not registered. (Final availability is confirmed at the registrar.)",
+      domainDnsErr: "Could not reach DNS right now. Try again.",
+      passTitle: "Password generator",
+      passLabel: "Password",
+      passLenLabel: "Length",
+      passUpper: "Capitals (A-Z)",
+      passLower: "Lowercase (a-z)",
+      passDigits: "Digits (0-9)",
+      passSymbols: "Symbols (!@#$)",
+      passBtn: "New password",
+      passCopy: "Copy",
+      passCopied: "Copied on your device.",
+      passNeedOne: "Pick at least one character type.",
+      passNote: "Generated on your device with the browser's crypto random generator. It is never sent or stored.",
+      passStrength: "Strength: {s} · about {b} bits",
+      passWeak: "Weak",
+      passMid: "Medium",
+      passStrong: "Strong",
+      passVstrong: "Very strong",
+      installBtn: "Install app",
+      installTip: "No install button? Use your browser menu and pick “Add to Home screen”.",
       ipTitle: "IP check",
       ipLabel: "IP (leave it empty to check your own)",
       ipBtn: "Check the IP",
@@ -1346,7 +1438,9 @@
     phone: $("pane-phone"),
     ip: $("pane-ip"),
     email: $("pane-email"),
-    qr: $("pane-qr")
+    qr: $("pane-qr"),
+    domain: $("pane-domain"),
+    pass: $("pane-pass")
   };
 
   function showTab(name) {
@@ -1732,6 +1826,259 @@
     }
   }
 
+  /* ---------- domain ---------- */
+  var domInput = $("domInput");
+  var domBtn = $("domBtn");
+  var domStatus = $("domStatus");
+  var domRows = $("domRows");
+  var domVerdict = $("domVerdict");
+
+  function normDomain(raw) {
+    var v = String(raw || "").trim().toLowerCase();
+    v = v.replace(/^[a-z][a-z0-9+.-]*:\/\//, "").replace(/^www\./, "");
+    v = v.split("/")[0].split("?")[0].split("#")[0].split("@").pop();
+    v = v.replace(/\.+$/, "");
+    return v;
+  }
+
+  function collectRec(d, type) {
+    var out = [];
+    if (d && d.Answer) {
+      for (var i = 0; i < d.Answer.length; i++) {
+        if (d.Answer[i].type === type) out.push(String(d.Answer[i].data));
+      }
+    }
+    return out;
+  }
+
+  function safeDns(domain, type) {
+    return dnsQuery(domain, type).then(null, function () { return null; });
+  }
+
+  function rdapLookup(domain) {
+    return fetch("https://rdap.org/domain/" + encodeURIComponent(domain), { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) return null;
+        return r.json();
+      })
+      .then(null, function () { return undefined; });
+  }
+
+  function rdapDate(s) {
+    if (!s) return "";
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return String(s).slice(0, 10);
+    var m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+    return d.getUTCFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (dd < 10 ? "0" : "") + dd;
+  }
+
+  function domainCheck() {
+    var d = normDomain(domInput.value);
+    domRows.hidden = true;
+    domVerdict.hidden = true;
+    setStatus(domStatus, "");
+
+    if (!d) {
+      setStatus(domStatus, t("domainEmpty"), true);
+      return;
+    }
+    if (!/^([a-z0-9\u00a1-\uffff]([a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?\.)+[a-z\u00a1-\uffff]{2,}$/.test(d)) {
+      setStatus(domStatus, t("domainBad"), true);
+      return;
+    }
+    domInput.value = d;
+    setStatus(domStatus, t("domainLoading"));
+
+    Promise.all([
+      safeDns(d, "A"), safeDns(d, "AAAA"), safeDns(d, "NS"), safeDns(d, "MX"), rdapLookup(d)
+    ]).then(function (r) {
+      var A = collectRec(r[0], 1), AAAA = collectRec(r[1], 28);
+      var NS = collectRec(r[2], 2), MX = collectRec(r[3], 15);
+      var nx = (r[0] && r[0].Status === 3) || (r[2] && r[2].Status === 3);
+      var info = r[4];
+
+      var rows = [];
+      rows.push([t("domainIp"), A.length ? A.slice(0, 4).join(", ") : (nx ? t("domainNoExist") : t("domainNoResolve")), { mono: true }]);
+      if (AAAA.length) rows.push([t("domainIpv6"), AAAA.slice(0, 3).join(", "), { mono: true }]);
+      if (NS.length) rows.push([t("domainNs"), NS.slice(0, 4).join(", "), { mono: true }]);
+      if (MX.length) {
+        var hosts = [];
+        for (var h = 0; h < MX.length; h++) {
+          var host = MX[h].replace(/^\d+\s+/, "").trim();
+          if (host && host !== ".") hosts.push(host);
+        }
+        rows.push([t("domainMx"), hosts.length ? hosts.slice(0, 3).join(", ") : t("mxNull"), { mono: true }]);
+      }
+
+      var reg = "", created = "", expires = "", statuses = [];
+      if (info) {
+        var ents = info.entities || [];
+        for (var i = 0; i < ents.length; i++) {
+          var roles = ents[i].roles || [];
+          if (roles.indexOf("registrar") === -1) continue;
+          var vc = ents[i].vcardArray;
+          if (vc && vc[1]) {
+            for (var j = 0; j < vc[1].length; j++) {
+              if (vc[1][j][0] === "fn" && vc[1][j][3]) { reg = String(vc[1][j][3]); break; }
+            }
+          }
+          if (reg) break;
+        }
+        var evs = info.events || [];
+        for (var e = 0; e < evs.length; e++) {
+          if (evs[e].eventAction === "registration") created = rdapDate(evs[e].eventDate);
+          else if (evs[e].eventAction === "expiration") expires = rdapDate(evs[e].eventDate);
+        }
+        statuses = info.status || [];
+      }
+
+      if (reg) rows.push([t("domainRegistrar"), reg]);
+      if (created) rows.push([t("domainCreated"), created, { mono: true }]);
+      if (expires) rows.push([t("domainExpires"), expires, { mono: true }]);
+      if (statuses.length) rows.push([t("domainStatus"), statuses.slice(0, 3).join(", "), { mono: true }]);
+      if (info === null) rows.push([t("domainRegistrar"), t("domainNoRdap")]);
+      if (info === undefined) rows.push([t("domainRegistrar"), t("domainRdapErr")]);
+
+      renderRowsInto(domRows, rows);
+      domRows.hidden = false;
+      setStatus(domStatus, "");
+
+      if (nx) {
+        domVerdict.textContent = t("domainFree");
+        domVerdict.className = "verdict warn";
+      } else if (A.length || AAAA.length) {
+        domVerdict.textContent = t("domainOk");
+        domVerdict.className = "verdict ok";
+      } else {
+        domVerdict.textContent = t("domainRegisteredNoDns");
+        domVerdict.className = "verdict warn";
+      }
+      domVerdict.hidden = false;
+    }).catch(function () {
+      setStatus(domStatus, t("domainDnsErr"), true);
+    });
+  }
+
+  /* ---------- password ---------- */
+  var passOut = $("passOut");
+  var passLen = $("passLen");
+  var passLenVal = $("passLenVal");
+  var passUpper = $("passUpper");
+  var passLower = $("passLower");
+  var passDigitsEl = $("passDigits");
+  var passSym = $("passSym");
+  var passBtn = $("passBtn");
+  var passCopyBtn = $("passCopyBtn");
+  var passStatus = $("passStatus");
+  var passMeter = $("passMeter");
+
+  function randInt(n) {
+    if (window.crypto && window.crypto.getRandomValues) {
+      var max = Math.floor(4294967296 / n) * n;
+      var a = new Uint32Array(1);
+      do { window.crypto.getRandomValues(a); } while (a[0] >= max);
+      return a[0] % n;
+    }
+    return Math.floor(Math.random() * n);
+  }
+
+  function genPassword() {
+    var len = parseInt(passLen.value, 10) || 16;
+    var sets = [];
+    if (passUpper.checked) sets.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+    if (passLower.checked) sets.push("abcdefghijklmnopqrstuvwxyz");
+    if (passDigitsEl.checked) sets.push("0123456789");
+    if (passSym.checked) sets.push("!@#$%^&*()-_=+[]{};:,.?/");
+    if (!sets.length) {
+      setStatus(passStatus, t("passNeedOne"), true);
+      passMeter.hidden = true;
+      return;
+    }
+    var all = sets.join("");
+    var chars = [];
+    for (var i = 0; i < sets.length && i < len; i++) chars.push(sets[i].charAt(randInt(sets[i].length)));
+    while (chars.length < len) chars.push(all.charAt(randInt(all.length)));
+    for (var k = chars.length - 1; k > 0; k--) {
+      var j = randInt(k + 1);
+      var tmp = chars[k];
+      chars[k] = chars[j];
+      chars[j] = tmp;
+    }
+    passOut.value = chars.join("");
+    setStatus(passStatus, "");
+    var bits = Math.round(len * (Math.log(all.length) / Math.LN2));
+    var label = bits < 50 ? t("passWeak") : bits < 80 ? t("passMid") : bits < 120 ? t("passStrong") : t("passVstrong");
+    passMeter.textContent = t("passStrength").replace("{s}", label).replace("{b}", bits);
+    passMeter.className = "verdict " + (bits < 50 ? "warn" : "ok");
+    passMeter.hidden = false;
+  }
+
+  function legacyCopyText(text, done, fail) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      ok ? done() : fail();
+    } catch (e) { fail(); }
+  }
+
+  function copyPass() {
+    var v = passOut.value;
+    if (!v) return;
+    var done = function () { setStatus(passStatus, t("passCopied")); };
+    var fail = function () { setStatus(passStatus, t("copyFail"), true); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(v).then(done, function () { legacyCopyText(v, done, fail); });
+    } else {
+      legacyCopyText(v, done, fail);
+    }
+  }
+
+  /* ---------- install (PWA) ---------- */
+  var installBtn = $("installBtn");
+  var installTip = $("installTip");
+  var deferredPrompt = null;
+
+  function standalone() {
+    try {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    window.__mjBip = true;
+    if (installTip) installTip.hidden = true;
+  });
+
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null;
+    window.__mjInstalled = true;
+    if (installTip) installTip.hidden = true;
+  });
+
+  if (installBtn) {
+    if (standalone()) installBtn.hidden = true;
+    installBtn.addEventListener("click", function () {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function (c) {
+          window.__mjChoice = c && c.outcome;
+          deferredPrompt = null;
+        }, function () { deferredPrompt = null; });
+        return;
+      }
+      if (installTip) installTip.hidden = !installTip.hidden;
+    });
+  }
+
   /* ---------- events ---------- */
   document.addEventListener("submit", function (e) { e.preventDefault(); }, true);
   checkBtn.addEventListener("click", function () { check(); });
@@ -1781,6 +2128,21 @@
     if (e.key === "Enter") { e.preventDefault(); makeQr(); }
   });
 
+  domBtn.addEventListener("click", domainCheck);
+  domInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); domainCheck(); }
+  });
+  passBtn.addEventListener("click", genPassword);
+  passCopyBtn.addEventListener("click", copyPass);
+  passLen.addEventListener("input", function () {
+    passLenVal.textContent = passLen.value;
+    genPassword();
+  });
+  var passOpts = [passUpper, passLower, passDigitsEl, passSym];
+  for (var po = 0; po < passOpts.length; po++) {
+    passOpts[po].addEventListener("change", genPassword);
+  }
+
   profNext.addEventListener("click", nextProfile);
   profSh.addEventListener("click", shareProfile);
 
@@ -1810,6 +2172,12 @@
   /* ---------- boot ---------- */
   applyLang(lang);
   restoreState();
+  genPassword();
+
+  try {
+    var wanted = (location.search.match(/[?&]t=([a-z]+)/) || [])[1];
+    if (wanted && panes[wanted] && wanted !== "phone") showTab(wanted);
+  } catch (e) {}
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {

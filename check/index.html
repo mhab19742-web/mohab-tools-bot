@@ -4,27 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0507">
-<meta name="description" content="مهاب الجوكࢪ · فاحص أرقام موبايل من أي دولة: صحيح ولا غلط، البلد، نوع الخط، وشبكة الرقم المصري. الفحص كله على جهازك.">
+<meta name="description" content="مهاب الجوكࢪ · صندوق أدوات: فحص أرقام الموبايل من أي دولة، فحص IP، فحص إيميل، فحص دومين، QR للرقم، ومولّد باسورد.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://mhab19742-web.github.io/mohab-tools-bot/check/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="مهاب الجوكࢪ">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:title" content="مهاب الجوكࢪ · فاحص الأرقام">
-<meta property="og:description" content="اكتب أي رقم موبايل من أي دولة، والتطبيق يقولك صحيح ولا غلط، البلد، نوع الخط، وشبكة الرقم المصري. الفحص كله على جهازك.">
+<meta property="og:title" content="مهاب الجوكࢪ · صندوق الأدوات">
+<meta property="og:description" content="صندوق أدوات في صفحة واحدة: فحص أرقام من أي دولة، فحص IP، فحص إيميل ودومين، QR للرقم، ومولّد باسورد.">
 <meta property="og:url" content="https://mhab19742-web.github.io/mohab-tools-bot/check/">
 <meta property="og:image" content="https://mhab19742-web.github.io/mohab-tools-bot/check/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="مهاب الجوكࢪ · فاحص الأرقام">
+<meta name="twitter:title" content="مهاب الجوكࢪ · صندوق الأدوات">
 <meta name="twitter:description" content="فحص أرقام موبايل من أي دولة، محلي بالكامل على جهازك.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="مهاب الجوكࢪ">
-<title>مهاب الجوكࢪ · فاحص الأرقام</title>
+<title>مهاب الجوكࢪ · صندوق الأدوات</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=21">
+<link rel="stylesheet" href="./styles.css?v=22">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -50,7 +50,7 @@
     </div>
     <div class="brand-txt">
       <h1>مهاب الجوكࢪ</h1>
-      <p data-i18n="tagline">فاحص أرقام الموبايل · كل الفحص على جهازك</p>
+      <p data-i18n="tagline">صندوق أدوات في صفحة واحدة · كل الفحص على جهازك</p>
     </div>
   </div>
   <button id="langBtn" class="lang" type="button" aria-label="تغيير اللغة">EN</button>
@@ -62,6 +62,8 @@
     <button class="tab" type="button" data-tab="ip" data-i18n="tabIp">IP</button>
     <button class="tab" type="button" data-tab="email" data-i18n="tabEmail">إيميل</button>
     <button class="tab" type="button" data-tab="qr" data-i18n="tabQr">QR</button>
+    <button class="tab" type="button" data-tab="domain" data-i18n="tabDomain">دومين</button>
+    <button class="tab" type="button" data-tab="pass" data-i18n="tabPass">باسورد</button>
   </nav>
 
   <div class="tabpane" id="pane-phone">
@@ -224,6 +226,54 @@
     </section>
   </div>
 
+  <div class="tabpane" id="pane-domain" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="domainTitle">فحص دومين</h2>
+        <span class="chip chip-net" data-i18n="needNet">محتاج إنترنت</span>
+      </div>
+      <label class="field-label" for="domInput" data-i18n="domainLabel">الدومين (من غير https)</label>
+      <div class="input-wrap">
+        <input id="domInput" type="text" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="example.com">
+      </div>
+      <div class="actions">
+        <button id="domBtn" class="btn primary" type="button" data-i18n="domainBtn">افحص الدومين</button>
+      </div>
+      <p id="domStatus" class="net-status" hidden></p>
+      <dl id="domRows" class="rows" hidden></dl>
+      <p id="domVerdict" class="verdict" hidden></p>
+      <p class="net-note" data-i18n="domainNote">السجلات (DNS) بتتسأل من Google DNS، وبيانات التسجيل من RDAP (سجل الدومينات الرسمي) — مجاني ومن غير مفتاح. اللي بيتبعت هو اسم الدومين بس.</p>
+    </section>
+  </div>
+
+  <div class="tabpane" id="pane-pass" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="passTitle">مولّد باسورد</h2>
+        <span class="chip" data-i18n="offlineChip">بدون إنترنت</span>
+      </div>
+      <label class="field-label" for="passOut" data-i18n="passLabel">الباسورد</label>
+      <div class="input-wrap">
+        <input id="passOut" type="text" dir="ltr" readonly autocomplete="off" spellcheck="false" placeholder="—">
+      </div>
+      <label class="field-label" for="passLen"><span data-i18n="passLenLabel">الطول</span>: <b id="passLenVal">16</b></label>
+      <input id="passLen" class="range" type="range" min="8" max="48" step="1" value="16" aria-label="الطول">
+      <div class="opts">
+        <label class="opt"><input id="passUpper" type="checkbox" checked><span data-i18n="passUpper">حروف كابيتال (A-Z)</span></label>
+        <label class="opt"><input id="passLower" type="checkbox" checked><span data-i18n="passLower">حروف صغيرة (a-z)</span></label>
+        <label class="opt"><input id="passDigits" type="checkbox" checked><span data-i18n="passDigits">أرقام (0-9)</span></label>
+        <label class="opt"><input id="passSym" type="checkbox" checked><span data-i18n="passSymbols">رموز (!@#$)</span></label>
+      </div>
+      <div class="actions">
+        <button id="passBtn" class="btn primary" type="button" data-i18n="passBtn">اعمل باسورد جديد</button>
+        <button id="passCopyBtn" class="btn ghost" type="button" data-i18n="passCopy">انسخ</button>
+      </div>
+      <p id="passStatus" class="net-status" hidden></p>
+      <p id="passMeter" class="verdict" hidden></p>
+      <p class="net-note" data-i18n="passNote">بيتولّد على جهازك بمولّد الأرقام العشوائية بتاع المتصفح (crypto)، ومش بيتبعت ولا بيتحفظ في أي مكان.</p>
+    </section>
+  </div>
+
   <section class="card about" id="about">
     <div class="card-head">
       <h2 data-i18n="aboutTitle">عن التطبيق</h2>
@@ -238,18 +288,30 @@
       <li data-i18n="a6">التطبيق مستقل باسم «مهاب الجوكر» ومالوش أي علاقة بأي شركة أو تطبيق تاني.</li>
       <li data-i18n="a7">اللي بيتحفظ في المتصفح على جهازك: اختيار اللغة، وسجل آخر ١٠ أرقام فحصتها (وتقدر تمسحه من زرار «امسح السجل»).</li>
       <li data-i18n="a8">صور البروفايل في القسم ده رسومات أنمي بأسلوب الحبر، موجودة جوه التطبيق، ومفيش أي صور بتتحمّل من الإنترنت.</li>
+      <li data-i18n="a9">أدوات الرقم والـQR ومولّد الباسورد بتشتغل من غير إنترنت بعد أول فتح، والتطبيق ممكن يتثبّت على شاشة موبايلك ويفتح لوحده زي أي تطبيق.</li>
+      <li data-i18n="a10">قناة التطبيق على تليجرام @mohab_jokr — أي جديد أو أداة بتتنزل هناك الأول.</li>
     </ul>
   </section>
 </main>
 
 <footer class="foot">
-  <span data-i18n="updated">آخر تحديث: 19 ديسمبر 2026</span>
-  <span class="dot" aria-hidden="true">·</span>
-  <span>مهاب الجوكࢪ</span>
+  <div class="foot-row">
+    <span data-i18n="updated">آخر تحديث: 20 ديسمبر 2026</span>
+    <span class="dot" aria-hidden="true">·</span>
+    <span>مهاب الجوكࢪ</span>
+  </div>
+  <div class="foot-row">
+    <button id="installBtn" class="chip chip-btn" type="button" data-i18n="installBtn">ثبّت التطبيق</button>
+    <a class="tg-link" href="https://t.me/mohab_jokr" target="_blank" rel="noopener noreferrer" aria-label="قناة تليجرام @mohab_jokr">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.04 15.47 8.9 19a.8.8 0 0 0 1.28.62l2.3-1.74 4.7 3.44c.87.48 1.48.23 1.7-.8l3.05-14.3c.28-1.28-.46-1.86-1.3-1.55L1.9 9.9c-1.24.49-1.23 1.19-.22 1.5l4.63 1.45 10.7-6.75c.5-.33.96-.15.58.18z"/></svg>
+      <span>@mohab_jokr</span>
+    </a>
+  </div>
+  <p id="installTip" class="foot-tip" hidden data-i18n="installTip">لو مش لاقي زرار التثبيت: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».</p>
 </footer>
 
-<script src="./vendor/libphonenumber-js.max.js?v=21"></script>
-<script src="./vendor/qrcode.js?v=21"></script>
-<script src="./app.js?v=21"></script>
+<script src="./vendor/libphonenumber-js.max.js?v=22"></script>
+<script src="./vendor/qrcode.js?v=22"></script>
+<script src="./app.js?v=22"></script>
 </body>
 </html>
