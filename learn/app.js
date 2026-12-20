@@ -78,7 +78,6 @@ const EN = {
   s5r3: 'A free open source password manager for phone and computer.',
   s5r4n: 'Our hacker/ app',
   s5r4: 'The safety and check sections: breach check, password generator, link checker, all on your device.',
-  pinNote: 'The hacker/ page opens with a 4 digit code, and the code is 2244 (the lock there is decorative).',
   s6t: 'Write a vulnerability report and fix it',
   s6why: 'The real value is not that you found the weakness, it is that you describe it so someone can fix it.',
   s6l1: 'Report shape: title, summary, reproduction steps, impact, fix, references.',

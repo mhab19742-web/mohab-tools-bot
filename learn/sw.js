@@ -1,5 +1,5 @@
-/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v1 */
-var CACHE = 'mohab-joker-learn-v2';
+/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v3 */
+var CACHE = 'mohab-joker-learn-v3';
 var ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,8 @@ var ASSETS = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-maskable-512.png'
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function (event) {
