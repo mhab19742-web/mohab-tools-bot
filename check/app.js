@@ -3429,10 +3429,12 @@
   renderFancy();
   fillCurrencies();
 
+  var bootTab = "phone";
   try {
     var wanted = (location.search.match(/[?&]t=([a-z]+)/) || [])[1];
-    if (wanted && panes[wanted] && wanted !== "phone") showTab(wanted);
+    if (wanted && panes[wanted]) bootTab = wanted;
   } catch (e) {}
+  showTab(bootTab);
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
