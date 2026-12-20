@@ -2800,7 +2800,7 @@
     list.push([t("styFlower"), "\u273F " + t0 + " \u273F"]);
     list.push([t("styBlock"), "\u25B0 " + t0 + " \u25B0"]);
     list.push([t("styDiamond"), "\u25C8 " + t0 + " \u25C8"]);
-    list.push([t("styArrow"), "\u2570\u203F\u256F " + t0]);
+    list.push([t("styArrow"), "\u25B8 " + t0 + " \u25C2"]);
     return list;
   }
 
