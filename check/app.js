@@ -186,7 +186,10 @@
       imgSoftware: "برنامج التعديل",
       imgDims: "أبعاد الصورة",
       imgGps: "مكان التصوير",
-      imgNoExif: "الصورة دي مفيهاش بيانات EXIF — غالبًا اتشالت لما اتبعتت على واتساب أو تليجرام.",
+      imgNoExif: "الصورة دي مفيهاش بيانات EXIF — يا إما اتشالت لما اتبعتت على واتساب أو تليجرام، يا إما الصورة أصلاً مش من كاميرا (سكرين شوت مثلاً).",
+      imgNoGps: "مفيش مكان محفوظ في الصورة — بيتشال لما تتبعت على واتساب أو تليجرام، أو لو الكاميرا مش مسموح لها بالمكان.",
+      imgHeicGps: "مفيش — الصورة بصيغة HEIC والبيانات بتاعتها مش بتتقرا هنا.",
+      imgHeic: "الصورة بصيغة HEIC (زي صور الآيفون). البيانات جواها بشكل تاني ومش بتتقرا هنا — حوّلها JPG أو خد سكرين شوت وهتشتغل.",
       imgHasSoftware: "في الملف اسم برنامج تعديل: {s}. ده مش دليل على إن الصورة مزيفة، بس معناه إنها عدت على برنامج.",
       imgHasExif: "الصورة فيها بيانات من الجهاز اللي صورها. ده مش دليل على إنها حقيقية ولا مزيفة.",
       imgMap: "افتح المكان على الخريطة",
@@ -492,7 +495,10 @@
       imgSoftware: "Editing app",
       imgDims: "Dimensions",
       imgGps: "Taken at",
-      imgNoExif: "This photo has no EXIF data — most likely it was stripped when it was sent on WhatsApp or Telegram.",
+      imgNoExif: "This photo has no EXIF data — either it was stripped when it was sent on WhatsApp or Telegram, or the photo never came from a camera (a screenshot, for example).",
+      imgNoGps: "No location saved in this photo — it gets stripped when a photo is sent on WhatsApp or Telegram, or when the camera is not allowed to use location.",
+      imgHeicGps: "None — this is a HEIC file and its data is not read here.",
+      imgHeic: "This is a HEIC file (like iPhone photos). Its data is stored differently and is not read here — convert it to JPG or take a screenshot and it will work.",
       imgHasSoftware: "The file names an editing app: {s}. That is not proof the photo is fake, only that it passed through that app.",
       imgHasExif: "The photo carries data from the device that shot it. That is not proof it is real or fake.",
       imgMap: "Open the place on the map",
@@ -2713,6 +2719,8 @@
 
   function imgCheck(file) {
     if (!file) return;
+    var fname = file.name || "";
+    var isHeic = /hei[cf]/i.test(file.type || "") || /\.hei[cf]$/i.test(fname);
     imgRows.hidden = true;
     imgVerdict.hidden = true;
     setStatus(imgStatus, t("imgWorking"));
@@ -2760,13 +2768,17 @@
       if (software) rows.push([t("imgSoftware"), String(software), { ltr: true }]);
       if (dims) rows.push([t("imgDims"), dims, { ltr: true }]);
       if (gpsText) rows.push([t("imgGps"), gpsText, { ltr: true }]);
+      else rows.push([t("imgGps"), isHeic ? t("imgHeicGps") : t("imgNoGps")]);
 
       renderRowsInto(imgRows, rows);
       imgRows.hidden = false;
       setStatus(imgStatus, "");
 
       imgVerdict.hidden = false;
-      if (!info) {
+      if (isHeic) {
+        imgVerdict.className = "verdict warn";
+        imgVerdict.textContent = t("imgHeic");
+      } else if (!info) {
         imgVerdict.className = "verdict warn";
         imgVerdict.textContent = t("imgNoExif");
       } else if (software) {
