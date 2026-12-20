@@ -3894,22 +3894,27 @@
 
   function shareApp() {
     var text = t("shareText");
-    var full = text + "\n" + APP_URL;
-    var flash = function () {
+    if (navigator.share) {
+      navigator.share({ title: t("shareTitle"), text: text, url: APP_URL }).then(function () {}, function (err) {
+        if (err && err.name === "AbortError") return;
+        copyShare();
+      });
+      return;
+    }
+    copyShare();
+  }
+
+  function copyShare() {
+    var full = t("shareText") + "\n" + APP_URL;
+    var done = function () {
       if (!shareBtn) return;
       shareBtn.textContent = t("shareCopied");
       setTimeout(function () { shareBtn.textContent = t("shareBtn"); }, 1700);
     };
-    if (navigator.share) {
-      navigator.share({ title: t("shareTitle"), text: text, url: APP_URL }).then(function () {}, function () {});
-      return;
-    }
-    var done = flash;
     var fail = function () {
-      if (shareBtn) {
-        shareBtn.textContent = t("shareFail");
-        setTimeout(function () { shareBtn.textContent = t("shareBtn"); }, 2600);
-      }
+      if (!shareBtn) return;
+      shareBtn.textContent = t("shareFail");
+      setTimeout(function () { shareBtn.textContent = t("shareBtn"); }, 2600);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(full).then(done, function () { legacyCopyText(full, done, fail); });
