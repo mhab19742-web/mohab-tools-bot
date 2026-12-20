@@ -1678,15 +1678,30 @@
   var gravImg = $("gravImg");
   var gravCap = $("gravCap");
 
+  function fetchWithTimeout(url, opts, ms) {
+    var o = opts || {};
+    o.cache = "no-store";
+    if (!window.AbortController) return fetch(url, o);
+    var c = new AbortController();
+    o.signal = c.signal;
+    var timer = setTimeout(function () { c.abort(); }, ms || 9000);
+    return fetch(url, o).then(function (r) {
+      clearTimeout(timer);
+      return r;
+    }, function (e) {
+      clearTimeout(timer);
+      throw e;
+    });
+  }
+
   function dnsQuery(domain, type) {
     var q = "name=" + encodeURIComponent(domain) + "&type=" + type;
-    return fetch("https://dns.google/resolve?" + q, { cache: "no-store" }).then(function (r) {
+    return fetchWithTimeout("https://dns.google/resolve?" + q, {}, 9000).then(function (r) {
       return r.json();
     }).catch(function () {
-      return fetch("https://cloudflare-dns.com/dns-query?" + q, {
-        headers: { accept: "application/dns-json" },
-        cache: "no-store"
-      }).then(function (r) { return r.json(); });
+      return fetchWithTimeout("https://cloudflare-dns.com/dns-query?" + q, {
+        headers: { accept: "application/dns-json" }
+      }, 9000).then(function (r) { return r.json(); });
     });
   }
 
@@ -1856,7 +1871,7 @@
   }
 
   function rdapLookup(domain) {
-    return fetch("https://rdap.org/domain/" + encodeURIComponent(domain), { cache: "no-store" })
+    return fetchWithTimeout("https://rdap.org/domain/" + encodeURIComponent(domain), {}, 9000)
       .then(function (r) {
         if (!r.ok) return null;
         return r.json();
@@ -1889,15 +1904,19 @@
     domInput.value = d;
     setStatus(domStatus, t("domainLoading"));
 
+    var rows = [];
+    function paint() {
+      renderRowsInto(domRows, rows);
+      domRows.hidden = false;
+    }
+
     Promise.all([
-      safeDns(d, "A"), safeDns(d, "AAAA"), safeDns(d, "NS"), safeDns(d, "MX"), rdapLookup(d)
+      safeDns(d, "A"), safeDns(d, "AAAA"), safeDns(d, "NS"), safeDns(d, "MX")
     ]).then(function (r) {
       var A = collectRec(r[0], 1), AAAA = collectRec(r[1], 28);
       var NS = collectRec(r[2], 2), MX = collectRec(r[3], 15);
       var nx = (r[0] && r[0].Status === 3) || (r[2] && r[2].Status === 3);
-      var info = r[4];
 
-      var rows = [];
       rows.push([t("domainIp"), A.length ? A.slice(0, 4).join(", ") : (nx ? t("domainNoExist") : t("domainNoResolve")), { mono: true }]);
       if (AAAA.length) rows.push([t("domainIpv6"), AAAA.slice(0, 3).join(", "), { mono: true }]);
       if (NS.length) rows.push([t("domainNs"), NS.slice(0, 4).join(", "), { mono: true }]);
@@ -1910,6 +1929,25 @@
         rows.push([t("domainMx"), hosts.length ? hosts.slice(0, 3).join(", ") : t("mxNull"), { mono: true }]);
       }
 
+      paint();
+      setStatus(domStatus, "");
+
+      if (nx) {
+        domVerdict.textContent = t("domainFree");
+        domVerdict.className = "verdict warn";
+      } else if (A.length || AAAA.length) {
+        domVerdict.textContent = t("domainOk");
+        domVerdict.className = "verdict ok";
+      } else {
+        domVerdict.textContent = t("domainRegisteredNoDns");
+        domVerdict.className = "verdict warn";
+      }
+      domVerdict.hidden = false;
+    }).catch(function () {
+      setStatus(domStatus, t("domainDnsErr"), true);
+    });
+
+    rdapLookup(d).then(function (info) {
       var reg = "", created = "", expires = "", statuses = [];
       if (info) {
         var ents = info.entities || [];
@@ -1938,24 +1976,7 @@
       if (statuses.length) rows.push([t("domainStatus"), statuses.slice(0, 3).join(", "), { mono: true }]);
       if (info === null) rows.push([t("domainRegistrar"), t("domainNoRdap")]);
       if (info === undefined) rows.push([t("domainRegistrar"), t("domainRdapErr")]);
-
-      renderRowsInto(domRows, rows);
-      domRows.hidden = false;
-      setStatus(domStatus, "");
-
-      if (nx) {
-        domVerdict.textContent = t("domainFree");
-        domVerdict.className = "verdict warn";
-      } else if (A.length || AAAA.length) {
-        domVerdict.textContent = t("domainOk");
-        domVerdict.className = "verdict ok";
-      } else {
-        domVerdict.textContent = t("domainRegisteredNoDns");
-        domVerdict.className = "verdict warn";
-      }
-      domVerdict.hidden = false;
-    }).catch(function () {
-      setStatus(domStatus, t("domainDnsErr"), true);
+      paint();
     });
   }
 
