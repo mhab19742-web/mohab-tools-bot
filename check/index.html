@@ -24,7 +24,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=27">
+<link rel="stylesheet" href="./styles.css?v=28">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -64,6 +64,8 @@
     <button class="tab" type="button" data-tab="qr" data-i18n="tabQr">QR</button>
     <button class="tab" type="button" data-tab="domain" data-i18n="tabDomain">دومين</button>
     <button class="tab" type="button" data-tab="pass" data-i18n="tabPass">باسورد</button>
+    <button class="tab" type="button" data-tab="fancy" data-i18n="tabFancy">زخرفة</button>
+    <button class="tab" type="button" data-tab="img" data-i18n="tabImg">صورة</button>
   </nav>
 
   <div class="tabpane" id="pane-phone">
@@ -299,6 +301,59 @@
       <p id="passMeter" class="verdict" hidden></p>
       <p class="net-note" data-i18n="passNote">بيتولّد على جهازك بمولّد الأرقام العشوائية بتاع المتصفح (crypto)، ومش بيتبعت ولا بيتحفظ في أي مكان.</p>
     </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="leakTitle">الباسورد اتسرب؟</h2>
+        <span class="chip chip-net" data-i18n="needNet">محتاج إنترنت</span>
+      </div>
+      <label class="field-label" for="leakInput" data-i18n="leakLabel">الباسورد اللي عايز تتأكد منه</label>
+      <div class="input-wrap">
+        <input id="leakInput" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="••••••••">
+      </div>
+      <div class="actions">
+        <button id="leakBtn" class="btn primary" type="button" data-i18n="leakBtn">افحص الباسورد</button>
+      </div>
+      <p id="leakStatus" class="net-status" hidden></p>
+      <p id="leakVerdict" class="verdict" hidden></p>
+      <p class="net-note" data-i18n="leakNote">بنسأل خدمة Pwned Passwords (مجانية وبدون مفتاح) بأول ٥ حروف من بصمة SHA-1 للباسورد بس — الباسورد نفسه مش بيخرج من جهازك ولا بيتخزن. الرد بيقول ظهر كام مرة في تسريبات معروفة.</p>
+    </section>
+  </div>
+
+  <div class="tabpane" id="pane-fancy" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="fancyTitle">زخرفة الاسم</h2>
+        <span class="chip" data-i18n="offlineChip">بدون إنترنت</span>
+      </div>
+      <label class="field-label" for="fancyInput" data-i18n="fancyLabel">اكتب الاسم أو الكلام</label>
+      <div class="input-wrap">
+        <input id="fancyInput" type="text" autocomplete="off" spellcheck="false" placeholder="مهاب الجوكر">
+      </div>
+      <p class="hint" data-i18n="fancyHint">دوس على أي شكل ينتسخ على طول، وبعدها الصقه في واتساب أو تليجرام.</p>
+      <p id="fancyStatus" class="net-status" hidden></p>
+      <div id="fancyList" class="fancy-list"></div>
+      <p class="net-note" data-i18n="fancyNote">الزخرفة بتستبدل الحروف بحروف مزخرفة من نفس اليونيكود، وكله بيحصل على جهازك. بعض الأشكال ممكن متبانش على كل الأجهزة.</p>
+    </section>
+  </div>
+
+  <div class="tabpane" id="pane-img" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="imgTitle">بيانات الصورة</h2>
+        <span class="chip" data-i18n="offlineChip">بدون إنترنت</span>
+      </div>
+      <p class="hint" data-i18n="imgHint">ارفع صورة، والتطبيق يقولك تاريخ التصوير، الجهاز أو الكاميرا، مكان التصوير لو موجود، وأي برنامج تعديل ساب اسمه في الملف.</p>
+      <div class="actions">
+        <label class="btn primary" for="imgFile" data-i18n="imgPick">ارفع صورة</label>
+        <input id="imgFile" class="file-in" type="file" accept="image/*">
+      </div>
+      <p id="imgStatus" class="net-status" hidden></p>
+      <div id="imgPreviewWrap" class="img-prev" hidden><img id="imgPreview" alt=""></div>
+      <dl id="imgRows" class="rows" hidden></dl>
+      <p id="imgVerdict" class="verdict" hidden></p>
+      <p class="net-note" data-i18n="imgNote">البيانات بتتقرا من الملف نفسه على جهازك، ومفيش صورة بتتبعت لأي مكان. التطبيق بيقول اللي الملف بيقوله بس — مش بيحكم إن الصورة حقيقية ولا مزيفة، لأن البيانات دي ممكن تتمسح أو تتغير.</p>
+    </section>
   </div>
 
   <section class="card about" id="about">
@@ -337,9 +392,9 @@
   <p id="installTip" class="foot-tip" hidden data-i18n="installTip">لو مش لاقي زرار التثبيت: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».</p>
 </footer>
 
-<script src="./vendor/libphonenumber-js.max.js?v=27"></script>
-<script src="./vendor/qrcode.js?v=27"></script>
-<script src="./vendor/jsqr.js?v=27"></script>
-<script src="./app.js?v=27"></script>
+<script src="./vendor/libphonenumber-js.max.js?v=28"></script>
+<script src="./vendor/qrcode.js?v=28"></script>
+<script src="./vendor/jsqr.js?v=28"></script>
+<script src="./app.js?v=28"></script>
 </body>
 </html>

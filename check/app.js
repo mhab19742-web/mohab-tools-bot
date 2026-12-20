@@ -129,6 +129,68 @@
       passMid: "متوسط",
       passStrong: "قوي",
       passVstrong: "قوي جدًا",
+      tabFancy: "زخرفة",
+      tabImg: "صورة",
+      fancyTitle: "زخرفة الاسم",
+      fancyLabel: "اكتب الاسم أو الكلام",
+      fancyHint: "دوس على أي شكل ينتسخ على طول، وبعدها الصقه في واتساب أو تليجرام.",
+      fancyNote: "الزخرفة بتستبدل الحروف بحروف مزخرفة من نفس اليونيكود، وكله بيحصل على جهازك. بعض الأشكال ممكن متبانش على كل الأجهزة.",
+      fancyEmpty: "اكتب حاجة الأول.",
+      fancyCopy: "دوس للنسخ",
+      styBold: "عريض",
+      styItalic: "مايل",
+      styBoldItalic: "عريض مايل",
+      styScript: "خط اليد",
+      styBoldScript: "خط يد تقيل",
+      styFraktur: "قوطي",
+      styDouble: "مفرغ",
+      stySans: "ساده",
+      stySansBold: "ساده عريض",
+      styMono: "آلة كاتبة",
+      styFull: "عريض عربي",
+      styCircle: "دواير",
+      stySquare: "مربعات",
+      stySmall: "صغير",
+      styStrike: "مشطوب",
+      styUnder: "تحته خط",
+      styArabicJoin: "عربي ممدود",
+      styArabicOver: "عربي بخط تحت",
+      styArabicTilde: "عربي بموجة",
+      styArabicDots: "عربي بشدة",
+      styStars: "نجوم",
+      styCrown: "تاج",
+      styFrames: "إطار",
+      styDots: "نقط",
+      styLines: "خطوط",
+      leakTitle: "الباسورد اتسرب؟",
+      leakLabel: "الباسورد اللي عايز تتأكد منه",
+      leakBtn: "افحص الباسورد",
+      leakNote: "بنسأل خدمة Pwned Passwords (مجانية وبدون مفتاح) بأول ٥ حروف من بصمة SHA-1 للباسورد بس — الباسورد نفسه مش بيخرج من جهازك ولا بيتخزن. الرد بيقول ظهر كام مرة في تسريبات معروفة.",
+      leakEmpty: "اكتب الباسورد الأول.",
+      leakNoCrypto: "المتصفح ده مش بيدعم الحساب المطلوب.",
+      leakWorking: "بنشوف البصمة...",
+      leakFound: "الباسورد ده ظهر {n} مرة في تسريبات معروفة. غيّره فورًا ولو مستخدم في أي حاجة تانية.",
+      leakClean: "مش موجود في التسريبات المعروفة. (ده مش ضمان إنه قوي، بس معناه إنه مش منتشر في التسريبات.)",
+      leakErr: "الخدمة مش رادة دلوقتي. جرّب تاني.",
+      imgTitle: "بيانات الصورة",
+      imgHint: "ارفع صورة، والتطبيق يقولك تاريخ التصوير، الجهاز أو الكاميرا، مكان التصوير لو موجود، وأي برنامج تعديل ساب اسمه في الملف.",
+      imgPick: "ارفع صورة",
+      imgNote: "البيانات بتتقرا من الملف نفسه على جهازك، ومفيش صورة بتتبعت لأي مكان. التطبيق بيقول اللي الملف بيقوله بس — مش بيحكم إن الصورة حقيقية ولا مزيفة، لأن البيانات دي ممكن تتمسح أو تتغير.",
+      imgWorking: "بنقرا الملف...",
+      imgName: "اسم الملف",
+      imgSize: "حجم الملف",
+      imgType: "نوع الملف",
+      imgDevice: "الجهاز / الكاميرا",
+      imgLens: "العدسة",
+      imgTaken: "تاريخ التصوير",
+      imgSoftware: "برنامج التعديل",
+      imgDims: "أبعاد الصورة",
+      imgGps: "مكان التصوير",
+      imgNoExif: "الصورة دي مفيهاش بيانات EXIF — غالبًا اتشالت لما اتبعتت على واتساب أو تليجرام.",
+      imgHasSoftware: "في الملف اسم برنامج تعديل: {s}. ده مش دليل على إن الصورة مزيفة، بس معناه إنها عدت على برنامج.",
+      imgHasExif: "الصورة فيها بيانات من الجهاز اللي صورها. ده مش دليل على إنها حقيقية ولا مزيفة.",
+      imgMap: "افتح المكان على الخريطة",
+      imgErr: "الملف مش بيتقرا.",
       installBtn: "ثبّت التطبيق",
       installTip: "لو مش لاقي زرار التثبيت: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».",
       ipTitle: "فحص IP",
@@ -373,6 +435,68 @@
       passMid: "Medium",
       passStrong: "Strong",
       passVstrong: "Very strong",
+      tabFancy: "Fancy",
+      tabImg: "Photo",
+      fancyTitle: "Fancy text",
+      fancyLabel: "Type a name or some words",
+      fancyHint: "Tap any style to copy it, then paste it in WhatsApp or Telegram.",
+      fancyNote: "Styles swap the letters for decorative Unicode characters, all on your device. Some styles may not show on every device.",
+      fancyEmpty: "Type something first.",
+      fancyCopy: "Tap to copy",
+      styBold: "Bold",
+      styItalic: "Italic",
+      styBoldItalic: "Bold italic",
+      styScript: "Script",
+      styBoldScript: "Bold script",
+      styFraktur: "Gothic",
+      styDouble: "Outline",
+      stySans: "Sans",
+      stySansBold: "Sans bold",
+      styMono: "Typewriter",
+      styFull: "Full width",
+      styCircle: "Circles",
+      stySquare: "Squares",
+      stySmall: "Small caps",
+      styStrike: "Struck",
+      styUnder: "Underlined",
+      styArabicJoin: "Arabic stretched",
+      styArabicOver: "Arabic underline",
+      styArabicTilde: "Arabic wave",
+      styArabicDots: "Arabic stress",
+      styStars: "Stars",
+      styCrown: "Crown",
+      styFrames: "Frame",
+      styDots: "Dots",
+      styLines: "Lines",
+      leakTitle: "Was it leaked?",
+      leakLabel: "The password to check",
+      leakBtn: "Check the password",
+      leakNote: "We ask the free Pwned Passwords service with only the first 5 characters of the password's SHA-1 hash — the password itself never leaves your device and is never stored. The answer says how many times it showed up in known breaches.",
+      leakEmpty: "Type the password first.",
+      leakNoCrypto: "This browser does not support the needed crypto.",
+      leakWorking: "Checking the hash...",
+      leakFound: "This password showed up {n} times in known breaches. Change it now, and anywhere else you used it.",
+      leakClean: "Not in the known breaches. (Not a strength guarantee, just that it is not in the leaked lists.)",
+      leakErr: "The service is not answering right now. Try again.",
+      imgTitle: "Photo details",
+      imgHint: "Upload a photo and the app tells you when it was taken, the phone or camera, where it was taken if that is in the file, and any editing app that left its name.",
+      imgPick: "Upload a photo",
+      imgNote: "The data is read from the file itself on your device, and no photo is sent anywhere. The app only reports what the file says — it does not judge whether a photo is real or fake, because that data can be removed or changed.",
+      imgWorking: "Reading the file...",
+      imgName: "File name",
+      imgSize: "File size",
+      imgType: "File type",
+      imgDevice: "Phone / camera",
+      imgLens: "Lens",
+      imgTaken: "Taken",
+      imgSoftware: "Editing app",
+      imgDims: "Dimensions",
+      imgGps: "Taken at",
+      imgNoExif: "This photo has no EXIF data — most likely it was stripped when it was sent on WhatsApp or Telegram.",
+      imgHasSoftware: "The file names an editing app: {s}. That is not proof the photo is fake, only that it passed through that app.",
+      imgHasExif: "The photo carries data from the device that shot it. That is not proof it is real or fake.",
+      imgMap: "Open the place on the map",
+      imgErr: "That file could not be read.",
       installBtn: "Install app",
       installTip: "No install button? Use your browser menu and pick “Add to Home screen”.",
       ipTitle: "IP check",
@@ -1474,7 +1598,9 @@
     email: $("pane-email"),
     qr: $("pane-qr"),
     domain: $("pane-domain"),
-    pass: $("pane-pass")
+    pass: $("pane-pass"),
+    fancy: $("pane-fancy"),
+    img: $("pane-img")
   };
 
   function showTab(name) {
@@ -2266,6 +2392,408 @@
       });
   }
 
+  /* ---------- decorative text (زخرفة) ---------- */
+  var fancyInput = $("fancyInput");
+  var fancyList = $("fancyList");
+  var fancyStatus = $("fancyStatus");
+
+  var SCRIPT_HOLES = { 66: "\u212C", 69: "\u2130", 70: "\u2131", 72: "\u210B", 73: "\u2110", 76: "\u2112", 77: "\u2133", 82: "\u211B" };
+  var SCRIPT_LOW = { 101: "\u212F", 103: "\u210A", 111: "\u2134" };
+  var FRAK_HOLES = { 67: "\u212D", 72: "\u210C", 73: "\u2111", 82: "\u211C", 90: "\u2128" };
+  var DS_HOLES = { 67: "\u2102", 72: "\u210D", 78: "\u2115", 80: "\u2119", 81: "\u211A", 82: "\u211D", 90: "\u2124" };
+  var SMALL_CAPS = { a: "ᴀ", b: "ʙ", c: "ᴄ", d: "ᴅ", e: "ᴇ", f: "ꜰ", g: "ɢ", h: "ʜ", i: "ɪ", j: "ᴊ", k: "ᴋ", l: "ʟ", m: "ᴍ", n: "ɴ", o: "ᴏ", p: "ᴘ", q: "ǫ", r: "ʀ", s: "ꜱ", t: "ᴛ", u: "ᴜ", v: "ᴠ", w: "ᴡ", x: "x", y: "ʏ", z: "ᴢ" };
+
+  function mapRange(s, up, lo, dg, holesU, holesL) {
+    var out = "";
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      var ch = s.charAt(i);
+      if (c >= 65 && c <= 90) {
+        out += (holesU && holesU[c]) ? holesU[c] : String.fromCodePoint(up + (c - 65));
+      } else if (c >= 97 && c <= 122) {
+        out += (holesL && holesL[c]) ? holesL[c] : String.fromCodePoint(lo + (c - 97));
+      } else if (dg && c >= 48 && c <= 57) {
+        out += String.fromCodePoint(dg + (c - 48));
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  }
+
+  function mapCustom(s, fn) {
+    var out = "";
+    for (var i = 0; i < s.length; i++) out += fn(s.charAt(i), s.charCodeAt(i));
+    return out;
+  }
+
+  function arabicJoin(s) {
+    var chars = s.split("");
+    var out = [];
+    for (var i = 0; i < chars.length; i++) {
+      out.push(chars[i]);
+      if (i < chars.length - 1 && !/\s/.test(chars[i]) && !/\s/.test(chars[i + 1])) out.push("\u0640");
+    }
+    return out.join("");
+  }
+
+  function overlayMark(s, mark) {
+    return mapCustom(s, function (ch) { return /\s/.test(ch) ? ch : ch + mark; });
+  }
+
+  function buildFancy(text) {
+    var t0 = String(text || "");
+    if (!t0.trim()) return [];
+    var hasArabic = /[\u0600-\u06FF]/.test(t0);
+    var hasLatin = /[A-Za-z]/.test(t0);
+    var list = [];
+
+    if (hasLatin || !hasArabic) {
+      list.push([t("styBold"), mapRange(t0, 0x1D400, 0x1D41A, 0x1D7CE)]);
+      list.push([t("styItalic"), mapRange(t0, 0x1D434, 0x1D44E)]);
+      list.push([t("styBoldItalic"), mapRange(t0, 0x1D468, 0x1D482)]);
+      list.push([t("styScript"), mapRange(t0, 0x1D49C, 0x1D4B6, 0, SCRIPT_HOLES, SCRIPT_LOW)]);
+      list.push([t("styBoldScript"), mapRange(t0, 0x1D4D0, 0x1D4EA)]);
+      list.push([t("styFraktur"), mapRange(t0, 0x1D504, 0x1D51E, 0, FRAK_HOLES)]);
+      list.push([t("styDouble"), mapRange(t0, 0x1D538, 0x1D552, 0x1D7D8, DS_HOLES)]);
+      list.push([t("stySans"), mapRange(t0, 0x1D5A0, 0x1D5BA, 0x1D7E2)]);
+      list.push([t("stySansBold"), mapRange(t0, 0x1D5D4, 0x1D5EE, 0x1D7EC)]);
+      list.push([t("styMono"), mapRange(t0, 0x1D670, 0x1D68A, 0x1D7F6)]);
+      list.push([t("styFull"), mapRange(t0, 0xFF21, 0xFF41, 0xFF10)]);
+      list.push([t("styCircle"), mapCustom(t0, function (ch, c) {
+        if (c >= 65 && c <= 90) return String.fromCodePoint(0x24B6 + (c - 65));
+        if (c >= 97 && c <= 122) return String.fromCodePoint(0x24D0 + (c - 97));
+        if (c >= 49 && c <= 57) return String.fromCodePoint(0x2460 + (c - 49));
+        if (c === 48) return "\u24EA";
+        return ch;
+      })]);
+      list.push([t("stySquare"), mapCustom(t0, function (ch, c) {
+        if (c >= 65 && c <= 90) return String.fromCodePoint(0x1F130 + (c - 65));
+        if (c >= 97 && c <= 122) return String.fromCodePoint(0x1F130 + (c - 97));
+        return ch;
+      })]);
+      list.push([t("stySmall"), mapCustom(t0, function (ch, c) {
+        if (c >= 65 && c <= 90) return SMALL_CAPS[ch.toLowerCase()] || ch;
+        if (c >= 97 && c <= 122) return SMALL_CAPS[ch] || ch;
+        return ch;
+      })]);
+      list.push([t("styStrike"), overlayMark(t0, "\u0336")]);
+      list.push([t("styUnder"), overlayMark(t0, "\u0332")]);
+    }
+
+    if (hasArabic) {
+      list.push([t("styArabicJoin"), arabicJoin(t0)]);
+      list.push([t("styArabicOver"), overlayMark(t0, "\u035C")]);
+      list.push([t("styArabicTilde"), overlayMark(t0, "\u0334")]);
+      list.push([t("styArabicDots"), overlayMark(t0, "\u0651")]);
+    }
+
+    list.push([t("styStars"), "\u2726 " + t0 + " \u2726"]);
+    list.push([t("styCrown"), "\u265B " + t0 + " \u265B"]);
+    list.push([t("styFrames"), "\u3010 " + t0 + " \u3011"]);
+    list.push([t("styDots"), "\u2022\u00B0 " + t0 + " \u00B0\u2022"]);
+    list.push([t("styLines"), "\u303F " + t0 + " \u303F"]);
+    return list;
+  }
+
+  function renderFancy() {
+    var items = buildFancy(fancyInput.value);
+    fancyList.innerHTML = "";
+    if (!items.length) {
+      setStatus(fancyStatus, t("fancyEmpty"), true);
+      return;
+    }
+    setStatus(fancyStatus, "");
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < items.length; i++) {
+      (function (item) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "fancy-item";
+        var cap = document.createElement("span");
+        cap.className = "fancy-cap";
+        cap.textContent = item[0];
+        var val = document.createElement("span");
+        val.className = "fancy-val";
+        val.dir = "auto";
+        val.textContent = item[1];
+        var hint = document.createElement("span");
+        hint.className = "fancy-hint";
+        hint.textContent = t("fancyCopy");
+        b.appendChild(cap);
+        b.appendChild(val);
+        b.appendChild(hint);
+        b.addEventListener("click", function () {
+          var done = function () {
+            hint.textContent = t("passCopied");
+            hint.classList.add("done");
+            setTimeout(function () { hint.textContent = t("fancyCopy"); hint.classList.remove("done"); }, 1600);
+          };
+          var fail = function () { setStatus(fancyStatus, t("copyFail"), true); };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(item[1]).then(done, function () { legacyCopyText(item[1], done, fail); });
+          } else {
+            legacyCopyText(item[1], done, fail);
+          }
+        });
+        frag.appendChild(b);
+      })(items[i]);
+    }
+    fancyList.appendChild(frag);
+  }
+
+  /* ---------- password leak (Pwned Passwords, k-anonymity) ---------- */
+  var leakInput = $("leakInput");
+  var leakBtn = $("leakBtn");
+  var leakStatus = $("leakStatus");
+  var leakVerdict = $("leakVerdict");
+
+  function sha1Hex(str) {
+    var bytes = new TextEncoder().encode(str);
+    return crypto.subtle.digest("SHA-1", bytes).then(function (buf) {
+      var b = new Uint8Array(buf);
+      var hex = "";
+      for (var i = 0; i < b.length; i++) hex += ("0" + b[i].toString(16)).slice(-2);
+      return hex.toUpperCase();
+    });
+  }
+
+  function leakCheck() {
+    var v = leakInput.value || "";
+    leakVerdict.hidden = true;
+    if (!v) {
+      setStatus(leakStatus, t("leakEmpty"), true);
+      return;
+    }
+    if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) {
+      setStatus(leakStatus, t("leakNoCrypto"), true);
+      return;
+    }
+    setStatus(leakStatus, t("leakWorking"));
+    sha1Hex(v).then(function (hex) {
+      var prefix = hex.slice(0, 5);
+      var suffix = hex.slice(5);
+      return fetchWithTimeout("https://api.pwnedpasswords.com/range/" + prefix, { headers: { "Add-Padding": "true" } }, 12000)
+        .then(function (r) {
+          if (!r.ok) throw new Error("http " + r.status);
+          return r.text();
+        })
+        .then(function (body) {
+          var lines = String(body).split("\n");
+          var count = 0;
+          var found = false;
+          for (var i = 0; i < lines.length; i++) {
+            var parts = lines[i].trim().split(":");
+            if (parts.length === 2 && parts[0].toUpperCase() === suffix) {
+              found = true;
+              count = parseInt(parts[1], 10) || 0;
+              break;
+            }
+          }
+          leakVerdict.hidden = false;
+          if (found && count > 0) {
+            leakVerdict.className = "verdict warn";
+            leakVerdict.textContent = t("leakFound").replace("{n}", count.toLocaleString(lang === "ar" ? "ar-EG" : "en-US"));
+          } else {
+            leakVerdict.className = "verdict ok";
+            leakVerdict.textContent = t("leakClean");
+          }
+          setStatus(leakStatus, "");
+        });
+    }).catch(function () {
+      setStatus(leakStatus, t("leakErr"), true);
+    });
+  }
+
+  /* ---------- image metadata (EXIF) ---------- */
+  var imgFile = $("imgFile");
+  var imgStatus = $("imgStatus");
+  var imgRows = $("imgRows");
+  var imgVerdict = $("imgVerdict");
+  var imgPreviewWrap = $("imgPreviewWrap");
+  var imgPreview = $("imgPreview");
+
+  function exifFromBuffer(buf) {
+    var dv = new DataView(buf);
+    if (dv.byteLength < 4) return null;
+    if (dv.getUint16(0, false) !== 0xFFD8) return null;
+    var off = 2;
+    var len = dv.byteLength;
+    while (off + 4 < len) {
+      if (dv.getUint8(off) !== 0xFF) { off++; continue; }
+      var marker = dv.getUint8(off + 1);
+      if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7) || marker === 0xFF) { off += 2; continue; }
+      if (marker === 0xDA) break;
+      var size = dv.getUint16(off + 2, false);
+      if (size < 2) break;
+      if (marker === 0xE1 && off + 10 < len && dv.getUint32(off + 4, false) === 0x45786966) {
+        return parseTiff(dv, off + 10);
+      }
+      off += 2 + size;
+    }
+    return null;
+  }
+
+  function parseTiff(dv, start) {
+    var little = dv.getUint16(start, false) === 0x4949;
+    function u16(o) { return dv.getUint16(o, little); }
+    function u32(o) { return dv.getUint32(o, little); }
+    if (u16(start + 2) !== 42) return null;
+    var first = start + u32(start + 4);
+    var out = {};
+
+    function readVal(type, count, valOff) {
+      var arr = [];
+      if (type === 2) {
+        var s = "";
+        for (var k = 0; k < count; k++) {
+          var c = dv.getUint8(valOff + k);
+          if (c === 0) break;
+          s += String.fromCharCode(c);
+        }
+        return s;
+      }
+      var i, o;
+      for (i = 0; i < count; i++) {
+        if (type === 1 || type === 7) arr.push(dv.getUint8(valOff + i));
+        else if (type === 3) arr.push(u16(valOff + i * 2));
+        else if (type === 4) arr.push(u32(valOff + i * 4));
+        else if (type === 5) { o = valOff + i * 8; arr.push(u32(o) / (u32(o + 4) || 1)); }
+        else if (type === 9) arr.push(dv.getInt32(valOff + i * 4, little));
+        else if (type === 10) { o = valOff + i * 8; arr.push(dv.getInt32(o, little) / (dv.getInt32(o + 4, little) || 1)); }
+        else return null;
+      }
+      return count === 1 ? arr[0] : arr;
+    }
+
+    function readIfd(off, into) {
+      if (off + 2 > dv.byteLength) return 0;
+      var n = u16(off);
+      if (n > 400) return 0;
+      var pointers = {};
+      for (var i = 0; i < n; i++) {
+        var e = off + 2 + i * 12;
+        if (e + 12 > dv.byteLength) break;
+        var tag = u16(e);
+        var type = u16(e + 2);
+        var count = u32(e + 4);
+        var sizes = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+        var total = (sizes[type] || 1) * count;
+        if (total > 100000) continue;
+        var valOff = total > 4 ? start + u32(e + 8) : e + 8;
+        if (valOff + total > dv.byteLength) continue;
+        if (tag === 0x8769 || tag === 0x8825) { pointers[tag] = start + u32(e + 8); continue; }
+        var val = readVal(type, count, valOff);
+        if (val !== null) into[tag] = val;
+      }
+      return pointers;
+    }
+
+    var p0 = readIfd(first, out);
+    var exif = {};
+    if (p0 && p0[0x8769]) readIfd(p0[0x8769], exif);
+    var gps = {};
+    if (p0 && p0[0x8825]) readIfd(p0[0x8825], gps);
+    return { ifd0: out, exif: exif, gps: gps };
+  }
+
+  function dmsToDec(dms, ref) {
+    if (!dms || dms.length < 3) return null;
+    var v = dms[0] + dms[1] / 60 + dms[2] / 3600;
+    if (ref === "S" || ref === "W") v = -v;
+    return Math.round(v * 1000000) / 1000000;
+  }
+
+  function exifDate(s) {
+    if (!s || typeof s !== "string") return "";
+    var m = s.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) return s;
+    return m[1] + "-" + m[2] + "-" + m[3] + " " + m[4] + ":" + m[5];
+  }
+
+  function imgCheck(file) {
+    if (!file) return;
+    imgRows.hidden = true;
+    imgVerdict.hidden = true;
+    setStatus(imgStatus, t("imgWorking"));
+    if (imgPreview) {
+      var purl = URL.createObjectURL(file);
+      imgPreview.onload = function () { URL.revokeObjectURL(purl); };
+      imgPreview.src = purl;
+      imgPreviewWrap.hidden = false;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var rows = [];
+      var buf = reader.result;
+      var info = null;
+      try { info = exifFromBuffer(buf); } catch (e) { info = null; }
+
+      rows.push([t("imgName"), file.name || "-", { ltr: true }]);
+      rows.push([t("imgSize"), Math.max(1, Math.round(file.size / 1024)) + " KB", { ltr: true }]);
+      rows.push([t("imgType"), file.type || "-", { ltr: true }]);
+
+      var made = "", model = "", software = "", taken = "", dims = "", lens = "";
+      var gpsText = "", mapUrl = "";
+      if (info) {
+        var a = info.ifd0 || {};
+        var b = info.exif || {};
+        var g = info.gps || {};
+        made = a[0x010F] || "";
+        model = a[0x0110] || "";
+        software = a[0x0131] || "";
+        taken = exifDate(b[0x9003] || b[0x9004] || a[0x0132] || "");
+        lens = b[0xA434] || "";
+        if (b[0xA002] && b[0xA003]) dims = b[0xA002] + " × " + b[0xA003];
+        var lat = dmsToDec(g[2], g[1]);
+        var lng = dmsToDec(g[4], g[3]);
+        if (lat !== null && lng !== null) {
+          gpsText = lat + ", " + lng;
+          mapUrl = "https://www.google.com/maps?q=" + lat + "," + lng;
+        }
+      }
+
+      var device = [made, model].filter(function (x) { return x; }).join(" ");
+      if (device) rows.push([t("imgDevice"), device, { ltr: true }]);
+      if (lens) rows.push([t("imgLens"), String(lens), { ltr: true }]);
+      if (taken) rows.push([t("imgTaken"), taken, { ltr: true }]);
+      if (software) rows.push([t("imgSoftware"), String(software), { ltr: true }]);
+      if (dims) rows.push([t("imgDims"), dims, { ltr: true }]);
+      if (gpsText) rows.push([t("imgGps"), gpsText, { ltr: true }]);
+
+      renderRowsInto(imgRows, rows);
+      imgRows.hidden = false;
+      setStatus(imgStatus, "");
+
+      imgVerdict.hidden = false;
+      if (!info) {
+        imgVerdict.className = "verdict warn";
+        imgVerdict.textContent = t("imgNoExif");
+      } else if (software) {
+        imgVerdict.className = "verdict warn";
+        imgVerdict.textContent = t("imgHasSoftware").replace("{s}", String(software));
+      } else {
+        imgVerdict.className = "verdict ok";
+        imgVerdict.textContent = t("imgHasExif");
+      }
+
+      var old = document.getElementById("imgMap");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      if (mapUrl) {
+        var a2 = document.createElement("a");
+        a2.id = "imgMap";
+        a2.className = "btn ghost map-link";
+        a2.href = mapUrl;
+        a2.target = "_blank";
+        a2.rel = "noopener noreferrer";
+        a2.textContent = t("imgMap");
+        imgRows.parentNode.insertBefore(a2, imgVerdict);
+      }
+    };
+    reader.onerror = function () { setStatus(imgStatus, t("imgErr"), true); };
+    reader.readAsArrayBuffer(file);
+  }
+
   /* ---------- events ---------- */
   document.addEventListener("submit", function (e) { e.preventDefault(); }, true);
   checkBtn.addEventListener("click", function () { check(); });
@@ -2338,6 +2866,17 @@
   });
   window.addEventListener("pagehide", stopCam);
 
+  fancyInput.addEventListener("input", renderFancy);
+  leakBtn.addEventListener("click", leakCheck);
+  leakInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); leakCheck(); }
+  });
+  imgFile.addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (f) imgCheck(f);
+    this.value = "";
+  });
+
   passBtn.addEventListener("click", genPassword);
   passCopyBtn.addEventListener("click", copyPass);
   passLen.addEventListener("input", function () {
@@ -2379,6 +2918,7 @@
   applyLang(lang);
   restoreState();
   genPassword();
+  renderFancy();
 
   try {
     var wanted = (location.search.match(/[?&]t=([a-z]+)/) || [])[1];
