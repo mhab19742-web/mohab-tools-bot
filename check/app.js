@@ -134,7 +134,7 @@
       fancyTitle: "زخرفة الاسم",
       fancyLabel: "اكتب الاسم أو الكلام",
       fancyHint: "دوس على أي شكل ينتسخ على طول، وبعدها الصقه في واتساب أو تليجرام.",
-      fancyNote: "الزخرفة بتستبدل الحروف بحروف مزخرفة من نفس اليونيكود، وكله بيحصل على جهازك. بعض الأشكال ممكن متبانش على كل الأجهزة.",
+      fancyNote: "الزخرفة بتستبدل الحروف بحروف مزخرفة من نفس اليونيكود، وكله بيحصل على جهازك. بعض الأشكال ممكن متبانش على كل الأجهزة أو تبان مربعات فاضية.",
       fancyEmpty: "اكتب حاجة الأول.",
       fancyCopy: "دوس للنسخ",
       styBold: "عريض",
@@ -162,6 +162,36 @@
       styFrames: "إطار",
       styDots: "نقط",
       styLines: "خطوط",
+      styCircleNeg: "دواير مليانة",
+      styParen: "بين قوسين",
+      styRegion: "حروف أعلام",
+      stySuper: "فوق السطر",
+      stySub: "تحت السطر",
+      styUpside: "مقلوب",
+      styMirror: "معكوس",
+      styDoubleUnder: "خطين تحته",
+      styOverline: "خط فوقه",
+      styWavy: "موجة تحته",
+      stySlash: "مشطوب بميل",
+      styDotted: "منقوط",
+      styArabicJoinFatha: "ممدود بفتحة",
+      styArabicFatha: "بالفتحة",
+      styArabicDamma: "بالضمة",
+      styArabicKasra: "بالكسرة",
+      styArabicSukun: "بالسكون",
+      styArabicTanween: "بالتنوين",
+      styArabicAlef: "بألف خنجرية",
+      styArabicLine: "تحته خط",
+      styRoyal: "ملكي",
+      styBracket: "قوس ملكي",
+      styComet: "نجمة مذنّبة",
+      styFleur: "زهرة زنبق",
+      stySkull: "جمجمة",
+      styChess: "شاه",
+      styFlower: "وردة",
+      styBlock: "بلوك",
+      styDiamond: "معين",
+      styArrow: "سهم",
       leakTitle: "الباسورد اتسرب؟",
       leakLabel: "الباسورد اللي عايز تتأكد منه",
       leakBtn: "افحص الباسورد",
@@ -183,17 +213,84 @@
       imgDevice: "الجهاز / الكاميرا",
       imgLens: "العدسة",
       imgTaken: "تاريخ التصوير",
-      imgSoftware: "برنامج التعديل",
+      imgSoftware: "برنامج في الملف",
       imgDims: "أبعاد الصورة",
       imgGps: "مكان التصوير",
       imgNoExif: "الصورة دي مفيهاش بيانات EXIF — يا إما اتشالت لما اتبعتت على واتساب أو تليجرام، يا إما الصورة أصلاً مش من كاميرا (سكرين شوت مثلاً).",
       imgNoGps: "مفيش مكان محفوظ في الصورة — بيتشال لما تتبعت على واتساب أو تليجرام، أو لو الكاميرا مش مسموح لها بالمكان.",
       imgHeicGps: "مفيش — الصورة بصيغة HEIC والبيانات بتاعتها مش بتتقرا هنا.",
       imgHeic: "الصورة بصيغة HEIC (زي صور الآيفون). البيانات جواها بشكل تاني ومش بتتقرا هنا — حوّلها JPG أو خد سكرين شوت وهتشتغل.",
-      imgHasSoftware: "في الملف اسم برنامج تعديل: {s}. ده مش دليل على إن الصورة مزيفة، بس معناه إنها عدت على برنامج.",
+      imgHasSoftware: "في بيانات الصورة اسم برنامج: {s} — يعني الصورة عدّت على الكمبيوتر أو على برنامج تعديل. ده مش دليل على إنها مزيفة.",
       imgHasExif: "الصورة فيها بيانات من الجهاز اللي صورها. ده مش دليل على إنها حقيقية ولا مزيفة.",
       imgMap: "افتح المكان على الخريطة",
       imgErr: "الملف مش بيتقرا.",
+      tabBarcode: "باركود",
+      tabLink: "لينك",
+      tabCurrency: "عملة",
+      grpNumbers: "أرقام",
+      grpNet: "إنترنت",
+      grpTools: "أدوات",
+      grpPhotos: "صور",
+      linkTitle: "تقصير لينك",
+      linkLabel: "اللينك الطويل",
+      linkBtn: "قصّر اللينك",
+      linkNote: "بيستخدم is.gd (مجاني وبدون مفتاح). اللينك اللي بتكتبه بيروح للخدمة دي عشان تطلع منه نسخة قصيرة — متحطّش فيها حاجة سرية.",
+      linkEmpty: "حط اللينك الأول.",
+      linkBad: "الشكل مش شكل لينك. اكتب زي example.com/any-page",
+      linkWorking: "بنقصّر...",
+      linkErr: "الخدمة مش رادة دلوقتي. جرّب تاني.",
+      linkOutCap: "اللينك القصير",
+      linkCopy: "انسخ اللينك",
+      linkOpen: "افتح اللينك",
+      linkCopied: "اتنسخ.",
+      curTitle: "تحويل عملات",
+      curAmountLabel: "المبلغ",
+      curFromLabel: "من",
+      curToLabel: "إلى",
+      curBtn: "حوّل",
+      curNote: "الأسعار من open.er-api.com (مجانية وبدون مفتاح)، وبتتحدث كل يوم. السعر اللي بتشوفه هو سعر السوق المرجعي، والبنوك ممكن تفرق عنه.",
+      curWorking: "بنجيب السعر...",
+      curErr: "مش عارفين نجيب السعر دلوقتي. جرّب تاني.",
+      curRateLine: "السعر: {a} = {b} · آخر تحديث {d}",
+      bcTitle: "توليد باركود",
+      bcLabel: "النص أو الرقم",
+      bcBtn: "اعمل الباركود",
+      bcDl: "نزّل الصورة",
+      bcNote: "باركود من نوع Code128، بيتولد جوه المتصفح على جهازك، مفيش أي بيانات بتتبعت لأي مكان.",
+      bcEmpty: "اكتب نص أو رقم الأول.",
+      bcBad: "الكود ده فيه حروف مش مدعومة في Code128 (بياخد حروف إنجليزي وأرقام ورموز بسيطة).",
+      bcErr: "مكتبة الباركود مش محمّلة.",
+      bcReady: "جاهز — نزّل الصورة أو صوّرها.",
+      cur_EGP: "جنيه مصري",
+      cur_USD: "دولار أمريكي",
+      cur_SAR: "ريال سعودي",
+      cur_AED: "درهم إماراتي",
+      cur_EUR: "يورو",
+      cur_GBP: "جنيه إسترليني",
+      cur_KWD: "دينار كويتي",
+      cur_QAR: "ريال قطري",
+      cur_JOD: "دينار أردني",
+      cur_BHD: "دينار بحريني",
+      cur_OMR: "ريال عماني",
+      cur_IQD: "دينار عراقي",
+      cur_LYD: "دينار ليبي",
+      cur_MAD: "درهم مغربي",
+      cur_DZD: "دينار جزائري",
+      cur_TND: "دينار تونسي",
+      cur_SDG: "جنيه سوداني",
+      cur_SYP: "ليرة سورية",
+      cur_LBP: "ليرة لبنانية",
+      cur_YER: "ريال يمني",
+      cur_TRY: "ليرة تركية",
+      cur_RUB: "روبل روسي",
+      cur_CAD: "دولار كندي",
+      cur_AUD: "دولار أسترالي",
+      cur_JPY: "ين ياباني",
+      cur_CNY: "يوان صيني",
+      cur_INR: "روبية هندية",
+      cur_PKR: "روبية باكستانية",
+      cur_CHF: "فرنك سويسري",
+      cur_SEK: "كرونة سويدية",
       installBtn: "ثبّت التطبيق",
       installTip: "لو مش لاقي زرار التثبيت: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».",
       ipTitle: "فحص IP",
@@ -443,7 +540,7 @@
       fancyTitle: "Fancy text",
       fancyLabel: "Type a name or some words",
       fancyHint: "Tap any style to copy it, then paste it in WhatsApp or Telegram.",
-      fancyNote: "Styles swap the letters for decorative Unicode characters, all on your device. Some styles may not show on every device.",
+      fancyNote: "Styles swap the letters for decorative Unicode characters, all on your device. Some may not show on every device, or may show as empty boxes.",
       fancyEmpty: "Type something first.",
       fancyCopy: "Tap to copy",
       styBold: "Bold",
@@ -471,6 +568,36 @@
       styFrames: "Frame",
       styDots: "Dots",
       styLines: "Lines",
+      styCircleNeg: "Filled circles",
+      styParen: "In brackets",
+      styRegion: "Flag letters",
+      stySuper: "Superscript",
+      stySub: "Subscript",
+      styUpside: "Upside down",
+      styMirror: "Mirrored",
+      styDoubleUnder: "Double underline",
+      styOverline: "Overlined",
+      styWavy: "Wavy",
+      stySlash: "Slashed",
+      styDotted: "Dotted",
+      styArabicJoinFatha: "Arabic stretched + fatha",
+      styArabicFatha: "Arabic fatha",
+      styArabicDamma: "Arabic damma",
+      styArabicKasra: "Arabic kasra",
+      styArabicSukun: "Arabic sukun",
+      styArabicTanween: "Arabic tanween",
+      styArabicAlef: "Arabic dagger alef",
+      styArabicLine: "Arabic underlined",
+      styRoyal: "Royal",
+      styBracket: "Royal bracket",
+      styComet: "Comet",
+      styFleur: "Fleur",
+      stySkull: "Skull",
+      styChess: "Chess",
+      styFlower: "Flower",
+      styBlock: "Blocks",
+      styDiamond: "Diamond",
+      styArrow: "Arrow",
       leakTitle: "Was it leaked?",
       leakLabel: "The password to check",
       leakBtn: "Check the password",
@@ -492,17 +619,84 @@
       imgDevice: "Phone / camera",
       imgLens: "Lens",
       imgTaken: "Taken",
-      imgSoftware: "Editing app",
+      imgSoftware: "Software in the file",
       imgDims: "Dimensions",
       imgGps: "Taken at",
       imgNoExif: "This photo has no EXIF data — either it was stripped when it was sent on WhatsApp or Telegram, or the photo never came from a camera (a screenshot, for example).",
       imgNoGps: "No location saved in this photo — it gets stripped when a photo is sent on WhatsApp or Telegram, or when the camera is not allowed to use location.",
       imgHeicGps: "None — this is a HEIC file and its data is not read here.",
       imgHeic: "This is a HEIC file (like iPhone photos). Its data is stored differently and is not read here — convert it to JPG or take a screenshot and it will work.",
-      imgHasSoftware: "The file names an editing app: {s}. That is not proof the photo is fake, only that it passed through that app.",
+      imgHasSoftware: "The photo data names software: {s} — so it passed through a computer or an editing app. That is not proof the photo is fake.",
       imgHasExif: "The photo carries data from the device that shot it. That is not proof it is real or fake.",
       imgMap: "Open the place on the map",
       imgErr: "That file could not be read.",
+      tabBarcode: "Barcode",
+      tabLink: "Link",
+      tabCurrency: "Currency",
+      grpNumbers: "Numbers",
+      grpNet: "Internet",
+      grpTools: "Tools",
+      grpPhotos: "Photos",
+      linkTitle: "Shorten a link",
+      linkLabel: "The long link",
+      linkBtn: "Shorten it",
+      linkNote: "Uses is.gd (free, no key). The link you type goes to that service to get a short version — do not paste anything private.",
+      linkEmpty: "Paste the link first.",
+      linkBad: "That does not look like a link. Try example.com/any-page",
+      linkWorking: "Shortening...",
+      linkErr: "The service is not answering right now. Try again.",
+      linkOutCap: "Short link",
+      linkCopy: "Copy the link",
+      linkOpen: "Open the link",
+      linkCopied: "Copied.",
+      curTitle: "Currency converter",
+      curAmountLabel: "Amount",
+      curFromLabel: "From",
+      curToLabel: "To",
+      curBtn: "Convert",
+      curNote: "Rates come from open.er-api.com (free, no key) and update daily. This is the reference market rate; banks may differ.",
+      curWorking: "Getting the rate...",
+      curErr: "Could not get the rate right now. Try again.",
+      curRateLine: "Rate: {a} = {b} · updated {d}",
+      bcTitle: "Barcode generator",
+      bcLabel: "Text or number",
+      bcBtn: "Make the barcode",
+      bcDl: "Download the image",
+      bcNote: "Code128 barcode, generated inside your browser on your device; nothing is sent anywhere.",
+      bcEmpty: "Type some text or a number first.",
+      bcBad: "That text has characters Code128 cannot encode (it takes English letters, digits and simple symbols).",
+      bcErr: "The barcode library is not loaded.",
+      bcReady: "Ready — download the image or screenshot it.",
+      cur_EGP: "Egyptian pound",
+      cur_USD: "US dollar",
+      cur_SAR: "Saudi riyal",
+      cur_AED: "UAE dirham",
+      cur_EUR: "Euro",
+      cur_GBP: "Pound sterling",
+      cur_KWD: "Kuwaiti dinar",
+      cur_QAR: "Qatari riyal",
+      cur_JOD: "Jordanian dinar",
+      cur_BHD: "Bahraini dinar",
+      cur_OMR: "Omani rial",
+      cur_IQD: "Iraqi dinar",
+      cur_LYD: "Libyan dinar",
+      cur_MAD: "Moroccan dirham",
+      cur_DZD: "Algerian dinar",
+      cur_TND: "Tunisian dinar",
+      cur_SDG: "Sudanese pound",
+      cur_SYP: "Syrian pound",
+      cur_LBP: "Lebanese pound",
+      cur_YER: "Yemeni rial",
+      cur_TRY: "Turkish lira",
+      cur_RUB: "Russian ruble",
+      cur_CAD: "Canadian dollar",
+      cur_AUD: "Australian dollar",
+      cur_JPY: "Japanese yen",
+      cur_CNY: "Chinese yuan",
+      cur_INR: "Indian rupee",
+      cur_PKR: "Pakistani rupee",
+      cur_CHF: "Swiss franc",
+      cur_SEK: "Swedish krona",
       installBtn: "Install app",
       installTip: "No install button? Use your browser menu and pick “Add to Home screen”.",
       ipTitle: "IP check",
@@ -1592,6 +1786,7 @@
     renderProfile();
     langBtn.textContent = lang === "ar" ? "EN" : "ع";
     fillCountries();
+    fillCurrencies();
     renderHist();
     if (!resultBox.hidden) { skipHist = true; check(); skipHist = false; }
   }
@@ -1606,14 +1801,44 @@
     domain: $("pane-domain"),
     pass: $("pane-pass"),
     fancy: $("pane-fancy"),
-    img: $("pane-img")
+    img: $("pane-img"),
+    link: $("pane-link"),
+    currency: $("pane-currency"),
+    barcode: $("pane-barcode")
   };
+
+  var groupBtns = document.querySelectorAll(".group");
+
+  function groupOf(name) {
+    for (var i = 0; i < tabBtns.length; i++) {
+      if (tabBtns[i].getAttribute("data-tab") === name) return tabBtns[i].getAttribute("data-group") || "numbers";
+    }
+    return "numbers";
+  }
+
+  function showGroup(g) {
+    for (var i = 0; i < groupBtns.length; i++) {
+      if (groupBtns[i].getAttribute("data-group") === g) groupBtns[i].classList.add("is-active");
+      else groupBtns[i].classList.remove("is-active");
+    }
+    for (var j = 0; j < tabBtns.length; j++) {
+      tabBtns[j].hidden = tabBtns[j].getAttribute("data-group") !== g;
+    }
+  }
+
+  function firstTabOf(g) {
+    for (var i = 0; i < tabBtns.length; i++) {
+      if (tabBtns[i].getAttribute("data-group") === g) return tabBtns[i].getAttribute("data-tab");
+    }
+    return "phone";
+  }
 
   function showTab(name) {
     for (var k in panes) {
       if (!panes.hasOwnProperty(k) || !panes[k]) continue;
       panes[k].hidden = (k !== name);
     }
+    showGroup(groupOf(name));
     for (var i = 0; i < tabBtns.length; i++) {
       var on = tabBtns[i].getAttribute("data-tab") === name;
       if (on) tabBtns[i].classList.add("is-active");
@@ -2443,8 +2668,32 @@
     return out.join("");
   }
 
+  function overlayLetters(s, mark) {
+    return mapCustom(s, function (ch) {
+      return (/\s/.test(ch) || ch === "\u0640") ? ch : ch + mark;
+    });
+  }
+
   function overlayMark(s, mark) {
     return mapCustom(s, function (ch) { return /\s/.test(ch) ? ch : ch + mark; });
+  }
+
+  var SUP_MAP = { a: "ᵃ", b: "ᵇ", c: "ᶜ", d: "ᵈ", e: "ᵉ", f: "ᶠ", g: "ᵍ", h: "ʰ", i: "ⁱ", j: "ʲ", k: "ᵏ", l: "ˡ", m: "ᵐ", n: "ⁿ", o: "ᵒ", p: "ᵖ", q: "q", r: "ʳ", s: "ˢ", t: "ᵗ", u: "ᵘ", v: "ᵛ", w: "ʷ", x: "ˣ", y: "ʸ", z: "ᶻ", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  var SUB_MAP = { a: "ₐ", e: "ₑ", h: "ₕ", i: "ᵢ", j: "ⱼ", k: "ₖ", l: "ₗ", m: "ₘ", n: "ₙ", o: "ₒ", p: "ₚ", r: "ᵣ", s: "ₛ", t: "ₜ", u: "ᵤ", v: "ᵥ", x: "ₓ", "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
+  var FLIP_MAP = { a: "ɐ", b: "q", c: "ɔ", d: "p", e: "ǝ", f: "ɟ", g: "ƃ", h: "ɥ", i: "ᴉ", j: "ɾ", k: "ʞ", l: "l", m: "ɯ", n: "u", o: "o", p: "d", q: "b", r: "ɹ", s: "s", t: "ʇ", u: "n", v: "ʌ", w: "ʍ", x: "x", y: "ʎ", z: "z", ".": "˙", "?": "¿", "!": "¡", ",": "'", "'": ",", "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{" };
+  var MIRROR_MAP = { b: "d", d: "b", p: "q", q: "p", E: "Ǝ", F: "ꟻ", G: "Ꭾ", J: "Ⴑ", L: "⅃", N: "И", R: "Я", S: "Ƨ", Z: "Ƹ", a: "ɒ", c: "ɔ", e: "ɘ", g: "ǫ", h: "ʜ", j: "ꞁ", k: "ʞ", r: "ɿ", s: "ꙅ", y: "ʏ" };
+
+  function mapTable(s, table) {
+    var out = "";
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      out += table[ch] || table[ch.toLowerCase()] || ch;
+    }
+    return out;
+  }
+
+  function reverseStr(s) {
+    return s.split("").reverse().join("");
   }
 
   function buildFancy(text) {
@@ -2473,9 +2722,25 @@
         if (c === 48) return "\u24EA";
         return ch;
       })]);
+      list.push([t("styCircleNeg"), mapCustom(t0, function (ch, c) {
+        if (c >= 65 && c <= 90) return String.fromCodePoint(0x1F150 + (c - 65));
+        if (c >= 97 && c <= 122) return String.fromCodePoint(0x1F150 + (c - 97));
+        return ch;
+      })]);
       list.push([t("stySquare"), mapCustom(t0, function (ch, c) {
         if (c >= 65 && c <= 90) return String.fromCodePoint(0x1F130 + (c - 65));
         if (c >= 97 && c <= 122) return String.fromCodePoint(0x1F130 + (c - 97));
+        return ch;
+      })]);
+      list.push([t("styParen"), mapCustom(t0, function (ch, c) {
+        if (c >= 97 && c <= 122) return String.fromCodePoint(0x249C + (c - 97));
+        if (c >= 65 && c <= 90) return String.fromCodePoint(0x1F110 + (c - 65));
+        if (c >= 49 && c <= 57) return String.fromCodePoint(0x2474 + (c - 49));
+        return ch;
+      })]);
+      list.push([t("styRegion"), mapCustom(t0, function (ch, c) {
+        if (c >= 65 && c <= 90) return String.fromCodePoint(0x1F1E6 + (c - 65));
+        if (c >= 97 && c <= 122) return String.fromCodePoint(0x1F1E6 + (c - 97));
         return ch;
       })]);
       list.push([t("stySmall"), mapCustom(t0, function (ch, c) {
@@ -2483,22 +2748,49 @@
         if (c >= 97 && c <= 122) return SMALL_CAPS[ch] || ch;
         return ch;
       })]);
+      list.push([t("stySuper"), mapTable(t0, SUP_MAP)]);
+      list.push([t("stySub"), mapTable(t0, SUB_MAP)]);
+      list.push([t("styUpside"), reverseStr(mapTable(t0, FLIP_MAP))]);
+      list.push([t("styMirror"), reverseStr(mapTable(t0, MIRROR_MAP))]);
       list.push([t("styStrike"), overlayMark(t0, "\u0336")]);
       list.push([t("styUnder"), overlayMark(t0, "\u0332")]);
+      list.push([t("styDoubleUnder"), overlayMark(t0, "\u0333")]);
+      list.push([t("styOverline"), overlayMark(t0, "\u0305")]);
+      list.push([t("styWavy"), overlayMark(t0, "\u0330")]);
+      list.push([t("stySlash"), overlayMark(t0, "\u0338")]);
+      list.push([t("styDotted"), overlayMark(t0, "\u0307")]);
     }
 
     if (hasArabic) {
       list.push([t("styArabicJoin"), arabicJoin(t0)]);
+      list.push([t("styArabicJoinFatha"), overlayLetters(arabicJoin(t0), "\u064E")]);
+      list.push([t("styArabicFatha"), overlayMark(t0, "\u064E")]);
+      list.push([t("styArabicDamma"), overlayMark(t0, "\u064F")]);
+      list.push([t("styArabicKasra"), overlayMark(t0, "\u0650")]);
+      list.push([t("styArabicSukun"), overlayMark(t0, "\u0652")]);
+      list.push([t("styArabicTanween"), overlayMark(t0, "\u064B")]);
+      list.push([t("styArabicAlef"), overlayMark(t0, "\u0670")]);
+      list.push([t("styArabicDots"), overlayMark(t0, "\u0651")]);
       list.push([t("styArabicOver"), overlayMark(t0, "\u035C")]);
       list.push([t("styArabicTilde"), overlayMark(t0, "\u0334")]);
-      list.push([t("styArabicDots"), overlayMark(t0, "\u0651")]);
+      list.push([t("styArabicLine"), overlayMark(t0, "\u0332")]);
     }
 
     list.push([t("styStars"), "\u2726 " + t0 + " \u2726"]);
     list.push([t("styCrown"), "\u265B " + t0 + " \u265B"]);
+    list.push([t("styRoyal"), "\uA9C1\u0F3A " + t0 + " \u0F3B\uA9C2"]);
+    list.push([t("styBracket"), "\uA9C1 " + t0 + " \uA9C2"]);
+    list.push([t("styComet"), "\u2605\u5F61 " + t0 + " \u5F61\u2605"]);
     list.push([t("styFrames"), "\u3010 " + t0 + " \u3011"]);
     list.push([t("styDots"), "\u2022\u00B0 " + t0 + " \u00B0\u2022"]);
-    list.push([t("styLines"), "\u303F " + t0 + " \u303F"]);
+    list.push([t("styLines"), "\u3030 " + t0 + " \u3030"]);
+    list.push([t("styFleur"), "\u269C " + t0 + " \u269C"]);
+    list.push([t("stySkull"), "\u2620 " + t0 + " \u2620"]);
+    list.push([t("styChess"), "\u2654 " + t0 + " \u2654"]);
+    list.push([t("styFlower"), "\u273F " + t0 + " \u273F"]);
+    list.push([t("styBlock"), "\u25B0 " + t0 + " \u25B0"]);
+    list.push([t("styDiamond"), "\u25C8 " + t0 + " \u25C8"]);
+    list.push([t("styArrow"), "\u2570\u203F\u256F " + t0]);
     return list;
   }
 
@@ -2806,6 +3098,185 @@
     reader.readAsArrayBuffer(file);
   }
 
+  /* ---------- link shortener ---------- */
+  var linkInput = $("linkInput");
+  var linkBtn = $("linkBtn");
+  var linkStatus = $("linkStatus");
+  var linkOut = $("linkOut");
+  var linkText = $("linkText");
+  var linkCopy = $("linkCopy");
+  var linkOpen = $("linkOpen");
+
+  function normUrl(v) {
+    var s = String(v || "").trim();
+    if (!s) return "";
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = "https://" + s;
+    return s;
+  }
+
+  function copyText(v, statusEl, okKey) {
+    var done = function () { setStatus(statusEl, t(okKey || "passCopied")); };
+    var fail = function () { setStatus(statusEl, t("copyFail"), true); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(v).then(done, function () { legacyCopyText(v, done, fail); });
+    } else {
+      legacyCopyText(v, done, fail);
+    }
+  }
+
+  function shortenLink() {
+    var u = normUrl(linkInput.value);
+    linkOut.hidden = true;
+    setStatus(linkStatus, "");
+    if (!u) {
+      setStatus(linkStatus, t("linkEmpty"), true);
+      return;
+    }
+    if (!/^https?:\/\/[^\s/?#]+\.[^\s/?#]{2,}/i.test(u)) {
+      setStatus(linkStatus, t("linkBad"), true);
+      return;
+    }
+    linkInput.value = u;
+    setStatus(linkStatus, t("linkWorking"));
+    fetchWithTimeout("https://is.gd/create.php?format=json&url=" + encodeURIComponent(u), {}, 12000)
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.shorturl) {
+          setStatus(linkStatus, (d && d.errormessage) ? String(d.errormessage) : t("linkErr"), true);
+          return;
+        }
+        linkText.textContent = d.shorturl;
+        linkOpen.href = d.shorturl;
+        linkOut.hidden = false;
+        setStatus(linkStatus, "");
+      })
+      .catch(function () { setStatus(linkStatus, t("linkErr"), true); });
+  }
+
+  /* ---------- currency ---------- */
+  var curAmount = $("curAmount");
+  var curFrom = $("curFrom");
+  var curTo = $("curTo");
+  var curBtn = $("curBtn");
+  var curStatus = $("curStatus");
+  var curOut = $("curOut");
+  var curRateNote = $("curRateNote");
+
+  var CUR_CODES = ["EGP", "USD", "SAR", "AED", "EUR", "GBP", "KWD", "QAR", "JOD", "BHD", "OMR", "IQD", "LYD", "MAD", "DZD", "TND", "SDG", "SYP", "LBP", "YER", "TRY", "RUB", "CAD", "AUD", "JPY", "CNY", "INR", "PKR", "CHF", "SEK"];
+
+  function fillCurrencies() {
+    if (!curFrom || !curTo) return;
+    var fromVal = curFrom.value || "EGP";
+    var toVal = curTo.value || "USD";
+    curFrom.innerHTML = "";
+    curTo.innerHTML = "";
+    for (var i = 0; i < CUR_CODES.length; i++) {
+      var code = CUR_CODES[i];
+      var label = code + " · " + t("cur_" + code);
+      var o1 = document.createElement("option");
+      o1.value = code;
+      o1.textContent = label;
+      curFrom.appendChild(o1);
+      var o2 = document.createElement("option");
+      o2.value = code;
+      o2.textContent = label;
+      curTo.appendChild(o2);
+    }
+    curFrom.value = fromVal;
+    curTo.value = toVal;
+  }
+
+  function fmtMoney(v, code) {
+    try {
+      var digits = v > 0 && v < 1 ? 4 : 2;
+      return new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en-US", {
+        minimumFractionDigits: 0, maximumFractionDigits: digits
+      }).format(v);
+    } catch (e) {
+      return String(Math.round(v * 100) / 100);
+    }
+  }
+
+  function convertCur() {
+    var amt = parseFloat(String(curAmount.value).replace(/[^\d.]/g, ""));
+    if (!isFinite(amt)) amt = 0;
+    var from = curFrom.value;
+    var to = curTo.value;
+    setStatus(curStatus, t("curWorking"));
+    fetchWithTimeout("https://open.er-api.com/v6/latest/" + encodeURIComponent(from), {}, 12000)
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || d.result !== "success" || !d.rates || !d.rates[to]) {
+          setStatus(curStatus, t("curErr"), true);
+          return;
+        }
+        var rate = d.rates[to];
+        curOut.textContent = fmtMoney(amt * rate, to) + " " + to;
+        curOut.hidden = false;
+        var when = String(d.time_last_update_utc || "").replace(" +0000", " UTC");
+        curRateNote.textContent = t("curRateLine")
+          .replace("{a}", "1 " + from)
+          .replace("{b}", fmtMoney(rate, to) + " " + to)
+          .replace("{d}", when);
+        curRateNote.hidden = false;
+        setStatus(curStatus, "");
+      })
+      .catch(function () { setStatus(curStatus, t("curErr"), true); });
+  }
+
+  /* ---------- barcode ---------- */
+  var bcInput = $("bcInput");
+  var bcBtn = $("bcBtn");
+  var bcDl = $("bcDl");
+  var bcStatus = $("bcStatus");
+  var bcBox = $("bcBox");
+  var bcCanvas = $("bcCanvas");
+  var bcText = "";
+
+  function makeBarcode() {
+    var v = (bcInput.value || "").trim();
+    bcBox.hidden = true;
+    bcDl.hidden = true;
+    if (!v) {
+      setStatus(bcStatus, t("bcEmpty"), true);
+      return;
+    }
+    if (typeof window.JsBarcode !== "function") {
+      setStatus(bcStatus, t("bcErr"), true);
+      return;
+    }
+    try {
+      window.JsBarcode(bcCanvas, v, {
+        format: "CODE128",
+        displayValue: true,
+        background: "#ffffff",
+        lineColor: "#0a0507",
+        margin: 14,
+        height: 110,
+        width: 2,
+        fontSize: 18,
+        textMargin: 6,
+        font: "ui-monospace, Menlo, monospace"
+      });
+    } catch (e) {
+      setStatus(bcStatus, t("bcBad"), true);
+      return;
+    }
+    bcText = v;
+    bcBox.hidden = false;
+    bcDl.hidden = false;
+    setStatus(bcStatus, "");
+  }
+
+  function downloadBarcode() {
+    if (!bcCanvas || bcBox.hidden) return;
+    if (bcCanvas.toBlob) {
+      bcCanvas.toBlob(function (blob) {
+        if (blob) downloadBlob(blob, "barcode-" + bcText.replace(/[^\w-]/g, "").slice(0, 20) + ".png");
+      }, "image/png");
+    }
+  }
+
   /* ---------- events ---------- */
   document.addEventListener("submit", function (e) { e.preventDefault(); }, true);
   checkBtn.addEventListener("click", function () { check(); });
@@ -2833,6 +3304,11 @@
     profVid.addEventListener("click", function () {
       var pp = profVid.play();
       if (pp && pp.catch) pp.catch(function () {});
+    });
+  }
+  for (var gb = 0; gb < groupBtns.length; gb++) {
+    groupBtns[gb].addEventListener("click", function () {
+      showTab(firstTabOf(this.getAttribute("data-group")));
     });
   }
   for (var tb = 0; tb < tabBtns.length; tb++) {
@@ -2877,6 +3353,26 @@
     }
   });
   window.addEventListener("pagehide", stopCam);
+
+  linkBtn.addEventListener("click", shortenLink);
+  linkInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); shortenLink(); }
+  });
+  linkCopy.addEventListener("click", function () {
+    var v = linkText.textContent || "";
+    if (v) copyText(v, linkStatus, "linkCopied");
+  });
+  curBtn.addEventListener("click", convertCur);
+  curAmount.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); convertCur(); }
+  });
+  curFrom.addEventListener("change", function () { if (!curOut.hidden || curOut.textContent) convertCur(); });
+  curTo.addEventListener("change", function () { if (!curOut.hidden || curOut.textContent) convertCur(); });
+  bcBtn.addEventListener("click", makeBarcode);
+  bcDl.addEventListener("click", downloadBarcode);
+  bcInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); makeBarcode(); }
+  });
 
   fancyInput.addEventListener("input", renderFancy);
   leakBtn.addEventListener("click", leakCheck);
@@ -2931,6 +3427,7 @@
   restoreState();
   genPassword();
   renderFancy();
+  fillCurrencies();
 
   try {
     var wanted = (location.search.match(/[?&]t=([a-z]+)/) || [])[1];

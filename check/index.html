@@ -24,7 +24,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=30">
+<link rel="stylesheet" href="./styles.css?v=31">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -57,15 +57,25 @@
 </header>
 
 <main>
+  <nav class="groups" id="groups" aria-label="أقسام">
+    <button class="group is-active" type="button" data-group="numbers" data-i18n="grpNumbers">أرقام</button>
+    <button class="group" type="button" data-group="net" data-i18n="grpNet">إنترنت</button>
+    <button class="group" type="button" data-group="tools" data-i18n="grpTools">أدوات</button>
+    <button class="group" type="button" data-group="photos" data-i18n="grpPhotos">صور</button>
+  </nav>
+
   <nav class="tabs" id="tabs" aria-label="أدوات">
-    <button class="tab is-active" type="button" data-tab="phone" data-i18n="tabPhone">رقم</button>
-    <button class="tab" type="button" data-tab="ip" data-i18n="tabIp">IP</button>
-    <button class="tab" type="button" data-tab="email" data-i18n="tabEmail">إيميل</button>
-    <button class="tab" type="button" data-tab="qr" data-i18n="tabQr">QR</button>
-    <button class="tab" type="button" data-tab="domain" data-i18n="tabDomain">دومين</button>
-    <button class="tab" type="button" data-tab="pass" data-i18n="tabPass">باسورد</button>
-    <button class="tab" type="button" data-tab="fancy" data-i18n="tabFancy">زخرفة</button>
-    <button class="tab" type="button" data-tab="img" data-i18n="tabImg">صورة</button>
+    <button class="tab is-active" type="button" data-tab="phone" data-group="numbers" data-i18n="tabPhone">رقم</button>
+    <button class="tab" type="button" data-tab="qr" data-group="numbers" data-i18n="tabQr">QR</button>
+    <button class="tab" type="button" data-tab="barcode" data-group="numbers" data-i18n="tabBarcode">باركود</button>
+    <button class="tab" type="button" data-tab="ip" data-group="net" data-i18n="tabIp">IP</button>
+    <button class="tab" type="button" data-tab="email" data-group="net" data-i18n="tabEmail">إيميل</button>
+    <button class="tab" type="button" data-tab="domain" data-group="net" data-i18n="tabDomain">دومين</button>
+    <button class="tab" type="button" data-tab="link" data-group="net" data-i18n="tabLink">لينك</button>
+    <button class="tab" type="button" data-tab="pass" data-group="tools" data-i18n="tabPass">باسورد</button>
+    <button class="tab" type="button" data-tab="fancy" data-group="tools" data-i18n="tabFancy">زخرفة</button>
+    <button class="tab" type="button" data-tab="currency" data-group="tools" data-i18n="tabCurrency">عملة</button>
+    <button class="tab" type="button" data-tab="img" data-group="photos" data-i18n="tabImg">صورة</button>
   </nav>
 
   <div class="tabpane" id="pane-phone">
@@ -356,6 +366,90 @@
     </section>
   </div>
 
+  <div class="tabpane" id="pane-link" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="linkTitle">تقصير لينك</h2>
+        <span class="chip chip-net" data-i18n="needNet">محتاج إنترنت</span>
+      </div>
+      <label class="field-label" for="linkInput" data-i18n="linkLabel">اللينك الطويل</label>
+      <div class="input-wrap">
+        <input id="linkInput" type="url" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/some/long/page">
+      </div>
+      <div class="actions">
+        <button id="linkBtn" class="btn primary" type="button" data-i18n="linkBtn">قصّر اللينك</button>
+      </div>
+      <p id="linkStatus" class="net-status" hidden></p>
+      <div id="linkOut" class="qr-out" hidden>
+        <span class="qr-out-cap" data-i18n="linkOutCap">اللينك القصير</span>
+        <p id="linkText" class="qr-out-text"></p>
+        <div class="actions">
+          <button id="linkCopy" class="btn ghost" type="button" data-i18n="linkCopy">انسخ اللينك</button>
+          <a id="linkOpen" class="btn ghost" target="_blank" rel="noopener noreferrer" data-i18n="linkOpen">افتح اللينك</a>
+        </div>
+      </div>
+      <p class="net-note" data-i18n="linkNote">بيستخدم is.gd (مجاني وبدون مفتاح). اللينك اللي بتكتبه بيروح للخدمة دي عشان تطلع منه نسخة قصيرة — متحطّش فيها حاجة سرية.</p>
+    </section>
+  </div>
+
+  <div class="tabpane" id="pane-currency" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="curTitle">تحويل عملات</h2>
+        <span class="chip chip-net" data-i18n="needNet">محتاج إنترنت</span>
+      </div>
+      <label class="field-label" for="curAmount" data-i18n="curAmountLabel">المبلغ</label>
+      <div class="input-wrap">
+        <input id="curAmount" type="text" dir="ltr" inputmode="decimal" autocomplete="off" spellcheck="false" value="1000">
+      </div>
+      <div class="two-col">
+        <div>
+          <label class="field-label" for="curFrom" data-i18n="curFromLabel">من</label>
+          <div class="select-wrap">
+            <select id="curFrom" autocomplete="off"></select>
+            <span class="caret" aria-hidden="true">▾</span>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="curTo" data-i18n="curToLabel">إلى</label>
+          <div class="select-wrap">
+            <select id="curTo" autocomplete="off"></select>
+            <span class="caret" aria-hidden="true">▾</span>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="curBtn" class="btn primary" type="button" data-i18n="curBtn">حوّل</button>
+      </div>
+      <p id="curStatus" class="net-status" hidden></p>
+      <p id="curOut" class="cur-out" dir="ltr" hidden></p>
+      <p id="curRateNote" class="net-note" hidden></p>
+      <p class="net-note" data-i18n="curNote">الأسعار من open.er-api.com (مجانية وبدون مفتاح)، وبتتحدث كل يوم. السعر اللي بتشوفه هو سعر السوق المرجعي، والبنوك ممكن تفرق عنه.</p>
+    </section>
+  </div>
+
+  <div class="tabpane" id="pane-barcode" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="bcTitle">توليد باركود</h2>
+        <span class="chip" data-i18n="offlineChip">بدون إنترنت</span>
+      </div>
+      <label class="field-label" for="bcInput" data-i18n="bcLabel">النص أو الرقم</label>
+      <div class="input-wrap">
+        <input id="bcInput" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="1234567890128">
+      </div>
+      <div class="actions">
+        <button id="bcBtn" class="btn primary" type="button" data-i18n="bcBtn">اعمل الباركود</button>
+        <button id="bcDl" class="btn ghost" type="button" data-i18n="bcDl" hidden>نزّل الصورة</button>
+      </div>
+      <p id="bcStatus" class="net-status" hidden></p>
+      <div class="qr-box" id="bcBox" hidden>
+        <canvas id="bcCanvas"></canvas>
+      </div>
+      <p class="net-note" data-i18n="bcNote">باركود من نوع Code128، بيتولد جوه المتصفح على جهازك، مفيش أي بيانات بتتبعت لأي مكان.</p>
+    </section>
+  </div>
+
   <section class="card about" id="about">
     <div class="card-head">
       <h2 data-i18n="aboutTitle">عن التطبيق</h2>
@@ -392,9 +486,10 @@
   <p id="installTip" class="foot-tip" hidden data-i18n="installTip">لو مش لاقي زرار التثبيت: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».</p>
 </footer>
 
-<script src="./vendor/libphonenumber-js.max.js?v=30"></script>
-<script src="./vendor/qrcode.js?v=30"></script>
-<script src="./vendor/jsqr.js?v=30"></script>
-<script src="./app.js?v=30"></script>
+<script src="./vendor/libphonenumber-js.max.js?v=31"></script>
+<script src="./vendor/qrcode.js?v=31"></script>
+<script src="./vendor/jsqr.js?v=31"></script>
+<script src="./vendor/jsbarcode.js?v=31"></script>
+<script src="./app.js?v=31"></script>
 </body>
 </html>
