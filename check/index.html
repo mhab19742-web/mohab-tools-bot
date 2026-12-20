@@ -24,7 +24,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=18">
+<link rel="stylesheet" href="./styles.css?v=19">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -57,6 +57,14 @@
 </header>
 
 <main>
+  <nav class="tabs" id="tabs" aria-label="أدوات">
+    <button class="tab is-active" type="button" data-tab="phone" data-i18n="tabPhone">رقم</button>
+    <button class="tab" type="button" data-tab="ip" data-i18n="tabIp">IP</button>
+    <button class="tab" type="button" data-tab="email" data-i18n="tabEmail">إيميل</button>
+    <button class="tab" type="button" data-tab="qr" data-i18n="tabQr">QR</button>
+  </nav>
+
+  <div class="tabpane" id="pane-phone">
   <section class="card check-card">
     <div class="card-head">
       <h2 data-i18n="checkTitle">افحص رقم</h2>
@@ -149,6 +157,73 @@
     <div id="bulkTable" class="bulk-table"></div>
   </section>
 
+  </div>
+
+  <div class="tabpane" id="pane-ip" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="ipTitle">فحص IP</h2>
+        <span class="chip chip-net" data-i18n="needNet">محتاج إنترنت</span>
+      </div>
+      <label class="field-label" for="ipInput" data-i18n="ipLabel">IP (سيبها فاضية عشان تفحص IP بتاعك)</label>
+      <div class="input-wrap">
+        <input id="ipInput" type="text" dir="ltr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="8.8.8.8">
+      </div>
+      <div class="actions">
+        <button id="ipBtn" class="btn primary" type="button" data-i18n="ipBtn">افحص الـIP</button>
+      </div>
+      <p id="ipStatus" class="net-status" hidden></p>
+      <dl id="ipRows" class="rows" hidden></dl>
+      <p id="ipVerdict" class="verdict" hidden></p>
+      <p class="net-note" data-i18n="ipNote">البيانات من ipwho.is (خدمة مجانية بدون مفتاح). وقت الفحص بنبعتلهم الـIP بس، ومفيش أي حاجة تانية بتتبعت.</p>
+    </section>
+  </div>
+
+  <div class="tabpane" id="pane-email" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="emailTitle">فحص إيميل</h2>
+        <span class="chip chip-net" data-i18n="needNet">محتاج إنترنت</span>
+      </div>
+      <label class="field-label" for="emailInput" data-i18n="emailLabel">الإيميل</label>
+      <div class="input-wrap">
+        <input id="emailInput" type="email" dir="ltr" inputmode="email" autocomplete="off" spellcheck="false" placeholder="name@example.com">
+      </div>
+      <div class="actions">
+        <button id="emailBtn" class="btn primary" type="button" data-i18n="emailBtn">افحص الإيميل</button>
+      </div>
+      <p id="emailStatus" class="net-status" hidden></p>
+      <dl id="emailRows" class="rows" hidden></dl>
+      <div id="gravWrap" class="grav-wrap" hidden>
+        <img id="gravImg" alt="" width="96" height="96">
+        <span id="gravCap" class="grav-cap"></span>
+      </div>
+      <p class="net-note" data-i18n="emailNote">الصيغة بتتفحص على جهازك. سيرفرات البريد (MX) بتتسأل عن اسم الدومين بس من Google DNS، وصورة جرافتار بتتطلب بالبصمة (md5) مش بالإيميل نفسه.</p>
+    </section>
+  </div>
+
+  <div class="tabpane" id="pane-qr" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="qrTitle">QR للرقم</h2>
+        <span class="chip" data-i18n="offlineChip">بدون إنترنت</span>
+      </div>
+      <label class="field-label" for="qrInput" data-i18n="qrLabel">الرقم بالصيغة الدولية</label>
+      <div class="input-wrap">
+        <input id="qrInput" type="tel" dir="ltr" inputmode="tel" autocomplete="off" spellcheck="false" placeholder="+201012345678">
+      </div>
+      <div class="actions">
+        <button id="qrBtn" class="btn primary" type="button" data-i18n="qrBtn">اعمل QR</button>
+        <button id="qrDl" class="btn ghost" type="button" data-i18n="qrDl" hidden>نزّل الصورة</button>
+      </div>
+      <p id="qrStatus" class="net-status" hidden></p>
+      <div class="qr-box" id="qrBox" hidden>
+        <canvas id="qrCanvas" width="512" height="512"></canvas>
+      </div>
+      <p class="net-note" data-i18n="qrNote">الـQR بيتولّد جوه المتصفح على جهازك، مفيش أي صورة أو خدمة خارجية.</p>
+    </section>
+  </div>
+
   <section class="card about" id="about">
     <div class="card-head">
       <h2 data-i18n="aboutTitle">عن التطبيق</h2>
@@ -173,7 +248,8 @@
   <span>مهاب الجوكࢪ</span>
 </footer>
 
-<script src="./vendor/libphonenumber-js.max.js?v=18"></script>
-<script src="./app.js?v=18"></script>
+<script src="./vendor/libphonenumber-js.max.js?v=19"></script>
+<script src="./vendor/qrcode.js?v=19"></script>
+<script src="./app.js?v=19"></script>
 </body>
 </html>

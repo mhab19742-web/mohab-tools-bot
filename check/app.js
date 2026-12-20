@@ -19,7 +19,7 @@
       examplesLabel: "جرّب:",
       aboutTitle: "عن التطبيق",
       localChip: "محلي بالكامل",
-      a1: "كل الفحص بيحصل جوه المتصفح على جهازك. التطبيق نفسه مابيبعتش أي رقم لأي سيرفر؛ بس لو دوست «افتح على واتساب» الرقم بيدخل في لينك wa.me اللي انت اللي بتفتحه بنفسك.",
+      a1: "فحص الرقم والـQR بيحصلوا جوه المتصفح على جهازك. أدوات الـIP والإيميل محتاجة إنترنت: بيانات الـIP من ipwho.is، وسيرفرات البريد بتتسأل من Google DNS باسم الدومين بس، وصورة جرافتار من Gravatar بالبصمة — ومفيش أي حاجة غير المذكور في كل أداة بتتبعت.",
       a2: "مفيش تبليغ عن أرقام، ومفيش رفع لأي مكان، ومفيش إشعارات بتتبعت لحد.",
       a3: "المكتبة اللي بتفك الأرقام (libphonenumber-js) موجودة جوه الصفحة نفسها، مش بتتحمّل من الإنترنت وقت الفحص.",
       a4: "«صحيح» معناها إن الرقم مطابق لخطة الترقيم الدولية للبلد. مش معناها إن الرقم متوثق ولا إنه لصاحبه الحالي. مفيش هنا أي توثيق.",
@@ -80,6 +80,53 @@
         "الرقم ده مشي في طريق تاني",
         "الرقم اتكسّر في النص، جرّب تاني"
       ],
+      tabPhone: "رقم",
+      tabIp: "IP",
+      tabEmail: "إيميل",
+      tabQr: "QR",
+      needNet: "محتاج إنترنت",
+      ipTitle: "فحص IP",
+      ipLabel: "IP (سيبها فاضية عشان تفحص IP بتاعك)",
+      ipBtn: "افحص الـIP",
+      ipNote: "البيانات من ipwho.is (خدمة مجانية بدون مفتاح). وقت الفحص بنبعتلهم الـIP بس، ومفيش أي حاجة تانية بتتبعت.",
+      ipIp: "الـIP",
+      ipCountry: "البلد",
+      ipCity: "المدينة",
+      ipRegion: "المنطقة",
+      ipIsp: "مزوّد الخدمة",
+      ipAsn: "ASN",
+      ipLoading: "بنجيب البيانات...",
+      ipErr: "معرفناش نجيب بيانات الـIP دلوقتي. جرّب تاني بعد شوية.",
+      ipErrBad: "الـIP مش صحيح. اكتب IP زي 8.8.8.8 أو سيبها فاضية.",
+      ipVpn: "يبدو VPN أو بروكسي",
+      ipHost: "يبدو سيرفر أو استضافة (مش اتصال شخصي عادةً)",
+      ipNormal: "اتصال عادي، مش باين إنه VPN ولا استضافة",
+      ipVerdictNote: "ده تقدير من اسم الشبكة والـASN، مش فحص مؤكد.",
+      emailTitle: "فحص إيميل",
+      emailLabel: "الإيميل",
+      emailBtn: "افحص الإيميل",
+      emailNote: "الصيغة بتتفحص على جهازك. سيرفرات البريد (MX) بنسأل عنها اسم الدومين بس من Google DNS، وصورة جرافتار بتتطلب بالبصمة (md5) مش بالإيميل نفسه.",
+      emailFormat: "الصيغة",
+      emailDomain: "الدومين",
+      emailMx: "سيرفرات البريد (MX)",
+      emailGrav: "جرافتار",
+      formatOk: "صيغة صحيحة",
+      formatBad: "الصيغة غلط",
+      mxYes: "موجود ({n} سيرفر)",
+      mxNo: "مفيش سيرفرات بريد — الدومين غالبًا مش بيستقبل إيميل",
+      mxErr: "معرفناش نسأل DNS دلوقتي",
+      domainNoExist: "الدومين مش موجود",
+      gravYes: "فيه صورة",
+      gravNo: "مفيش صورة",
+      emailLoading: "بنسأل DNS...",
+      qrTitle: "QR للرقم",
+      qrLabel: "الرقم بالصيغة الدولية",
+      qrBtn: "اعمل QR",
+      qrDl: "نزّل الصورة",
+      qrNote: "الـQR بيتولّد جوه المتصفح على جهازك، مفيش أي صورة أو خدمة خارجية.",
+      qrEmpty: "اكتب رقم الأول.",
+      qrBad: "الرقم مش صالح — اكتبه بالصيغة الدولية زي +201012345678.",
+      qrReady: "جاهز — امسح الكود بكاميرا الموبايل.",
       profTitle: "صورة بروفايل جاهزة",
       prof1: "قصّة قريبة",
       prof2: "سيلويت في الضباب",
@@ -152,7 +199,7 @@
       examplesLabel: "Try:",
       aboutTitle: "About",
       localChip: "Fully local",
-      a1: "All checks run inside your browser, on your device. The app itself never sends a number anywhere; if you tap \"Open in WhatsApp\" the number goes into a wa.me link that you open yourself.",
+      a1: "The number check and the QR run inside your browser, on your device. The IP and email tools need the internet: IP data comes from ipwho.is, mail servers are asked from Google DNS by domain name only, and the Gravatar picture comes from Gravatar by hash — nothing beyond what each tool says is sent.",
       a2: "No numbers are reported, nothing is uploaded, and nothing is sent to anyone.",
       a3: "The parsing library (libphonenumber-js) is bundled with the page, so it is not fetched from the internet when you check.",
       a4: "\"Valid\" means the number matches the country's international numbering plan. It does not mean the number is verified or that it belongs to anyone in particular. There is no verification here.",
@@ -213,6 +260,53 @@
         "That number took a wrong turn",
         "It broke in the middle, try again"
       ],
+      tabPhone: "Number",
+      tabIp: "IP",
+      tabEmail: "Email",
+      tabQr: "QR",
+      needNet: "Needs internet",
+      ipTitle: "IP check",
+      ipLabel: "IP (leave it empty to check your own)",
+      ipBtn: "Check the IP",
+      ipNote: "Data comes from ipwho.is (free, no key). The check sends them the IP only, nothing else.",
+      ipIp: "IP",
+      ipCountry: "Country",
+      ipCity: "City",
+      ipRegion: "Region",
+      ipIsp: "Provider",
+      ipAsn: "ASN",
+      ipLoading: "Fetching...",
+      ipErr: "Could not get the IP data right now. Try again in a moment.",
+      ipErrBad: "That is not a valid IP. Type one like 8.8.8.8, or leave it empty.",
+      ipVpn: "Looks like a VPN or proxy",
+      ipHost: "Looks like a server or hosting provider (usually not a person's connection)",
+      ipNormal: "Looks like a normal connection, no VPN or hosting sign",
+      ipVerdictNote: "This is a guess from the network name and ASN, not a confirmed check.",
+      emailTitle: "Email check",
+      emailLabel: "Email",
+      emailBtn: "Check the email",
+      emailNote: "The format is checked on your device. For mail servers (MX) only the domain name is asked from Google DNS, and the Gravatar picture is requested by its hash (md5), not by the email itself.",
+      emailFormat: "Format",
+      emailDomain: "Domain",
+      emailMx: "Mail servers (MX)",
+      emailGrav: "Gravatar",
+      formatOk: "Valid format",
+      formatBad: "Wrong format",
+      mxYes: "Found ({n} servers)",
+      mxNo: "No mail servers — the domain probably cannot receive email",
+      mxErr: "Could not ask DNS right now",
+      domainNoExist: "The domain does not exist",
+      gravYes: "Has a picture",
+      gravNo: "No picture",
+      emailLoading: "Asking DNS...",
+      qrTitle: "QR for the number",
+      qrLabel: "Number in international format",
+      qrBtn: "Make QR",
+      qrDl: "Download image",
+      qrNote: "The QR is generated inside your browser on your device, no external image or service.",
+      qrEmpty: "Type a number first.",
+      qrBad: "That number is not valid. Use international format like +201012345678.",
+      qrReady: "Ready — scan it with the phone camera.",
       profTitle: "Ready profile picture",
       prof1: "Close crop",
       prof2: "Silhouette in fog",
@@ -1244,6 +1338,393 @@
     if (!resultBox.hidden) { skipHist = true; check(); skipHist = false; }
   }
 
+  /* ---------- tabs ---------- */
+  var tabBtns = document.querySelectorAll(".tab");
+  var panes = {
+    phone: $("pane-phone"),
+    ip: $("pane-ip"),
+    email: $("pane-email"),
+    qr: $("pane-qr")
+  };
+
+  function showTab(name) {
+    for (var k in panes) {
+      if (!panes.hasOwnProperty(k) || !panes[k]) continue;
+      panes[k].hidden = (k !== name);
+    }
+    for (var i = 0; i < tabBtns.length; i++) {
+      var on = tabBtns[i].getAttribute("data-tab") === name;
+      if (on) tabBtns[i].classList.add("is-active");
+      else tabBtns[i].classList.remove("is-active");
+    }
+    if (name === "qr" && !qrInput.value && lastIntl) qrInput.value = lastIntl;
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  function setStatus(el, text, isErr) {
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "net-status" + (isErr ? " err" : "");
+    el.hidden = !text;
+  }
+
+  function renderRowsInto(el, rows) {
+    el.innerHTML = "";
+    for (var i = 0; i < rows.length; i++) {
+      var row = document.createElement("div");
+      var dt = document.createElement("dt");
+      dt.textContent = rows[i][0];
+      var dd = document.createElement("dd");
+      dd.textContent = rows[i][1];
+      if (rows[i][2] && rows[i][2].mono) dd.className = "mono";
+      row.appendChild(dt);
+      row.appendChild(dd);
+      el.appendChild(row);
+    }
+  }
+
+  /* ---------- md5 (for the Gravatar hash) ---------- */
+  function md5(str) {
+    function add32(a, b) { return (a + b) & 0xFFFFFFFF; }
+    function cmn(q, a, b, x, s, t) {
+      a = add32(add32(a, q), add32(x, t));
+      return add32((a << s) | (a >>> (32 - s)), b);
+    }
+    function ff(a, b, c, d, x, s, t) { return cmn((b & c) | (~b & d), a, b, x, s, t); }
+    function gg(a, b, c, d, x, s, t) { return cmn((b & d) | (c & ~d), a, b, x, s, t); }
+    function hh(a, b, c, d, x, s, t) { return cmn(b ^ c ^ d, a, b, x, s, t); }
+    function ii(a, b, c, d, x, s, t) { return cmn(c ^ (b | ~d), a, b, x, s, t); }
+    function md5cycle(x, k) {
+      var a = x[0], b = x[1], c = x[2], d = x[3];
+      a = ff(a, b, c, d, k[0], 7, -680876936);
+      d = ff(d, a, b, c, k[1], 12, -389564586);
+      c = ff(c, d, a, b, k[2], 17, 606105819);
+      b = ff(b, c, d, a, k[3], 22, -1044525330);
+      a = ff(a, b, c, d, k[4], 7, -176418897);
+      d = ff(d, a, b, c, k[5], 12, 1200080426);
+      c = ff(c, d, a, b, k[6], 17, -1473231341);
+      b = ff(b, c, d, a, k[7], 22, -45705983);
+      a = ff(a, b, c, d, k[8], 7, 1770035416);
+      d = ff(d, a, b, c, k[9], 12, -1958414417);
+      c = ff(c, d, a, b, k[10], 17, -42063);
+      b = ff(b, c, d, a, k[11], 22, -1990404162);
+      a = ff(a, b, c, d, k[12], 7, 1804603682);
+      d = ff(d, a, b, c, k[13], 12, -40341101);
+      c = ff(c, d, a, b, k[14], 17, -1502002290);
+      b = ff(b, c, d, a, k[15], 22, 1236535329);
+      a = gg(a, b, c, d, k[1], 5, -165796510);
+      d = gg(d, a, b, c, k[6], 9, -1069501632);
+      c = gg(c, d, a, b, k[11], 14, 643717713);
+      b = gg(b, c, d, a, k[0], 20, -373897302);
+      a = gg(a, b, c, d, k[5], 5, -701558691);
+      d = gg(d, a, b, c, k[10], 9, 38016083);
+      c = gg(c, d, a, b, k[15], 14, -660478335);
+      b = gg(b, c, d, a, k[4], 20, -405537848);
+      a = gg(a, b, c, d, k[9], 5, 568446438);
+      d = gg(d, a, b, c, k[14], 9, -1019803690);
+      c = gg(c, d, a, b, k[3], 14, -187363961);
+      b = gg(b, c, d, a, k[8], 20, 1163531501);
+      a = gg(a, b, c, d, k[13], 5, -1444681467);
+      d = gg(d, a, b, c, k[2], 9, -51403784);
+      c = gg(c, d, a, b, k[7], 14, 1735328473);
+      b = gg(b, c, d, a, k[12], 20, -1926607734);
+      a = hh(a, b, c, d, k[5], 4, -378558);
+      d = hh(d, a, b, c, k[8], 11, -2022574463);
+      c = hh(c, d, a, b, k[11], 16, 1839030562);
+      b = hh(b, c, d, a, k[14], 23, -35309556);
+      a = hh(a, b, c, d, k[1], 4, -1530992060);
+      d = hh(d, a, b, c, k[4], 11, 1272893353);
+      c = hh(c, d, a, b, k[7], 16, -155497632);
+      b = hh(b, c, d, a, k[10], 23, -1094730640);
+      a = hh(a, b, c, d, k[13], 4, 681279174);
+      d = hh(d, a, b, c, k[0], 11, -358537222);
+      c = hh(c, d, a, b, k[3], 16, -722521979);
+      b = hh(b, c, d, a, k[6], 23, 76029189);
+      a = hh(a, b, c, d, k[9], 4, -640364487);
+      d = hh(d, a, b, c, k[12], 11, -421815835);
+      c = hh(c, d, a, b, k[15], 16, 530742520);
+      b = hh(b, c, d, a, k[2], 23, -995338651);
+      a = ii(a, b, c, d, k[0], 6, -198630844);
+      d = ii(d, a, b, c, k[7], 10, 1126891415);
+      c = ii(c, d, a, b, k[14], 15, -1416354905);
+      b = ii(b, c, d, a, k[5], 21, -57434055);
+      a = ii(a, b, c, d, k[12], 6, 1700485571);
+      d = ii(d, a, b, c, k[3], 10, -1894986606);
+      c = ii(c, d, a, b, k[10], 15, -1051523);
+      b = ii(b, c, d, a, k[1], 21, -2054922799);
+      a = ii(a, b, c, d, k[8], 6, 1873313359);
+      d = ii(d, a, b, c, k[15], 10, -30611744);
+      c = ii(c, d, a, b, k[6], 15, -1560198380);
+      b = ii(b, c, d, a, k[13], 21, 1309151649);
+      a = ii(a, b, c, d, k[4], 6, -145523070);
+      d = ii(d, a, b, c, k[11], 10, -1120210379);
+      c = ii(c, d, a, b, k[2], 15, 718787259);
+      b = ii(b, c, d, a, k[9], 21, -343485551);
+      x[0] = add32(a, x[0]);
+      x[1] = add32(b, x[1]);
+      x[2] = add32(c, x[2]);
+      x[3] = add32(d, x[3]);
+    }
+    function md5blk(s) {
+      var blks = [], i;
+      for (i = 0; i < 64; i += 4) {
+        blks[i >> 2] = s.charCodeAt(i) + (s.charCodeAt(i + 1) << 8) +
+          (s.charCodeAt(i + 2) << 16) + (s.charCodeAt(i + 3) << 24);
+      }
+      return blks;
+    }
+    function md51(str2) {
+      var n = str2.length, state = [1732584193, -271733879, -1732584194, 271733878], i;
+      for (i = 64; i <= n; i += 64) md5cycle(state, md5blk(str2.substring(i - 64, i)));
+      str2 = str2.substring(i - 64);
+      var tail = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      for (i = 0; i < str2.length; i++) tail[i >> 2] |= str2.charCodeAt(i) << ((i % 4) << 3);
+      tail[i >> 2] |= 0x80 << ((i % 4) << 3);
+      if (i > 55) {
+        md5cycle(state, tail);
+        for (i = 0; i < 16; i++) tail[i] = 0;
+      }
+      tail[14] = n * 8;
+      md5cycle(state, tail);
+      return state;
+    }
+    function rhex(n) {
+      var out = "", j;
+      for (j = 0; j < 4; j++) out += ("0" + ((n >> (j * 8)) & 0xFF).toString(16)).slice(-2);
+      return out;
+    }
+    var utf8 = unescape(encodeURIComponent(str));
+    var x = md51(utf8), hex = "";
+    for (var i = 0; i < x.length; i++) hex += rhex(x[i]);
+    return hex;
+  }
+
+  /* ---------- IP check ---------- */
+  var ipInput = $("ipInput");
+  var ipBtn = $("ipBtn");
+  var ipStatus = $("ipStatus");
+  var ipRows = $("ipRows");
+  var ipVerdict = $("ipVerdict");
+
+  var VPN_WORDS = ["nordvpn", "expressvpn", "protonvpn", "proton ag", "surfshark", "cyberghost", "private internet access", "pia vpn", "mullvad", "ipvanish", "windscribe", "hide.me", "torguard", "purevpn", "vyprvpn", "atlas vpn", "tunnelbear", "azirevpn", "airvpn", "ivacy", "zoogvpn", "hola network", "opera vpn", "vpn", "proxy"];
+  var HOST_WORDS = ["digitalocean", "amazon", "aws", "google llc", "google cloud", "microsoft", "azure", "hetzner", "ovh", "contabo", "linode", "akamai", "vultr", "the constant company", "leaseweb", "m247", "hostinger", "namecheap", "cloudflare", "oracle", "alibaba", "tencent", "scaleway", "upcloud", "equinix", "datacamp", "choopa", "colocrossing", "psychz", "hivelocity", "hostwinds", "hosting", "datacenter", "data center", "server", "vps", "dedicated", "colo", "cloud services", "cirrascale"];
+
+  function classifyIp(conn) {
+    var hay = [(conn.isp || ""), (conn.org || ""), (conn.domain || "")].join(" ").toLowerCase();
+    for (var i = 0; i < VPN_WORDS.length; i++) {
+      if (hay.indexOf(VPN_WORDS[i]) > -1) return { text: t("ipVpn"), cls: "warn" };
+    }
+    for (var j = 0; j < HOST_WORDS.length; j++) {
+      if (hay.indexOf(HOST_WORDS[j]) > -1) return { text: t("ipHost"), cls: "warn" };
+    }
+    if (!hay.replace(/\s/g, "")) return { text: t("ipUnknown"), cls: "" };
+    return { text: t("ipNormal"), cls: "ok" };
+  }
+
+  function validIp(v) {
+    if (!v) return true;
+    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(v)) {
+      var parts = v.split(".");
+      for (var i = 0; i < parts.length; i++) {
+        if (Number(parts[i]) > 255) return false;
+      }
+      return true;
+    }
+    return v.indexOf(":") > -1 && /^[0-9a-fA-F:]+$/.test(v);
+  }
+
+  function ipCheck() {
+    var v = (ipInput.value || "").trim();
+    if (!validIp(v)) {
+      setStatus(ipStatus, t("ipErrBad"), true);
+      ipRows.hidden = true;
+      ipVerdict.hidden = true;
+      return;
+    }
+    ipRows.hidden = true;
+    ipVerdict.hidden = true;
+    setStatus(ipStatus, t("ipLoading"));
+    var url = "https://ipwho.is/" + encodeURIComponent(v);
+    fetch(url, { cache: "no-store" }).then(function (r) {
+      return r.json();
+    }).then(function (d) {
+      if (!d || d.success === false) {
+        setStatus(ipStatus, t("ipErr"), true);
+        return;
+      }
+      setStatus(ipStatus, "");
+      var conn = d.connection || {};
+      var rows = [
+        [t("ipIp"), d.ip || v || "-", { mono: true }],
+        [t("ipCountry"), (d.country || "-") + (d.flag && d.flag.emoji ? " " + d.flag.emoji : "")],
+        [t("ipCity"), d.city || "-"],
+        [t("ipRegion"), d.region || "-"],
+        [t("ipIsp"), conn.isp || conn.org || "-"],
+        [t("ipAsn"), conn.asn ? "AS" + conn.asn : "-", { mono: true }]
+      ];
+      renderRowsInto(ipRows, rows);
+      ipRows.hidden = false;
+      var verdict = classifyIp(conn);
+      ipVerdict.textContent = verdict.text + " — " + t("ipVerdictNote");
+      ipVerdict.className = "verdict " + verdict.cls;
+      ipVerdict.hidden = false;
+    }).catch(function () {
+      setStatus(ipStatus, t("ipErr"), true);
+    });
+  }
+
+  /* ---------- email check ---------- */
+  var emailInput = $("emailInput");
+  var emailBtn = $("emailBtn");
+  var emailStatus = $("emailStatus");
+  var emailRows = $("emailRows");
+  var gravWrap = $("gravWrap");
+  var gravImg = $("gravImg");
+  var gravCap = $("gravCap");
+
+  function dnsQuery(domain, type) {
+    var q = "name=" + encodeURIComponent(domain) + "&type=" + type;
+    return fetch("https://dns.google/resolve?" + q, { cache: "no-store" }).then(function (r) {
+      return r.json();
+    }).catch(function () {
+      return fetch("https://cloudflare-dns.com/dns-query?" + q, {
+        headers: { accept: "application/dns-json" },
+        cache: "no-store"
+      }).then(function (r) { return r.json(); });
+    });
+  }
+
+  function emailCheck() {
+    var v = (emailInput.value || "").trim();
+    var re = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+    var ok = re.test(v);
+    var domain = ok ? v.split("@")[1].toLowerCase() : "";
+
+    gravWrap.hidden = true;
+    emailRows.hidden = true;
+    setStatus(emailStatus, "");
+
+    var rows = [
+      [t("emailFormat"), ok ? t("formatOk") : t("formatBad")],
+      [t("emailDomain"), domain || "-", { mono: true }]
+    ];
+
+    if (!ok) {
+      renderRowsInto(emailRows, rows);
+      emailRows.hidden = false;
+      setStatus(emailStatus, t("formatBad"), true);
+      return;
+    }
+
+    setStatus(emailStatus, t("emailLoading"));
+
+    dnsQuery(domain, "MX").then(function (d) {
+      var mx = [];
+      var nx = d && d.Status === 3;
+      if (d && d.Answer) {
+        for (var i = 0; i < d.Answer.length; i++) {
+          if (d.Answer[i].type === 15) mx.push(d.Answer[i].data);
+        }
+      }
+      var mxText;
+      if (nx) mxText = t("domainNoExist");
+      else if (mx.length) mxText = t("mxYes").replace("{n}", mx.length);
+      else mxText = t("mxNo");
+
+      rows.push([t("emailMx"), mxText]);
+      renderRowsInto(emailRows, rows);
+      emailRows.hidden = false;
+      setStatus(emailStatus, "");
+
+      if (mx.length) {
+        var hosts = mx.slice(0, 3).map(function (h) { return h.replace(/^\d+\s+/, ""); }).join(", ");
+        rows[rows.length - 1][1] = mxText + " · " + hosts;
+        renderRowsInto(emailRows, rows);
+      }
+    }).catch(function () {
+      rows.push([t("emailMx"), t("mxErr")]);
+      renderRowsInto(emailRows, rows);
+      emailRows.hidden = false;
+      setStatus(emailStatus, "", false);
+    });
+
+    var hash = md5(v.toLowerCase());
+    var img = new Image();
+    img.onload = function () {
+      gravImg.src = img.src;
+      gravCap.textContent = t("gravYes");
+      gravWrap.hidden = false;
+    };
+    img.onerror = function () {
+      gravImg.removeAttribute("src");
+      gravCap.textContent = t("gravNo");
+      gravWrap.hidden = false;
+    };
+    img.src = "https://secure.gravatar.com/avatar/" + hash + "?d=404&s=200";
+  }
+
+  /* ---------- QR ---------- */
+  var qrInput = $("qrInput");
+  var qrBtn = $("qrBtn");
+  var qrDl = $("qrDl");
+  var qrStatus = $("qrStatus");
+  var qrBox = $("qrBox");
+  var qrCanvas = $("qrCanvas");
+  var qrText = "";
+
+  function makeQr() {
+    var raw = (qrInput.value || "").trim();
+    if (!raw) {
+      setStatus(qrStatus, t("qrEmpty"), true);
+      qrBox.hidden = true;
+      qrDl.hidden = true;
+      return;
+    }
+    var cleaned = cleanNumber(raw);
+    var digits = cleaned.replace(/[^\d+]/g, "");
+    if (!/^\+\d{8,15}$/.test(digits)) {
+      setStatus(qrStatus, t("qrBad"), true);
+      qrBox.hidden = true;
+      qrDl.hidden = true;
+      return;
+    }
+    if (typeof window.qrcode !== "function") {
+      setStatus(qrStatus, t("ipErr"), true);
+      return;
+    }
+    var qr = window.qrcode(0, "M");
+    qr.addData(digits);
+    qr.make();
+    var n = qr.getModuleCount();
+    var pad = 36;
+    var cell = Math.max(2, Math.floor((512 - pad * 2) / n));
+    var total = cell * n + pad * 2;
+    qrCanvas.width = total;
+    qrCanvas.height = total;
+    var ctx = qrCanvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, total, total);
+    ctx.fillStyle = "#0a0507";
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if (qr.isDark(r, c)) ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+      }
+    }
+    qrText = digits;
+    qrBox.hidden = false;
+    qrDl.hidden = false;
+    setStatus(qrStatus, t("qrReady"));
+  }
+
+  function downloadQr() {
+    if (!qrCanvas || qrBox.hidden) return;
+    if (qrCanvas.toBlob) {
+      qrCanvas.toBlob(function (blob) {
+        if (blob) downloadBlob(blob, "mohab-joker-qr-" + qrText.replace(/\D/g, "") + ".png");
+      }, "image/png");
+    }
+  }
+
   /* ---------- events ---------- */
   document.addEventListener("submit", function (e) { e.preventDefault(); }, true);
   checkBtn.addEventListener("click", function () { check(); });
@@ -1273,6 +1754,26 @@
       if (pp && pp.catch) pp.catch(function () {});
     });
   }
+  for (var tb = 0; tb < tabBtns.length; tb++) {
+    tabBtns[tb].addEventListener("click", function () {
+      showTab(this.getAttribute("data-tab"));
+    });
+  }
+
+  ipBtn.addEventListener("click", ipCheck);
+  ipInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); ipCheck(); }
+  });
+  emailBtn.addEventListener("click", emailCheck);
+  emailInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); emailCheck(); }
+  });
+  qrBtn.addEventListener("click", makeQr);
+  qrDl.addEventListener("click", downloadQr);
+  qrInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); makeQr(); }
+  });
+
   profNext.addEventListener("click", nextProfile);
   profSh.addEventListener("click", shareProfile);
 
