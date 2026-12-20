@@ -1473,6 +1473,7 @@
       var dd = document.createElement("dd");
       dd.textContent = rows[i][1];
       if (rows[i][2] && rows[i][2].mono) dd.className = "mono";
+      else if (rows[i][2] && rows[i][2].ltr) dd.className = "ltr";
       row.appendChild(dt);
       row.appendChild(dd);
       el.appendChild(row);
@@ -1970,7 +1971,7 @@
         statuses = info.status || [];
       }
 
-      if (reg) rows.push([t("domainRegistrar"), reg]);
+      if (reg) rows.push([t("domainRegistrar"), reg, { ltr: true }]);
       if (created) rows.push([t("domainCreated"), created, { mono: true }]);
       if (expires) rows.push([t("domainExpires"), expires, { mono: true }]);
       if (statuses.length) rows.push([t("domainStatus"), statuses.slice(0, 3).join(", "), { mono: true }]);
