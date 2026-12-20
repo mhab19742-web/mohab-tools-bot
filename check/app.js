@@ -183,7 +183,9 @@
       styArabicAlef: "بألف خنجرية",
       styArabicLine: "تحته خط",
       styRoyal: "ملكي",
-      styBracket: "قوس ملكي",
+      styBracket: "قوس",
+      styQuran: "قوس قرآني",
+      styOrnate: "زخرفة عربية",
       styComet: "نجمة مذنّبة",
       styFleur: "زهرة زنبق",
       stySkull: "جمجمة",
@@ -589,7 +591,9 @@
       styArabicAlef: "Arabic dagger alef",
       styArabicLine: "Arabic underlined",
       styRoyal: "Royal",
-      styBracket: "Royal bracket",
+      styBracket: "Quotes",
+      styQuran: "Quranic brackets",
+      styOrnate: "Arabic ornament",
       styComet: "Comet",
       styFleur: "Fleur",
       stySkull: "Skull",
@@ -2778,8 +2782,10 @@
 
     list.push([t("styStars"), "\u2726 " + t0 + " \u2726"]);
     list.push([t("styCrown"), "\u265B " + t0 + " \u265B"]);
-    list.push([t("styRoyal"), "\uA9C1\u0F3A " + t0 + " \u0F3B\uA9C2"]);
-    list.push([t("styBracket"), "\uA9C1 " + t0 + " \uA9C2"]);
+    list.push([t("styRoyal"), "\u2748 " + t0 + " \u2748"]);
+    list.push([t("styBracket"), "\u00AB " + t0 + " \u00BB"]);
+    list.push([t("styQuran"), "\uFD3F " + t0 + " \uFD3E"]);
+    list.push([t("styOrnate"), "\u06DE " + t0 + " \u06DE"]);
     list.push([t("styComet"), "\u2605\u5F61 " + t0 + " \u5F61\u2605"]);
     list.push([t("styFrames"), "\u3010 " + t0 + " \u3011"]);
     list.push([t("styDots"), "\u2022\u00B0 " + t0 + " \u00B0\u2022"]);
