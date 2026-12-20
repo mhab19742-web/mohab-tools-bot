@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07040a">
+<title>مسار تعليم الأمان · مهاب الجوكࢪ</title>
+<meta name="description" content="مسار تعليم أمان بالعربي في ٦ مراحل: أساسيات الشبكة، لينكس، أمن الويب، تدريب قانوني، حماية نفسك، وكتابة تقرير ضعف. كله ببلاش وبدون تسجيل.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://mhab19742-web.github.io/mohab-tools-bot/learn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مهاب الجوكࢪ">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="مسار تعليم الأمان · مهاب الجوكࢪ">
+<meta property="og:description" content="٦ مراحل من الصفر: شبكات، لينكس، أمن ويب، تدريب قانوني، حماية نفسك، وتقرير ضعف. موارد مجانية حقيقية.">
+<meta property="og:url" content="https://mhab19742-web.github.io/mohab-tools-bot/learn/">
+<meta property="og:image" content="https://mhab19742-web.github.io/mohab-tools-bot/learn/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="مسار تعليم الأمان · مهاب الجوكࢪ">
+<meta name="twitter:description" content="٦ مراحل تعليم أمان بالعربي، بموارد مجانية وتدريب قانوني.">
+<meta name="twitter:image" content="https://mhab19742-web.github.io/mohab-tools-bot/learn/icons/icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مسار الأمان">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./styles.css?v=1">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow"></div><div class="bg-scan"></div></div>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" role="img">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b5c"/><stop offset="1" stop-color="#8a0016"/></linearGradient></defs>
+        <rect x="9" y="3" width="46" height="58" rx="8" fill="#120408" stroke="url(#lg)" stroke-width="2.5"/>
+        <path d="M32 13l4.2 8.6 9.3 1.2-6.8 6.6 1.7 9.3L32 34.3 23.6 38.7l1.7-9.3-6.8-6.6 9.3-1.2z" fill="#ff2b4d" opacity=".9"/>
+        <text x="32" y="55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700" fill="#ffd9df">MJ</text>
+      </svg>
+    </div>
+    <div class="brand-txt">
+      <h1>مهاب الجوكࢪ</h1>
+      <p data-i18n="tagline">مسار تعليم الأمان · ٦ مراحل من الصفر</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="shareBtn" class="lang share" type="button" data-i18n="shareBtn">شارك</button>
+    <button id="langBtn" class="lang" type="button" aria-label="تغيير اللغة">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero card">
+    <h2 class="hero-title" data-i18n="heroTitle">مسار تعليم الأمان</h2>
+    <p class="hero-lead" data-i18n="heroLead">ست مراحل بالترتيب، من إزاي الطلب بيمشي من المتصفح للسيرفر لحد ما تكتب تقرير ضعف وتصلّحه. كله ببلاش، وكل التدريب على أجهزة مسموح بيها أو منصات تدريب مخصصة.</p>
+    <div class="stats">
+      <div class="stat"><b>٦</b><span data-i18n="stStages">مراحل</span></div>
+      <div class="stat"><b>٠</b><span data-i18n="stCost">جنيه</span></div>
+      <div class="stat"><b>٢٠+</b><span data-i18n="stRes">مورد مجاني</span></div>
+    </div>
+    <div class="prog">
+      <div class="prog-top"><span data-i18n="progLabel">تقدّمك</span><b id="progText">٠ من ٦</b></div>
+      <div class="prog-bar"><i id="progBar"></i></div>
+    </div>
+  </section>
+
+  <section class="card rules">
+    <h2 class="card-title" data-i18n="rulesTitle">قواعد المسار</h2>
+    <ul class="bullets">
+      <li data-i18n="rule1">امشي بالترتيب. اللي بيبدأ بأمن الويب قبل الشبكة واللينكس بيحفظ من غير ما يفهم.</li>
+      <li data-i18n="rule2">مفيش هنا أي أداة اختراق تتحمّل، ولا كود استغلال، ولا حاجة تتستخدم ضد حد. المسار ده تعليم وحماية بس.</li>
+      <li data-i18n="rule3">كل تدريب على جهازك إنت، أو على جهاز/سيرفر مخصص للتدريب، أو على منصة تدريب. أي جهاز أو حساب مش بتاعك ومن غير إذن مكتوب = جريمة.</li>
+      <li data-i18n="rule4">الموارد كلها مواقع تعليمية معروفة وببلاش. لو حاجة بقت بفلوس، فيه بديل مجاني في نفس المرحلة.</li>
+    </ul>
+  </section>
+
+  <article class="stage card" id="s1">
+    <div class="stage-head">
+      <span class="num" aria-hidden="true">١</span>
+      <div><h2 data-i18n="s1t">أساسيات الشبكة: IP و DNS و HTTP</h2>
+      <p class="why" data-i18n="s1why">قبل أي حاجة: إزاي الطلب بيمشي من المتصفح للسيرفر ويرجع. من غير ده كل اللي بعده بيبقى حفظ.</p></div>
+    </div>
+    <div class="cols">
+      <div class="col"><h3 data-i18n="learnH">تتعلم إيه</h3><ul class="bullets">
+        <li data-i18n="s1l1">الفرق بين IP العام والخاص، وإيه اللي بيحصل لما تفتح موقع.</li>
+        <li data-i18n="s1l2">DNS: إزاي الاسم بيتحوّل لرقم، وإيه اللي بيحصل لما الاسم يغلط.</li>
+        <li data-i18n="s1l3">HTTP: الطلب والرد، الهيدرز، وأكواد الحالة (200 و 301 و 404 و 500).</li>
+        <li data-i18n="s1l4">HTTPS وشهادة TLS، وليه القفل في المتصفح مش دليل إن الموقع أمين.</li>
+      </ul></div>
+      <div class="col"><h3 data-i18n="doH">تعمل إيه</h3><ul class="bullets">
+        <li data-i18n="s1d1">افتح أي موقع ودوس F12 ثم Network، وشوف الطلبات: الرابط والحالة والحجم.</li>
+        <li data-i18n="s1d2">من التيرمنال جرّب ping و nslookup على موقع معروف وشوف الرد.</li>
+        <li data-i18n="s1d3">اختار أي طلب في Network وافتح Headers، وشوف الفرق بين الطلب والرد.</li>
+      </ul></div>
+    </div>
+    <div class="res">
+      <h3 data-i18n="resH">موارد مجانية</h3>
+      <a class="res-item" href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">MDN — How the web works</span>
+        <span class="res-desc" data-i18n="s1r1">شرح كامل: إزاي المتصفح بيطلب من السيرفر ويرجع الصفحة.</span>
+        <span class="res-dom" dir="ltr">developer.mozilla.org</span>
+      </a>
+      <a class="res-item" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">MDN — Overview of HTTP</span>
+        <span class="res-desc" data-i18n="s1r2">الطلب والرد والهيدرز وأكواد الحالة بالتفصيل.</span>
+        <span class="res-dom" dir="ltr">developer.mozilla.org</span>
+      </a>
+      <a class="res-item" href="https://developer.mozilla.org/en-US/docs/Glossary/DNS" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">MDN — DNS</span>
+        <span class="res-desc" data-i18n="s1r3">تعريف DNS ببساطة، والفرق بين lookup و reverse lookup.</span>
+        <span class="res-dom" dir="ltr">developer.mozilla.org</span>
+      </a>
+    </div>
+    <p class="law"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><span data-i18n="law">كل التدريب هنا على أجهزة أو سيرفرات مسموح لك بيها، أو على منصات تدريب مخصصة. أي جهاز أو حساب مش بتاعك ومن غير إذن مكتوب جريمة، وقانون مكافحة جرائم تقنية المعلومات في مصر بيعاقب عليها.</span></p>
+    <button class="done" type="button" data-stage="s1" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="doneBtn">خلصت المرحلة دي</span></button>
+  </article>
+
+  <article class="stage card" id="s2">
+    <div class="stage-head">
+      <span class="num" aria-hidden="true">٢</span>
+      <div><h2 data-i18n="s2t">لينكس والأوامر</h2>
+      <p class="why" data-i18n="s2why">أغلب الشغل في المجال ده على سطر الأوامر. لو مش مرتاح في التيرمنال، الباقي هيتعبك.</p></div>
+    </div>
+    <div class="cols">
+      <div class="col"><h3 data-i18n="learnH">تتعلم إيه</h3><ul class="bullets">
+        <li data-i18n="s2l1">التنقل: pwd و cd و ls -la.</li>
+        <li data-i18n="s2l2">الملفات: cp و mv و rm و mkdir و cat و less.</li>
+        <li data-i18n="s2l3">الصلاحيات: chmod و chown، ومعنى rwx.</li>
+        <li data-i18n="s2l4">الشبكة: ip a و ss -tulpn و curl و ping.</li>
+        <li data-i18n="s2l5">البحث والربط: grep و find والبايب | والتوجيه &gt;.</li>
+      </ul></div>
+      <div class="col"><h3 data-i18n="doH">تعمل إيه</h3><ul class="bullets">
+        <li data-i18n="s2d1">شغّل لينكس على جهازك (WSL على ويندوز، أو جهاز وهمي).</li>
+        <li data-i18n="s2d2">كل يوم اعمل فولدر، انسخ ملف، ودوّر جوه ملف بـ grep.</li>
+        <li data-i18n="s2d3">ابدأ OverTheWire Bandit من المستوى ٠ وكمّل أول ١٠ مستويات.</li>
+      </ul></div>
+    </div>
+    <div class="res">
+      <h3 data-i18n="resH">موارد مجانية</h3>
+      <a class="res-item" href="https://linuxcommand.org/tlcl.php" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">The Linux Command Line — كتاب مجاني</span>
+        <span class="res-desc" data-i18n="s2r1">كتاب كامل مجاني لسطر الأوامر، من الصفر لحد السكربتات.</span>
+        <span class="res-dom" dir="ltr">linuxcommand.org</span>
+      </a>
+      <a class="res-item" href="https://ryanstutorials.net/linuxtutorial/" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">Linux Tutorial — Ryan's Tutorials</span>
+        <span class="res-desc" data-i18n="s2r2">شرح بالمثال، درس ورا درس، مناسب أول أسبوع.</span>
+        <span class="res-dom" dir="ltr">ryanstutorials.net</span>
+      </a>
+      <a class="res-item" href="https://overthewire.org/wargames/bandit/" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">OverTheWire — Bandit</span>
+        <span class="res-desc" data-i18n="s2r3">تدريب عملي على سيرفر مخصص للتدريب، ٣٤ مستوى متدرّج.</span>
+        <span class="res-dom" dir="ltr">overthewire.org</span>
+      </a>
+    </div>
+    <p class="law"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><span data-i18n="law">كل التدريب هنا على أجهزة أو سيرفرات مسموح لك بيها، أو على منصات تدريب مخصصة. أي جهاز أو حساب مش بتاعك ومن غير إذن مكتوب جريمة، وقانون مكافحة جرائم تقنية المعلومات في مصر بيعاقب عليها.</span></p>
+    <button class="done" type="button" data-stage="s2" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="doneBtn">خلصت المرحلة دي</span></button>
+  </article>
+
+  <article class="stage card" id="s3">
+    <div class="stage-head">
+      <span class="num" aria-hidden="true">٣</span>
+      <div><h2 data-i18n="s3t">أمن الويب</h2>
+      <p class="why" data-i18n="s3why">ده قلب المجال: إزاي الموقع بيتكسر من جوه، وإزاي يتقفل.</p></div>
+    </div>
+    <div class="cols">
+      <div class="col"><h3 data-i18n="learnH">تتعلم إيه</h3><ul class="bullets">
+        <li data-i18n="s3l1">أشهر أنواع الضعف: SQL Injection و XSS و IDOR و CSRF و SSRF.</li>
+        <li data-i18n="s3l2">الفرق بين authentication و authorization، وليه أغلب الضعف في التاني.</li>
+        <li data-i18n="s3l3">إزاي تقرا الطلب في Burp وتعدّله وتبعته تاني بـ Repeater.</li>
+        <li data-i18n="s3l4">OWASP Top 10 كمرجع لأشهر ١٠ مخاطر.</li>
+      </ul></div>
+      <div class="col"><h3 data-i18n="doH">تعمل إيه</h3><ul class="bullets">
+        <li data-i18n="s3d1">اعمل حساب مجاني في PortSwigger Academy وخلّص أول ١٠ لابات Apprentice.</li>
+        <li data-i18n="s3d2">نزّل Burp Community وظبّط البروكسي في المتصفح واعترض أول طلب.</li>
+        <li data-i18n="s3d3">اقرا OWASP Top 10 واربط كل نوع بلاب جربته بنفسك.</li>
+      </ul></div>
+    </div>
+    <div class="res">
+      <h3 data-i18n="resH">موارد مجانية</h3>
+      <a class="res-item" href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">PortSwigger Web Security Academy</span>
+        <span class="res-desc" data-i18n="s3r1">ببلاش بالكامل: شرح + لابات جاهزة على سيرفراتهم للتدريب.</span>
+        <span class="res-dom" dir="ltr">portswigger.net</span>
+      </a>
+      <a class="res-item" href="https://portswigger.net/burp/communitydownload" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">Burp Suite Community Edition</span>
+        <span class="res-desc" data-i18n="s3r2">النسخة المجانية من الأداة اللي هتشتغل بيها في اللابات.</span>
+        <span class="res-dom" dir="ltr">portswigger.net</span>
+      </a>
+      <a class="res-item" href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">OWASP Top 10</span>
+        <span class="res-desc" data-i18n="s3r3">مرجع أشهر عشرة أنواع ضعف في تطبيقات الويب.</span>
+        <span class="res-dom" dir="ltr">owasp.org</span>
+      </a>
+    </div>
+    <p class="law"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><span data-i18n="law">كل التدريب هنا على أجهزة أو سيرفرات مسموح لك بيها، أو على منصات تدريب مخصصة. أي جهاز أو حساب مش بتاعك ومن غير إذن مكتوب جريمة، وقانون مكافحة جرائم تقنية المعلومات في مصر بيعاقب عليها.</span></p>
+    <button class="done" type="button" data-stage="s3" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="doneBtn">خلصت المرحلة دي</span></button>
+  </article>
+
+  <article class="stage card" id="s4">
+    <div class="stage-head">
+      <span class="num" aria-hidden="true">٤</span>
+      <div><h2 data-i18n="s4t">تدريب قانوني</h2>
+      <p class="why" data-i18n="s4why">هنا بتحوّل الفهم لمهارة، على منصات مخصصة للتدريب — مش على مواقع ناس تانية.</p></div>
+    </div>
+    <div class="cols">
+      <div class="col"><h3 data-i18n="learnH">تتعلم إيه</h3><ul class="bullets">
+        <li data-i18n="s4l1">إزاي تحل تحدي: تقرا المعطيات، تفترض، تجرب، وتتحقق.</li>
+        <li data-i18n="s4l2">إزاي توثّق كل خطوة بملاحظات — ده اللي هتحتاجه في التقرير بعدين.</li>
+        <li data-i18n="s4l3">إزاي تشتغل في بيئة CTF: الأعلام (flags) والوقت والتلميحات.</li>
+      </ul></div>
+      <div class="col"><h3 data-i18n="doH">تعمل إيه</h3><ul class="bullets">
+        <li data-i18n="s4d1">اعمل حساب TryHackMe وخلّص أول غرفتين مجانيتين للمبتدئين.</li>
+        <li data-i18n="s4d2">سجّل في CyLab Security Academy (picoCTF الجديد) وحل تحديين Beginner.</li>
+        <li data-i18n="s4d3">اكتب في نوتة: جربت إيه، وإيه اللي نفع، وإيه اللي وقعت فيه.</li>
+      </ul></div>
+    </div>
+    <div class="res">
+      <h3 data-i18n="resH">موارد مجانية</h3>
+      <a class="res-item" href="https://tryhackme.com/" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">TryHackMe</span>
+        <span class="res-desc" data-i18n="s4r1">غرف تدريب للمبتدئين على أجهزتهم، وفيها مسارات مجانية.</span>
+        <span class="res-dom" dir="ltr">tryhackme.com</span>
+      </a>
+      <a class="res-item" href="https://cylabacademy.org/" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">CyLab Security Academy (picoCTF)</span>
+        <span class="res-desc" data-i18n="s4r2">منصة جامعة كارنيجي ميلون المجانية، وpicoCTF بقى جواها.</span>
+        <span class="res-dom" dir="ltr">cylabacademy.org</span>
+      </a>
+      <a class="res-item" href="https://www.hackerone.com/hackers/hacker101" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">Hacker101 — HackerOne</span>
+        <span class="res-desc" data-i18n="s4r3">كورس فيديو مجاني + تحديات تدريب مرتبطة ببرامج مكافآت الثغرات.</span>
+        <span class="res-dom" dir="ltr">hackerone.com</span>
+      </a>
+    </div>
+    <p class="law"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><span data-i18n="law">كل التدريب هنا على أجهزة أو سيرفرات مسموح لك بيها، أو على منصات تدريب مخصصة. أي جهاز أو حساب مش بتاعك ومن غير إذن مكتوب جريمة، وقانون مكافحة جرائم تقنية المعلومات في مصر بيعاقب عليها.</span></p>
+    <button class="done" type="button" data-stage="s4" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="doneBtn">خلصت المرحلة دي</span></button>
+  </article>
+
+  <article class="stage card" id="s5">
+    <div class="stage-head">
+      <span class="num" aria-hidden="true">٥</span>
+      <div><h2 data-i18n="s5t">تحمي نفسك</h2>
+      <p class="why" data-i18n="s5why">اللي بيتعلم أمان ومش مؤمّن نفسه، أول واحد هيتضرب.</p></div>
+    </div>
+    <div class="cols">
+      <div class="col"><h3 data-i18n="learnH">تتعلم إيه</h3><ul class="bullets">
+        <li data-i18n="s5l1">باسورد قوي ومدير باسورد، وليه تكرار الباسورد أخطر من الباسورد الضعيف.</li>
+        <li data-i18n="s5l2">التحقق بخطوتين: إيه الأقوى (تطبيق أو مفتاح) وإيه الأضعف (رسالة SMS).</li>
+        <li data-i18n="s5l3">راوتر البيت: باسورد الأدمن، التحديث، شبكة الزوار، WPA2/WPA3.</li>
+        <li data-i18n="s5l4">الباك أب بقاعدة ٣-٢-١، وإزاي تتأكد إن الباك أب بيرجع فعلًا.</li>
+      </ul></div>
+      <div class="col"><h3 data-i18n="doH">تعمل إيه</h3><ul class="bullets">
+        <li data-i18n="s5d1">افحص إيميلك في Have I Been Pwned وغيّر أي باسورد ظهر في تسريب.</li>
+        <li data-i18n="s5d2">فعّل التحقق بخطوتين على إيميلك الأساسي وحساباتك المهمة.</li>
+        <li data-i18n="s5d3">نزّل مدير باسورد مجاني وانقل ٥ حسابات مهمة عليه.</li>
+        <li data-i18n="s5d4">اعمل باك أب لصورك ومستنداتك على مكانين مختلفين.</li>
+      </ul></div>
+    </div>
+    <div class="res">
+      <h3 data-i18n="resH">موارد مجانية</h3>
+      <a class="res-item" href="https://haveibeenpwned.com/" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">Have I Been Pwned</span>
+        <span class="res-desc" data-i18n="s5r1">افحص إيميلك لو ظهر في تسريب بيانات معروف.</span>
+        <span class="res-dom" dir="ltr">haveibeenpwned.com</span>
+      </a>
+      <a class="res-item" href="https://2fa.directory/" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">2FA Directory</span>
+        <span class="res-desc" data-i18n="s5r2">قايمة بالخدمات اللي بتدعم التحقق بخطوتين وإزاي تفعّله.</span>
+        <span class="res-dom" dir="ltr">2fa.directory</span>
+      </a>
+      <a class="res-item" href="https://bitwarden.com/" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">Bitwarden</span>
+        <span class="res-desc" data-i18n="s5r3">مدير باسورد مجاني ومفتوح المصدر، يشتغل على الموبايل والكمبيوتر.</span>
+        <span class="res-dom" dir="ltr">bitwarden.com</span>
+      </a>
+      <a class="res-item internal" href="../hacker/" target="_blank" rel="noopener noreferrer">
+        <span class="res-name" data-i18n="s5r4n">تطبيق hacker/ بتاعنا</span>
+        <span class="res-desc" data-i18n="s5r4">قسم «أماني» و«افحص»: فحص تسريب، مولّد باسورد، وفاحص لينكات — كله على جهازك.</span>
+        <span class="res-dom" dir="ltr">mhab19742-web.github.io/hacker/</span>
+      </a>
+      <p class="pin-note" data-i18n="pinNote">صفحة hacker/ بتفتح بكود ٤ أرقام، والكود ٢٢٤٤ (القفل فيها شكلي).</p>
+    </div>
+    <p class="law"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><span data-i18n="law">كل التدريب هنا على أجهزة أو سيرفرات مسموح لك بيها، أو على منصات تدريب مخصصة. أي جهاز أو حساب مش بتاعك ومن غير إذن مكتوب جريمة، وقانون مكافحة جرائم تقنية المعلومات في مصر بيعاقب عليها.</span></p>
+    <button class="done" type="button" data-stage="s5" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="doneBtn">خلصت المرحلة دي</span></button>
+  </article>
+
+  <article class="stage card" id="s6">
+    <div class="stage-head">
+      <span class="num" aria-hidden="true">٦</span>
+      <div><h2 data-i18n="s6t">تكتب تقرير ضعف وتصلّحه</h2>
+      <p class="why" data-i18n="s6why">القيمة الحقيقية مش إنك لقيت الضعف، إنك توصفه لحد يفهمه ويصلّحه.</p></div>
+    </div>
+    <div class="cols">
+      <div class="col"><h3 data-i18n="learnH">تتعلم إيه</h3><ul class="bullets">
+        <li data-i18n="s6l1">شكل التقرير: عنوان، ملخص، خطوات إعادة، الأثر، الإصلاح، المراجع.</li>
+        <li data-i18n="s6l2">إزاي تحدد الشدة بـ CVSS من غير مبالغة ولا تهويل.</li>
+        <li data-i18n="s6l3">الفرق بين ملاحظة وضعف وخطر وتأثير.</li>
+      </ul></div>
+      <div class="col"><h3 data-i18n="doH">تعمل إيه</h3><ul class="bullets">
+        <li data-i18n="s6d1">خد القالب اللي تحت واكتب تقرير كامل عن لاب من PortSwigger.</li>
+        <li data-i18n="s6d2">قدّر الشدة بـ CVSS calculator واكتب تبرير الدرجة.</li>
+        <li data-i18n="s6d3">اكتب خطوة الإصلاح بلغة المطوّر: إيه اللي يتغير في الكود أو الإعداد.</li>
+        <li data-i18n="s6d4">لو لاقيت ضعف في موقع حقيقي: بلّغ عبر security.txt أو برنامج مكافآت، ومتحاولش تستغله.</li>
+      </ul></div>
+    </div>
+    <div class="res">
+      <h3 data-i18n="resH">موارد مجانية</h3>
+      <a class="res-item" href="https://www.first.org/cvss/calculator/4.0" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">FIRST — CVSS 4.0 Calculator</span>
+        <span class="res-desc" data-i18n="s6r1">حاسبة الشدة الرسمية، وبتطلعلك الدرجة والتبرير.</span>
+        <span class="res-dom" dir="ltr">first.org</span>
+      </a>
+      <a class="res-item" href="https://owasp.org/www-project-web-security-testing-guide/latest/5-Reporting/" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">OWASP WSTG — Reporting</span>
+        <span class="res-desc" data-i18n="s6r2">فصل التقرير في دليل اختبار أمن الويب: إيه اللي لازم يبقى فيه.</span>
+        <span class="res-dom" dir="ltr">owasp.org</span>
+      </a>
+      <a class="res-item" href="https://www.bugcrowd.com/hackers/bugcrowd-university/" target="_blank" rel="noopener noreferrer">
+        <span class="res-name">Bugcrowd University</span>
+        <span class="res-desc" data-i18n="s6r3">كورسات مجانية عن كتابة التقارير والتعامل مع فرق الأمان.</span>
+        <span class="res-dom" dir="ltr">bugcrowd.com</span>
+      </a>
+    </div>
+    <div class="tpl">
+      <div class="tpl-head"><h3 data-i18n="tplTitle">قالب تقرير جاهز</h3><button id="copyTpl" class="copy" type="button" data-i18n="copyBtn">انسخ</button></div>
+      <pre id="tplText" dir="rtl">العنوان: ضعف &lt;النوع&gt; في &lt;الصفحة أو الميزة&gt;
+
+الملخص: سطرين — إيه المشكلة وإيه اللي بيقدر يعمله المهاجم.
+
+البيئة: الرابط، الحساب المستخدم، المتصفح، التاريخ.
+
+خطوات إعادة الإنتاج:
+١.
+٢.
+٣.
+
+الطلب والرد: (انسخهم من Burp، وشيل أي بيانات شخصية)
+
+الأثر: إيه اللي بيحصل فعلًا لو استُغل — بيانات مين، وكام حساب.
+
+الشدة: CVSS &lt;الدرجة&gt; — والتبرير في سطر.
+
+الإصلاح المقترح: إيه اللي يتغير في الكود أو الإعداد، واختبار يقفل الضعف.
+
+ملاحظات: أي حاجة ناقصة أو مش متأكد منها.</pre>
+    </div>
+    <p class="law"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><span data-i18n="law">كل التدريب هنا على أجهزة أو سيرفرات مسموح لك بيها، أو على منصات تدريب مخصصة. أي جهاز أو حساب مش بتاعك ومن غير إذن مكتوب جريمة، وقانون مكافحة جرائم تقنية المعلومات في مصر بيعاقب عليها.</span></p>
+    <button class="done" type="button" data-stage="s6" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="doneBtn">خلصت المرحلة دي</span></button>
+  </article>
+
+  <section class="card outro">
+    <h2 class="card-title" data-i18n="outroTitle">بعد الست مراحل</h2>
+    <p data-i18n="outroText">لو خلّصت الست مراحل، عندك أساس حقيقي. الخطوة الجاية: اختار اتجاه واحد (ويب، شبكات، أو موبايل) وكمّل لابات وتقارير في نفس الاتجاه، وشارك في CTF كل شهر.</p>
+    <div class="outro-links">
+      <a href="../hacker/" data-i18n="linkHacker">تطبيق hacker/ — قصص وهجمات وحماية</a>
+      <a href="../check/" data-i18n="linkCheck">صندوق الأدوات check/ — فحص رقم وإيميل ودومين</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-row"><span data-i18n="updated">آخر تحديث: ٢١ ديسمبر ٢٠٢٦</span><span class="dot" aria-hidden="true">·</span><span>مهاب الجوكࢪ</span></div>
+  <div class="foot-row">
+    <a class="tg-link" href="https://t.me/mohab_jokr" target="_blank" rel="noopener noreferrer" aria-label="قناة تليجرام @mohab_jokr">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.04 15.47 8.9 19a.8.8 0 0 0 1.28.62l2.3-1.74 4.7 3.44c.87.48 1.48.23 1.7-.8l3.05-14.3c.28-1.28-.46-1.86-1.3-1.55L1.9 9.9c-1.24.49-1.23 1.19-.22 1.5l4.63 1.45 10.7-6.75c.5-.33.96-.15.58.18z"/></svg>
+      <span>@mohab_jokr</span>
+    </a>
+    <button id="installBtn" class="chip chip-btn" type="button" data-i18n="installBtn">ثبّت الصفحة</button>
+  </div>
+  <p class="foot-dim" data-i18n="indep">الصفحة دي مستقلة باسم «مهاب الجوكࢪ» ومالهاش أي علاقة بأي شركة أو منصة مذكورة فوق. كل اللينكات لمواقع تعليمية معروفة، والمسار كله تعليم وحماية — مفيش أدوات هجوم ولا أكواد استغلال.</p>
+</footer>
+
+<script src="./app.js?v=1"></script>
+</body>
+</html>

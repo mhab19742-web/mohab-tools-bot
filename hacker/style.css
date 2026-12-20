@@ -2456,3 +2456,8 @@ body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .sc-text { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px; border-radius: 10px; font: inherit; font-size: 12.5px; line-height: 1.9; color: #eafff4; background: rgba(0,0,0,.5); border: 1px solid rgba(53,255,155,.25); resize: vertical; }
 .sc-msg { flex: 1 1 100%; min-height: 74px; resize: vertical; font-size: 13px; }
 .sc-rule { margin: 8px 0 0; padding: 9px 11px; border-radius: 10px; font-size: 13px; line-height: 1.8; font-weight: 700; color: #ffe6a8; background: rgba(255,196,0,.1); border-right: 3px solid #ffc400; }
+
+/* لينك مسار تعليم الأمان في الفوتر */
+.foot-links{margin:10px 0 0}
+.foot-links a{display:inline-block;padding:8px 14px;border-radius:99px;border:1px solid rgba(255,45,80,.35);background:rgba(255,43,77,.1);color:#ff6b83;text-decoration:none;font-size:.8rem;font-weight:700}
+.foot-links a:active{transform:scale(.97)}

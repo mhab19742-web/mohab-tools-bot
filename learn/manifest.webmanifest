@@ -1,0 +1,21 @@
+{
+  "name": "مهاب الجوكࢪ · مسار تعليم الأمان",
+  "short_name": "مسار الأمان",
+  "description": "مسار تعليم أمان بالعربي في ٦ مراحل: أساسيات الشبكة، لينكس، أمن الويب، تدريب قانوني، حماية نفسك، وكتابة تقرير ضعف — بموارد مجانية وتدريب مسموح.",
+  "id": "/mohab-tools-bot/learn/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07040a",
+  "theme_color": "#07040a",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["education", "security"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "prefer_related_applications": false
+}
