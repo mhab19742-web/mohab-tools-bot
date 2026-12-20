@@ -3880,7 +3880,7 @@
     var seen = false;
     try { seen = !!localStorage.getItem("mj_seen"); } catch (e) {}
     var url = "https://abacus.jasoncameron.dev/" + (seen ? "get/" : "hit/") + VISIT_NS + "/" + VISIT_KEY;
-    fetchWithTimeout(url, {}, 9000)
+    fetchWithTimeout(url, {}, 15000)
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && typeof d.value === "number" && d.value > 0) {
