@@ -697,6 +697,7 @@ textarea::placeholder { color: #6d5760; font-size: 0.82rem; }
   width: 100%;
   margin: 6px 0 2px;
   accent-color: #ff2b4d;
+  color-scheme: dark;
   height: 28px;
 }
 #passOut { letter-spacing: 0.05em; font-size: 1rem; }
@@ -723,6 +724,7 @@ textarea::placeholder { color: #6d5760; font-size: 0.82rem; }
   width: 16px;
   height: 16px;
   accent-color: #ff2b4d;
+  color-scheme: dark;
   flex: 0 0 auto;
 }
 .opt span { line-height: 1.35; }
