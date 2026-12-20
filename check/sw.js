@@ -1,13 +1,13 @@
-/* مهاب الجوكر — service worker (كاش مستقل: check-v19) */
-var CACHE = "check-v19";
+/* مهاب الجوكر — service worker (كاش مستقل: check-v20) */
+var CACHE = "check-v20";
 var ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=19",
-  "./app.js?v=19",
+  "./styles.css?v=20",
+  "./app.js?v=20",
   "./manifest.webmanifest",
-  "./vendor/libphonenumber-js.max.js?v=19",
-  "./vendor/qrcode.js?v=19",
+  "./vendor/libphonenumber-js.max.js?v=20",
+  "./vendor/qrcode.js?v=20",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",

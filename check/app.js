@@ -114,6 +114,7 @@
       formatBad: "الصيغة غلط",
       mxYes: "موجود ({n} سيرفر)",
       mxNo: "مفيش سيرفرات بريد — الدومين غالبًا مش بيستقبل إيميل",
+      mxNull: "الدومين معلن إنه مش بيستقبل إيميل (null MX)",
       mxErr: "معرفناش نسأل DNS دلوقتي",
       domainNoExist: "الدومين مش موجود",
       gravYes: "فيه صورة",
@@ -294,6 +295,7 @@
       formatBad: "Wrong format",
       mxYes: "Found ({n} servers)",
       mxNo: "No mail servers — the domain probably cannot receive email",
+      mxNull: "The domain says it accepts no email (null MX)",
       mxErr: "Could not ask DNS right now",
       domainNoExist: "The domain does not exist",
       gravYes: "Has a picture",
@@ -1619,16 +1621,22 @@
     setStatus(emailStatus, t("emailLoading"));
 
     dnsQuery(domain, "MX").then(function (d) {
-      var mx = [];
+      var mxAll = [];
       var nx = d && d.Status === 3;
       if (d && d.Answer) {
         for (var i = 0; i < d.Answer.length; i++) {
-          if (d.Answer[i].type === 15) mx.push(d.Answer[i].data);
+          if (d.Answer[i].type === 15) mxAll.push(d.Answer[i].data);
         }
+      }
+      var mx = [];
+      for (var m = 0; m < mxAll.length; m++) {
+        var hostOnly = String(mxAll[m]).replace(/^\d+\s+/, "").trim();
+        if (hostOnly && hostOnly !== ".") mx.push(hostOnly);
       }
       var mxText;
       if (nx) mxText = t("domainNoExist");
       else if (mx.length) mxText = t("mxYes").replace("{n}", mx.length);
+      else if (mxAll.length) mxText = t("mxNull");
       else mxText = t("mxNo");
 
       rows.push([t("emailMx"), mxText]);
@@ -1637,8 +1645,7 @@
       setStatus(emailStatus, "");
 
       if (mx.length) {
-        var hosts = mx.slice(0, 3).map(function (h) { return h.replace(/^\d+\s+/, ""); }).join(", ");
-        rows[rows.length - 1][1] = mxText + " · " + hosts;
+        rows[rows.length - 1][1] = mxText + " · " + mx.slice(0, 3).join(", ");
         renderRowsInto(emailRows, rows);
       }
     }).catch(function () {
