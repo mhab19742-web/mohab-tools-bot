@@ -154,7 +154,7 @@ main { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
 
 .select-wrap { position: relative; margin-bottom: 14px; }
 
-select, input[type="tel"], input[type="text"], input[type="email"], input[type="password"], input[type="url"] {
+select, input[type="tel"], input[type="text"], input[type="email"], input[type="password"], input[type="url"], input[type="date"] {
   width: 100%;
   background: rgba(0, 0, 0, 0.55);
   border: 1px solid rgba(255, 43, 77, 0.28);
@@ -172,7 +172,7 @@ select, input[type="tel"], input[type="text"], input[type="email"], input[type="
 select { padding-inline-end: 34px; }
 body[dir="ltr"] select { padding-inline-end: 34px; }
 
-select:focus, input[type="tel"]:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, input[type="url"]:focus {
+select:focus, input[type="tel"]:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, input[type="url"]:focus, input[type="date"]:focus {
   border-color: var(--red);
   box-shadow: 0 0 0 3px rgba(255, 43, 77, 0.16), var(--glow);
 }
@@ -195,7 +195,7 @@ input[type="tel"] {
 
 input[type="tel"]::placeholder, input[type="text"]::placeholder, input[type="email"]::placeholder, input[type="password"]::placeholder, input[type="url"]::placeholder { color: #6d5760; letter-spacing: 1px; }
 
-input[type="text"], input[type="email"], input[type="password"], input[type="url"] {
+input[type="text"], input[type="email"], input[type="password"], input[type="url"], input[type="date"] {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 1rem;
   letter-spacing: 0.6px;
@@ -927,4 +927,19 @@ textarea::placeholder { color: #6d5760; font-size: 0.82rem; }
   letter-spacing: 0.01em;
 }
 .cur-out[hidden] { display: none; }
+.tf-out {
+  margin: 14px 0 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.75;
+  color: #fff;
+  text-align: center;
+  background: rgba(255, 43, 77, 0.07);
+  border: 1px solid rgba(255, 43, 77, 0.25);
+  border-radius: 14px;
+  padding: 14px 12px;
+}
+.tf-out[hidden] { display: none; }
+input[type="date"] { color-scheme: dark; }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8) sepia(1) saturate(4) hue-rotate(310deg); cursor: pointer; }
 #bcBox canvas { max-width: 100%; height: auto; }

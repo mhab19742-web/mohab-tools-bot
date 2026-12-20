@@ -228,6 +228,28 @@
       imgErr: "الملف مش بيتقرا.",
       tabBarcode: "باركود",
       tabLink: "لينك",
+      tabLinkCheck: "فاحص لينك",
+      tabTafqit: "تفقيط",
+      tabAge: "العمر",
+      lcTitle: "فاحص لينك",
+      lcLabel: "اللينك اللي عايز تعرف بيوصل فين",
+      lcBtn: "افحص اللينك",
+      lcWorking: "بيفحص التحويلات...",
+      lcEmpty: "اكتب لينك الأول.",
+      lcBad: "ده مش لينك صالح — لازم يبدأ بـ http:// أو https:// ويكون فيه دومين.",
+      lcErr: "معرفتش أوصل للعنوان الأخير. جرّب تاني بعد شوية، أو افتح اللينك في متصفح التصفح المتخفي.",
+      lcFinal: "العنوان الأخير",
+      lcDomain: "الدومين الأخير",
+      lcFrom: "الدومين اللي كتبته",
+      lcHow: "إزاي اتفحص",
+      lcHowDirect: "من المتصفح على طول",
+      lcHowService: "عن طريق خدمة تتبع التحويلات (microlink)",
+      lcShortWarn: "ده لينك مقصّر — بيخفي العنوان الحقيقي. بص على العنوان الأخير فوق قبل ما تفتحه.",
+      lcMoved: "اللينك بيتحوّل لعنوان تاني، والعنوان اللي فوق هو اللي بيتفتح فعلاً.",
+      lcSame: "اللينك مالوش تحويلات — بيوصل على طول.",
+      lcOpen: "افتح العنوان الأخير",
+      lcCopy: "انسخ العنوان الأخير",
+      lcCopied: "اتنسخ على جهازك.",
       tabCurrency: "عملة",
       grpNumbers: "أرقام",
       grpNet: "إنترنت",
@@ -237,6 +259,7 @@
       linkLabel: "اللينك الطويل",
       linkBtn: "قصّر اللينك",
       linkNote: "بيستخدم is.gd (مجاني وبدون مفتاح). اللينك اللي بتكتبه بيروح للخدمة دي عشان تطلع منه نسخة قصيرة — متحطّش فيها حاجة سرية.",
+      lcNote: "بيتبع التحويلات ويقولك العنوان الأخير بس — مش بيفتح الصفحة عندك ولا بيعرض محتواها، ومش بيقول لو الصفحة نفسها نصبة. اللينك اللي بتكتبه بيتبعت لخدمة مجانية بدون مفتاح عشان تعرف آخره.",
       linkEmpty: "حط اللينك الأول.",
       linkBad: "الشكل مش شكل لينك. اكتب زي example.com/any-page",
       linkWorking: "بنقصّر...",
@@ -251,6 +274,28 @@
       curToLabel: "إلى",
       curBtn: "حوّل",
       curNote: "الأسعار من open.er-api.com (مجانية وبدون مفتاح)، وبتتحدث كل يوم. السعر اللي بتشوفه هو سعر السوق المرجعي، والبنوك ممكن تفرق عنه.",
+      tfTitle: "تفقيط المبلغ",
+      tfLabel: "المبلغ بالأرقام",
+      tfCurLabel: "العملة",
+      tfBtn: "حوّله لكلام",
+      tfEmpty: "اكتب المبلغ الأول.",
+      tfBad: "المبلغ مش مفهوم — اكتب أرقام بس، وممكن تحط فاصلة عشرية.",
+      tfBig: "المبلغ كبير أوي — الحد الأقصى ٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٫٩٩",
+      tfCopy: "انسخ النص",
+      tfNote: "بيحوّل المبلغ لكلام عربي مناسب للفواتير والإيصالات، مع القروش. التحويل بيحصل على جهازك، ومفيش رقم بيتبعت لأي مكان.",
+      ageTitle: "حساب العمر",
+      ageLabel: "تاريخ الميلاد",
+      ageBtn: "احسب العمر",
+      ageEmpty: "اختار تاريخ الميلاد الأول.",
+      ageFuture: "التاريخ ده في المستقبل — اتأكد من السنة.",
+      ageYears: "العمر",
+      ageTotal: "إجمالي الأيام",
+      ageNext: "عيد الميلاد الجاي",
+      ageLeft: "فاضل عليه",
+      ageBorn: "يوم الميلاد",
+      ageToday: "كل سنة وانت طيب — النهاردة عيد ميلادك 🎉",
+      ageDayUnit: "يوم",
+      ageNote: "الحساب بيتم على جهازك من التاريخ اللي بتكتبه، والتاريخ نفسه مش بيتبعت لأي مكان.",
       curWorking: "بنجيب السعر...",
       curErr: "مش عارفين نجيب السعر دلوقتي. جرّب تاني.",
       curRateLine: "السعر: {a} = {b} · آخر تحديث {d}",
@@ -637,6 +682,28 @@
       imgErr: "That file could not be read.",
       tabBarcode: "Barcode",
       tabLink: "Link",
+      tabLinkCheck: "Link check",
+      tabTafqit: "Amount in words",
+      tabAge: "Age",
+      lcTitle: "Link inspector",
+      lcLabel: "The link you want to see the destination of",
+      lcBtn: "Check the link",
+      lcWorking: "Following redirects...",
+      lcEmpty: "Type a link first.",
+      lcBad: "That is not a valid link — it needs http:// or https:// and a domain.",
+      lcErr: "Could not reach the final address. Try again in a moment, or open the link in a private window.",
+      lcFinal: "Final address",
+      lcDomain: "Final domain",
+      lcFrom: "Domain you typed",
+      lcHow: "How it was checked",
+      lcHowDirect: "Directly from the browser",
+      lcHowService: "Through a redirect-tracing service (microlink)",
+      lcShortWarn: "This is a shortened link — it hides the real address. Look at the final address above before opening it.",
+      lcMoved: "The link redirects elsewhere; the address above is what actually opens.",
+      lcSame: "No redirects — the link goes straight there.",
+      lcOpen: "Open the final address",
+      lcCopy: "Copy the final address",
+      lcCopied: "Copied on your device.",
       tabCurrency: "Currency",
       grpNumbers: "Numbers",
       grpNet: "Internet",
@@ -646,6 +713,7 @@
       linkLabel: "The long link",
       linkBtn: "Shorten it",
       linkNote: "Uses is.gd (free, no key). The link you type goes to that service to get a short version — do not paste anything private.",
+      lcNote: "Follows the redirects and shows the final address only — it does not open the page for you, does not show its content, and does not tell you whether the page is a scam. The link you type goes to a free no-key service so it can find the end of the chain.",
       linkEmpty: "Paste the link first.",
       linkBad: "That does not look like a link. Try example.com/any-page",
       linkWorking: "Shortening...",
@@ -660,6 +728,28 @@
       curToLabel: "To",
       curBtn: "Convert",
       curNote: "Rates come from open.er-api.com (free, no key) and update daily. This is the reference market rate; banks may differ.",
+      tfTitle: "Amount in Arabic words",
+      tfLabel: "Amount in digits",
+      tfCurLabel: "Currency",
+      tfBtn: "Turn it into words",
+      tfEmpty: "Type an amount first.",
+      tfBad: "Amount not understood — digits only, a decimal point is fine.",
+      tfBig: "That amount is too large — the maximum is 999,999,999,999.99",
+      tfCopy: "Copy the text",
+      tfNote: "Writes the amount as Arabic words for invoices and receipts, piasters included. The conversion happens on your device and nothing is sent anywhere.",
+      ageTitle: "Age calculator",
+      ageLabel: "Date of birth",
+      ageBtn: "Calculate",
+      ageEmpty: "Pick a date of birth first.",
+      ageFuture: "That date is in the future — check the year.",
+      ageYears: "Age",
+      ageTotal: "Total days",
+      ageNext: "Next birthday",
+      ageLeft: "Days until then",
+      ageBorn: "Born on a",
+      ageToday: "Happy birthday — today is the day 🎉",
+      ageDayUnit: "days",
+      ageNote: "The calculation runs on your device from the date you type; the date itself is never sent anywhere.",
       curWorking: "Getting the rate...",
       curErr: "Could not get the rate right now. Try again.",
       curRateLine: "Rate: {a} = {b} · updated {d}",
@@ -1793,6 +1883,7 @@
     langBtn.textContent = lang === "ar" ? "EN" : "ع";
     fillCountries();
     fillCurrencies();
+    fillTfCur();
     renderHist();
     if (!resultBox.hidden) { skipHist = true; check(); skipHist = false; }
   }
@@ -1810,7 +1901,10 @@
     img: $("pane-img"),
     link: $("pane-link"),
     currency: $("pane-currency"),
-    barcode: $("pane-barcode")
+    barcode: $("pane-barcode"),
+    linkcheck: $("pane-linkcheck"),
+    tafqit: $("pane-tafqit"),
+    age: $("pane-age")
   };
 
   var groupBtns = document.querySelectorAll(".group");
@@ -3194,6 +3288,273 @@
       .catch(function () { setStatus(linkStatus, t("linkErr"), true); });
   }
 
+  /* ---------- link inspector ---------- */
+  var lcInput = $("lcInput");
+  var lcBtn = $("lcBtn");
+  var lcStatus = $("lcStatus");
+  var lcOut = $("lcOut");
+  var lcWarn = $("lcWarn");
+  var lcRows = $("lcRows");
+  var lcOpen = $("lcOpen");
+  var lcCopy = $("lcCopy");
+
+  var SHORTENERS = ["bit.ly", "bitly.com", "t.co", "is.gd", "v.gd", "tinyurl.com", "tiny.one", "goo.gl", "ow.ly", "buff.ly", "rb.gy", "cutt.ly", "cutt.us", "shorturl.at", "t.ly", "rebrand.ly", "lnkd.in", "s.id", "tiny.cc", "bl.ink", "short.io", "clck.ru", "u.to", "short.gy", "bit.do", "x.co", "qr.ae", "soo.gd", "snip.ly", "trib.al", "dlvr.it", "ift.tt", "fb.me", "wa.link", "shorte.st", "adf.ly", "ouo.io"];
+
+  function hostOf(u) {
+    try { return String(new URL(u).hostname || "").replace(/^www\./i, "").toLowerCase(); } catch (e) { return ""; }
+  }
+
+  function isShortener(h) {
+    if (!h) return false;
+    for (var i = 0; i < SHORTENERS.length; i++) {
+      if (h === SHORTENERS[i]) return true;
+      if (h.length > SHORTENERS[i].length && h.slice(-(SHORTENERS[i].length + 1)) === "." + SHORTENERS[i]) return true;
+    }
+    return false;
+  }
+
+  function resolveFinal(u, cb) {
+    var done = false, timer = null;
+    function finish(res) { if (done) return; done = true; if (timer) clearTimeout(timer); cb(res); }
+    timer = setTimeout(function () { finish(null); }, 24000);
+    fetchWithTimeout(u, { method: "HEAD", redirect: "follow", mode: "cors", cache: "no-store" }, 9000)
+      .then(function (r) {
+        if (r && r.url && hostOf(r.url)) finish({ final: r.url, how: "direct" });
+        else throw new Error("no-url");
+      })
+      .catch(function () {
+        fetchWithTimeout("https://api.microlink.io/?meta=false&url=" + encodeURIComponent(u), {}, 16000)
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.status === "success" && d.data && d.data.url) finish({ final: d.data.url, how: "service" });
+            else finish(null);
+          })
+          .catch(function () { finish(null); });
+      });
+  }
+
+  function checkLink() {
+    var raw = String(lcInput.value || "").trim();
+    lcOut.hidden = true;
+    lcWarn.hidden = true;
+    setStatus(lcStatus, "");
+    if (!raw) { setStatus(lcStatus, t("lcEmpty"), true); return; }
+    var u = normUrl(raw);
+    if (!/^https?:\/\/[^\s/?#]+\.[^\s/?#]{2,}/i.test(u)) { setStatus(lcStatus, t("lcBad"), true); return; }
+    lcInput.value = u;
+    var fromHost = hostOf(u);
+    setStatus(lcStatus, t("lcWorking"));
+    resolveFinal(u, function (res) {
+      if (!res || !res.final) { setStatus(lcStatus, t("lcErr"), true); return; }
+      setStatus(lcStatus, "");
+      var finalHost = hostOf(res.final);
+      renderRowsInto(lcRows, [
+        [t("lcFinal"), res.final, { ltr: true }],
+        [t("lcDomain"), finalHost || "—", { ltr: true }],
+        [t("lcFrom"), fromHost || "—", { ltr: true }],
+        [t("lcHow"), res.how === "direct" ? t("lcHowDirect") : t("lcHowService")]
+      ]);
+      lcOpen.href = res.final;
+      lcOut.hidden = false;
+      if (isShortener(fromHost)) { lcWarn.textContent = t("lcShortWarn"); lcWarn.className = "verdict warn"; }
+      else if (finalHost && fromHost && finalHost !== fromHost) { lcWarn.textContent = t("lcMoved"); lcWarn.className = "verdict"; }
+      else { lcWarn.textContent = t("lcSame"); lcWarn.className = "verdict ok"; }
+      lcWarn.hidden = false;
+    });
+  }
+
+  /* ---------- tafqit: amount in Arabic words ---------- */
+  var tfAmount = $("tfAmount");
+  var tfCur = $("tfCur");
+  var tfBtn = $("tfBtn");
+  var tfStatus = $("tfStatus");
+  var tfOut = $("tfOut");
+  var tfActions = $("tfActions");
+  var tfCopy = $("tfCopy");
+
+  var TF_CURS = [["EGP", "جنيه مصري", "Egyptian pound"], ["SAR", "ريال سعودي", "Saudi riyal"], ["USD", "دولار أمريكي", "US dollar"]];
+
+  function fillTfCur() {
+    if (!tfCur) return;
+    var keep = tfCur.value || "EGP";
+    tfCur.innerHTML = "";
+    for (var i = 0; i < TF_CURS.length; i++) {
+      var o = document.createElement("option");
+      o.value = TF_CURS[i][0];
+      o.textContent = lang === "ar" ? TF_CURS[i][1] : TF_CURS[i][2];
+      tfCur.appendChild(o);
+    }
+    tfCur.value = keep;
+    if (!tfCur.value) tfCur.value = "EGP";
+  }
+
+  var AR_ONES = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"];
+  var AR_TEENS = ["عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر", "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر"];
+  var AR_TENS = ["", "", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
+  var AR_HUND = ["", "مئة", "مئتان", "ثلاثمئة", "أربعمئة", "خمسمئة", "ستمئة", "سبعمئة", "ثمانمئة", "تسعمئة"];
+  var AR_SCALES = [null,
+    { single: "ألف", two: "ألفان", few: "آلاف" },
+    { single: "مليون", two: "مليونان", few: "ملايين" },
+    { single: "مليار", two: "ملياران", few: "مليارات" }];
+  var TF_MONEY = {
+    EGP: { name: "جنيه", two: "جنيهان", few: "جنيهات", many: "جنيهاً", frac: "قرش", fracTwo: "قرشان", fracFew: "قروش", fracMany: "قرشاً" },
+    SAR: { name: "ريال", two: "ريالان", few: "ريالات", many: "ريالاً", frac: "هللة", fracTwo: "هللتان", fracFew: "هللات", fracMany: "هللة" },
+    USD: { name: "دولار", two: "دولاران", few: "دولارات", many: "دولاراً", frac: "سنت", fracTwo: "سنتان", fracFew: "سنتات", fracMany: "سنتاً" }
+  };
+
+  function arUnder100(n) {
+    if (n < 10) return AR_ONES[n];
+    if (n === 10) return AR_TEENS[0];
+    if (n < 20) return AR_TEENS[n - 10];
+    var ten = Math.floor(n / 10), one = n % 10;
+    return one ? AR_ONES[one] + " و" + AR_TENS[ten] : AR_TENS[ten];
+  }
+
+  function arUnder1000(n) {
+    var h = Math.floor(n / 100), r = n % 100, parts = [];
+    if (h) parts.push(AR_HUND[h]);
+    if (r) parts.push(arUnder100(r));
+    return parts.join(" و");
+  }
+
+  function arScalePart(cnt, idx) {
+    var s = AR_SCALES[idx];
+    if (cnt === 1) return s.single;
+    if (cnt === 2) return s.two;
+    if (cnt <= 10) return arUnder1000(cnt) + " " + s.few;
+    if (cnt < 100) return arUnder1000(cnt) + " " + s.single;
+    return arUnder1000(cnt).replace(/مئتان$/, "مئتا") + " " + s.single;
+  }
+
+  function arInt(n) {
+    if (n === 0) return "صفر";
+    var parts = [], idx = 0;
+    while (n > 0 && idx < AR_SCALES.length) {
+      var g = n % 1000;
+      if (g) parts.unshift(idx === 0 ? arUnder1000(g) : arScalePart(g, idx));
+      n = Math.floor(n / 1000);
+      idx++;
+    }
+    return parts.join(" و");
+  }
+
+  function arMoney(amount, code) {
+    var c = TF_MONEY[code] || TF_MONEY.EGP;
+    var whole = Math.floor(amount);
+    var frac = Math.round((amount - whole) * 100);
+    if (frac === 100) { whole += 1; frac = 0; }
+    var out = "";
+    if (whole === 1) out = c.name + " واحد";
+    else if (whole === 2) out = c.two;
+    else if (whole > 2) {
+      var r = whole % 100;
+      var uw = (r >= 3 && r <= 10) ? c.few : ((r >= 11 && r <= 99) ? c.many : c.name);
+      out = arInt(whole) + " " + uw;
+    }
+    if (frac) {
+      var fw;
+      if (frac === 1) fw = c.frac + " واحد";
+      else if (frac === 2) fw = c.fracTwo;
+      else if (frac <= 10) fw = arInt(frac) + " " + c.fracFew;
+      else fw = arInt(frac) + " " + c.fracMany;
+      out = out ? out + " و" + fw : fw;
+    }
+    return "فقط " + out + " لا غير";
+  }
+
+  function runTafqit() {
+    tfOut.hidden = true;
+    tfActions.hidden = true;
+    setStatus(tfStatus, "");
+    var raw = String(tfAmount.value || "").replace(/[\s,٬]/g, "").replace(/٫/g, ".").replace(/[٠-٩]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x0660);
+    });
+    if (!raw) { setStatus(tfStatus, t("tfEmpty"), true); return; }
+    if (!/^\d+(\.\d{0,2})?$/.test(raw)) { setStatus(tfStatus, t("tfBad"), true); return; }
+    var val = parseFloat(raw);
+    if (!isFinite(val) || val > 999999999999.99) { setStatus(tfStatus, t("tfBig"), true); return; }
+    tfOut.textContent = arMoney(val, tfCur.value);
+    tfOut.hidden = false;
+    tfActions.hidden = false;
+  }
+
+  /* ---------- age calculator ---------- */
+  var ageInput = $("ageInput");
+  var ageBtn = $("ageBtn");
+  var ageStatus = $("ageStatus");
+  var ageRows = $("ageRows");
+  var ageVerdict = $("ageVerdict");
+
+  function arCount(n, forms) {
+    if (n === 1) return "1 " + forms[0];
+    if (n === 2) return forms[1];
+    if (n >= 3 && n <= 10) return n + " " + forms[2];
+    return n + " " + forms[3];
+  }
+
+  function enCount(n, word) {
+    return n + " " + word + (n === 1 ? "" : "s");
+  }
+
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+
+  function fmtDate(d) {
+    try {
+      return d.toLocaleDateString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+    } catch (e) { return d.toISOString().slice(0, 10); }
+  }
+
+  function runAge() {
+    setStatus(ageStatus, "");
+    ageRows.hidden = true;
+    ageVerdict.hidden = true;
+    var v = String(ageInput.value || "").trim();
+    if (!v) { setStatus(ageStatus, t("ageEmpty"), true); return; }
+    var m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) { setStatus(ageStatus, t("ageEmpty"), true); return; }
+    var by = +m[1], bm = +m[2] - 1, bd = +m[3];
+    var birth = new Date(by, bm, bd);
+    if (isNaN(birth.getTime()) || birth.getDate() !== bd || birth.getMonth() !== bm) { setStatus(ageStatus, t("ageEmpty"), true); return; }
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (birth > today) { setStatus(ageStatus, t("ageFuture"), true); return; }
+    var years = today.getFullYear() - birth.getFullYear();
+    var months = today.getMonth() - birth.getMonth();
+    var days = today.getDate() - birth.getDate();
+    if (days < 0) {
+      months--;
+      days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+    }
+    if (months < 0) { years--; months += 12; }
+    var totalDays = Math.round((today - birth) / 86400000);
+    function nextBirthday(year) {
+      var d = new Date(year, bm, bd);
+      if (bm === 1 && bd === 29 && !isLeap(year)) d = new Date(year, 2, 1);
+      return d;
+    }
+    var nb = nextBirthday(today.getFullYear());
+    if (nb < today) nb = nextBirthday(today.getFullYear() + 1);
+    var until = Math.round((nb - today) / 86400000);
+    var ageTxt = lang === "ar"
+      ? arCount(years, ["سنة", "سنتان", "سنوات", "سنة"]) + " و" + arCount(months, ["شهر", "شهران", "أشهر", "شهر"]) + " و" + arCount(days, ["يوم", "يومان", "أيام", "يوم"])
+      : enCount(years, "year") + ", " + enCount(months, "month") + ", " + enCount(days, "day");
+    var leftTxt = lang === "ar" ? arCount(until, ["يوم", "يومان", "أيام", "يوم"]) : enCount(until, "day");
+    var bornTxt = birth.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", { weekday: "long" });
+    renderRowsInto(ageRows, [
+      [t("ageYears"), ageTxt],
+      [t("ageTotal"), (lang === "ar" ? arCount(totalDays, ["يوم", "يومان", "أيام", "يوم"]) : enCount(totalDays, "day"))],
+      [t("ageBorn"), bornTxt],
+      [t("ageNext"), fmtDate(nb)],
+      [t("ageLeft"), leftTxt]
+    ]);
+    ageRows.hidden = false;
+    if (until === 0) {
+      ageVerdict.textContent = t("ageToday");
+      ageVerdict.className = "verdict ok";
+      ageVerdict.hidden = false;
+    }
+  }
+
   /* ---------- currency ---------- */
   var curAmount = $("curAmount");
   var curFrom = $("curFrom");
@@ -3412,6 +3773,26 @@
   curFrom.addEventListener("change", function () { if (!curOut.hidden || curOut.textContent) convertCur(); });
   curTo.addEventListener("change", function () { if (!curOut.hidden || curOut.textContent) convertCur(); });
   bcBtn.addEventListener("click", makeBarcode);
+
+  lcBtn.addEventListener("click", checkLink);
+  lcInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); checkLink(); }
+  });
+  lcCopy.addEventListener("click", function () {
+    var v = lcOpen.getAttribute("href") || "";
+    if (v) copyText(v, lcStatus, "lcCopied");
+  });
+  tfBtn.addEventListener("click", runTafqit);
+  tfAmount.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); runTafqit(); }
+  });
+  tfCur.addEventListener("change", function () { if (!tfOut.hidden) runTafqit(); });
+  tfCopy.addEventListener("click", function () {
+    var v = tfOut.textContent || "";
+    if (v) copyText(v, tfStatus, "lcCopied");
+  });
+  ageBtn.addEventListener("click", runAge);
+  ageInput.addEventListener("change", runAge);
   bcDl.addEventListener("click", downloadBarcode);
   bcInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") { e.preventDefault(); makeBarcode(); }
@@ -3471,6 +3852,7 @@
   genPassword();
   renderFancy();
   fillCurrencies();
+  fillTfCur();
 
   var bootTab = "phone";
   try {

@@ -24,7 +24,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=36">
+<link rel="stylesheet" href="./styles.css?v=37">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -72,9 +72,12 @@
     <button class="tab" type="button" data-tab="email" data-group="net" data-i18n="tabEmail">إيميل</button>
     <button class="tab" type="button" data-tab="domain" data-group="net" data-i18n="tabDomain">دومين</button>
     <button class="tab" type="button" data-tab="link" data-group="net" data-i18n="tabLink">لينك</button>
+    <button class="tab" type="button" data-tab="linkcheck" data-group="net" data-i18n="tabLinkCheck">فاحص لينك</button>
     <button class="tab" type="button" data-tab="pass" data-group="tools" data-i18n="tabPass">باسورد</button>
     <button class="tab" type="button" data-tab="fancy" data-group="tools" data-i18n="tabFancy">زخرفة</button>
     <button class="tab" type="button" data-tab="currency" data-group="tools" data-i18n="tabCurrency">عملة</button>
+    <button class="tab" type="button" data-tab="tafqit" data-group="tools" data-i18n="tabTafqit">تفقيط</button>
+    <button class="tab" type="button" data-tab="age" data-group="tools" data-i18n="tabAge">العمر</button>
     <button class="tab" type="button" data-tab="img" data-group="photos" data-i18n="tabImg">صورة</button>
   </nav>
 
@@ -392,6 +395,32 @@
     </section>
   </div>
 
+  <div class="tabpane" id="pane-linkcheck" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="lcTitle">فاحص لينك</h2>
+        <span class="chip chip-net" data-i18n="needNet">محتاج إنترنت</span>
+      </div>
+      <label class="field-label" for="lcInput" data-i18n="lcLabel">اللينك اللي عايز تعرف بيوصل فين</label>
+      <div class="input-wrap">
+        <input id="lcInput" type="url" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://bit.ly/xxxx">
+      </div>
+      <div class="actions">
+        <button id="lcBtn" class="btn primary" type="button" data-i18n="lcBtn">افحص اللينك</button>
+      </div>
+      <p id="lcStatus" class="net-status" hidden></p>
+      <div id="lcOut" hidden>
+        <p id="lcWarn" class="verdict" hidden></p>
+        <dl id="lcRows" class="rows"></dl>
+        <div class="actions">
+          <a id="lcOpen" class="btn ghost" target="_blank" rel="noopener noreferrer" data-i18n="lcOpen">افتح العنوان الأخير</a>
+          <button id="lcCopy" class="btn ghost" type="button" data-i18n="lcCopy">انسخ العنوان الأخير</button>
+        </div>
+      </div>
+      <p class="net-note" data-i18n="lcNote">بيتبع التحويلات ويقولك العنوان الأخير بس — مش بيفتح الصفحة عندك ولا بيعرض محتواها ولا بيقول لو الصفحة نصبة. اللينك اللي بتكتبه بيتبعت لخدمة تتبع التحويلات (مجانية وبدون مفتاح) عشان يعرف آخره.</p>
+    </section>
+  </div>
+
   <div class="tabpane" id="pane-currency" hidden>
     <section class="card">
       <div class="card-head">
@@ -426,6 +455,53 @@
       <p id="curRateNote" class="net-note" hidden><span id="curRateText" dir="ltr"></span></p>
       <p id="curWhen" class="net-note" hidden><span data-i18n="curUpdated">آخر تحديث للأسعار</span>: <span id="curWhenText" dir="ltr"></span></p>
       <p class="net-note" data-i18n="curNote">الأسعار من open.er-api.com (مجانية وبدون مفتاح)، وبتتحدث كل يوم. السعر اللي بتشوفه هو سعر السوق المرجعي، والبنوك ممكن تفرق عنه.</p>
+    </section>
+  </div>
+
+  <div class="tabpane" id="pane-tafqit" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="tfTitle">تفقيط المبلغ</h2>
+        <span class="chip" data-i18n="offlineChip">بدون إنترنت</span>
+      </div>
+      <label class="field-label" for="tfAmount" data-i18n="tfLabel">المبلغ بالأرقام</label>
+      <div class="input-wrap">
+        <input id="tfAmount" type="text" dir="ltr" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="2500">
+      </div>
+      <label class="field-label" for="tfCur" data-i18n="tfCurLabel">العملة</label>
+      <div class="select-wrap">
+        <select id="tfCur" autocomplete="off"></select>
+        <span class="caret" aria-hidden="true">▾</span>
+      </div>
+      <div class="actions">
+        <button id="tfBtn" class="btn primary" type="button" data-i18n="tfBtn">حوّله لكلام</button>
+      </div>
+      <p id="tfStatus" class="net-status" hidden></p>
+      <p id="tfOut" class="tf-out" hidden></p>
+      <div class="actions" id="tfActions" hidden>
+        <button id="tfCopy" class="btn ghost" type="button" data-i18n="tfCopy">انسخ النص</button>
+      </div>
+      <p class="net-note" data-i18n="tfNote">بيحوّل المبلغ لكلام عربي مناسب للفواتير والإيصالات، مع القروش. التحويل بيحصل على جهازك، ومفيش رقم بيتبعت لأي مكان.</p>
+    </section>
+  </div>
+
+  <div class="tabpane" id="pane-age" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="ageTitle">حساب العمر</h2>
+        <span class="chip" data-i18n="offlineChip">بدون إنترنت</span>
+      </div>
+      <label class="field-label" for="ageInput" data-i18n="ageLabel">تاريخ الميلاد</label>
+      <div class="input-wrap">
+        <input id="ageInput" type="date" dir="ltr" autocomplete="off">
+      </div>
+      <div class="actions">
+        <button id="ageBtn" class="btn primary" type="button" data-i18n="ageBtn">احسب العمر</button>
+      </div>
+      <p id="ageStatus" class="net-status" hidden></p>
+      <dl id="ageRows" class="rows" hidden></dl>
+      <p id="ageVerdict" class="verdict" hidden></p>
+      <p class="net-note" data-i18n="ageNote">الحساب بيتم على جهازك من التاريخ اللي بتكتبه، والتاريخ نفسه مش بيتبعت لأي مكان.</p>
     </section>
   </div>
 
@@ -487,10 +563,10 @@
   <p id="installTip" class="foot-tip" hidden data-i18n="installTip">لو مش لاقي زرار التثبيت: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».</p>
 </footer>
 
-<script src="./vendor/libphonenumber-js.max.js?v=36"></script>
-<script src="./vendor/qrcode.js?v=36"></script>
-<script src="./vendor/jsqr.js?v=36"></script>
-<script src="./vendor/jsbarcode.js?v=36"></script>
-<script src="./app.js?v=36"></script>
+<script src="./vendor/libphonenumber-js.max.js?v=37"></script>
+<script src="./vendor/qrcode.js?v=37"></script>
+<script src="./vendor/jsqr.js?v=37"></script>
+<script src="./vendor/jsbarcode.js?v=37"></script>
+<script src="./app.js?v=37"></script>
 </body>
 </html>
