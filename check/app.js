@@ -134,7 +134,7 @@
       fancyTitle: "زخرفة الاسم",
       fancyLabel: "اكتب الاسم أو الكلام",
       fancyHint: "دوس على أي شكل ينتسخ على طول، وبعدها الصقه في واتساب أو تليجرام.",
-      fancyNote: "الزخرفة بتستبدل الحروف بحروف مزخرفة من نفس اليونيكود، وكله بيحصل على جهازك. بعض الأشكال ممكن متبانش على كل الأجهزة أو تبان مربعات فاضية.",
+      fancyNote: "الزخرفة بتستبدل الحروف بحروف مزخرفة من نفس اليونيكود، وكله بيحصل على جهازك. الأشكال اللي جهازك مش بيعرف يرسمها بتتشال تلقائي، فاللي بيظهر كله شغال.",
       fancyEmpty: "اكتب حاجة الأول.",
       fancyCopy: "دوس للنسخ",
       styBold: "عريض",
@@ -543,7 +543,7 @@
       fancyTitle: "Fancy text",
       fancyLabel: "Type a name or some words",
       fancyHint: "Tap any style to copy it, then paste it in WhatsApp or Telegram.",
-      fancyNote: "Styles swap the letters for decorative Unicode characters, all on your device. Some may not show on every device, or may show as empty boxes.",
+      fancyNote: "Styles swap the letters for decorative Unicode characters, all on your device. Any style this device cannot draw is hidden automatically, so what you see is what works.",
       fancyEmpty: "Type something first.",
       fancyCopy: "Tap to copy",
       styBold: "Bold",
@@ -2637,6 +2637,8 @@
   var SCRIPT_HOLES = { 66: "\u212C", 69: "\u2130", 70: "\u2131", 72: "\u210B", 73: "\u2110", 76: "\u2112", 77: "\u2133", 82: "\u211B" };
   var SCRIPT_LOW = { 101: "\u212F", 103: "\u210A", 111: "\u2134" };
   var FRAK_HOLES = { 67: "\u212D", 72: "\u210C", 73: "\u2111", 82: "\u211C", 90: "\u2128" };
+  /* U+1D455 (italic small h) is unassigned; the real letter is U+210E. */
+  var ITALIC_HOLES = { 104: "\u210E" };
   var DS_HOLES = { 67: "\u2102", 72: "\u210D", 78: "\u2115", 80: "\u2119", 81: "\u211A", 82: "\u211D", 90: "\u2124" };
   var SMALL_CAPS = { a: "ᴀ", b: "ʙ", c: "ᴄ", d: "ᴅ", e: "ᴇ", f: "ꜰ", g: "ɢ", h: "ʜ", i: "ɪ", j: "ᴊ", k: "ᴋ", l: "ʟ", m: "ᴍ", n: "ɴ", o: "ᴏ", p: "ᴘ", q: "ǫ", r: "ʀ", s: "ꜱ", t: "ᴛ", u: "ᴜ", v: "ᴠ", w: "ᴡ", x: "x", y: "ʏ", z: "ᴢ" };
 
@@ -2711,7 +2713,7 @@
 
     if (hasLatin || !hasArabic) {
       list.push([t("styBold"), mapRange(t0, 0x1D400, 0x1D41A, 0x1D7CE)]);
-      list.push([t("styItalic"), mapRange(t0, 0x1D434, 0x1D44E)]);
+      list.push([t("styItalic"), mapRange(t0, 0x1D434, 0x1D44E, 0, 0, ITALIC_HOLES)]);
       list.push([t("styBoldItalic"), mapRange(t0, 0x1D468, 0x1D482)]);
       list.push([t("styScript"), mapRange(t0, 0x1D49C, 0x1D4B6, 0, SCRIPT_HOLES, SCRIPT_LOW)]);
       list.push([t("styBoldScript"), mapRange(t0, 0x1D4D0, 0x1D4EA)]);
@@ -2802,6 +2804,36 @@
     return list;
   }
 
+  /* Drop any style the device cannot actually draw (blank glyphs would look like an empty row). */
+  var glyphCanvas = null, glyphCtx = null, blankCache = Object.create(null);
+  function glyphBlank(ch) {
+    if (blankCache[ch] !== undefined) return blankCache[ch];
+    if (!glyphCanvas) {
+      glyphCanvas = document.createElement("canvas");
+      glyphCanvas.width = 48;
+      glyphCanvas.height = 48;
+      glyphCtx = glyphCanvas.getContext("2d");
+    }
+    var fam = getComputedStyle(document.body).fontFamily || "sans-serif";
+    glyphCtx.clearRect(0, 0, 48, 48);
+    glyphCtx.font = "24px " + fam;
+    glyphCtx.textBaseline = "alphabetic";
+    glyphCtx.fillText(ch, 2, 32);
+    var d = glyphCtx.getImageData(0, 0, 48, 48).data;
+    var ink = false;
+    for (var i = 3; i < d.length; i += 4) { if (d[i] > 20) { ink = true; break; } }
+    blankCache[ch] = !ink;
+    return !ink;
+  }
+  function styleDraws(str) {
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i);
+      if (/\s/.test(ch)) continue;
+      if (glyphBlank(ch)) return false;
+    }
+    return true;
+  }
+
   function renderFancy() {
     var items = buildFancy(fancyInput.value);
     fancyList.innerHTML = "";
@@ -2813,6 +2845,7 @@
     var frag = document.createDocumentFragment();
     for (var i = 0; i < items.length; i++) {
       (function (item) {
+        if (!item[1] || !item[1].trim() || !styleDraws(item[1])) return;
         var b = document.createElement("button");
         b.type = "button";
         b.className = "fancy-item";
