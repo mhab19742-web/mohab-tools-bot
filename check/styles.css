@@ -154,7 +154,7 @@ main { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
 
 .select-wrap { position: relative; margin-bottom: 14px; }
 
-select, input[type="tel"] {
+select, input[type="tel"], input[type="text"], input[type="email"] {
   width: 100%;
   background: rgba(0, 0, 0, 0.55);
   border: 1px solid rgba(255, 43, 77, 0.28);
@@ -172,7 +172,7 @@ select, input[type="tel"] {
 select { padding-inline-end: 34px; }
 body[dir="ltr"] select { padding-inline-end: 34px; }
 
-select:focus, input[type="tel"]:focus {
+select:focus, input[type="tel"]:focus, input[type="text"]:focus, input[type="email"]:focus {
   border-color: var(--red);
   box-shadow: 0 0 0 3px rgba(255, 43, 77, 0.16), var(--glow);
 }
@@ -193,7 +193,15 @@ input[type="tel"] {
   padding-block: 15px;
 }
 
-input[type="tel"]::placeholder { color: #6d5760; letter-spacing: 1px; }
+input[type="tel"]::placeholder, input[type="text"]::placeholder, input[type="email"]::placeholder { color: #6d5760; letter-spacing: 1px; }
+
+input[type="text"], input[type="email"] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1rem;
+  letter-spacing: 0.6px;
+  text-align: start;
+  padding-block: 14px;
+}
 
 .hint { margin: 8px 2px 0; font-size: 0.74rem; color: var(--muted); }
 
