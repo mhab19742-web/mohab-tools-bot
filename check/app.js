@@ -254,6 +254,7 @@
       curWorking: "بنجيب السعر...",
       curErr: "مش عارفين نجيب السعر دلوقتي. جرّب تاني.",
       curRateLine: "السعر: {a} = {b} · آخر تحديث {d}",
+      curUpdated: "آخر تحديث للأسعار",
       bcTitle: "توليد باركود",
       bcLabel: "النص أو الرقم",
       bcBtn: "اعمل الباركود",
@@ -662,6 +663,7 @@
       curWorking: "Getting the rate...",
       curErr: "Could not get the rate right now. Try again.",
       curRateLine: "Rate: {a} = {b} · updated {d}",
+      curUpdated: "Rates updated",
       bcTitle: "Barcode generator",
       bcLabel: "Text or number",
       bcBtn: "Make the barcode",
@@ -3167,6 +3169,9 @@
   var curStatus = $("curStatus");
   var curOut = $("curOut");
   var curRateNote = $("curRateNote");
+  var curRateText = $("curRateText");
+  var curWhen = $("curWhen");
+  var curWhenText = $("curWhenText");
 
   var CUR_CODES = ["EGP", "USD", "SAR", "AED", "EUR", "GBP", "KWD", "QAR", "JOD", "BHD", "OMR", "IQD", "LYD", "MAD", "DZD", "TND", "SDG", "SYP", "LBP", "YER", "TRY", "RUB", "CAD", "AUD", "JPY", "CNY", "INR", "PKR", "CHF", "SEK"];
 
@@ -3220,11 +3225,10 @@
         curOut.textContent = fmtMoney(amt * rate, to) + " " + to;
         curOut.hidden = false;
         var when = String(d.time_last_update_utc || "").replace(" +0000", " UTC");
-        curRateNote.textContent = t("curRateLine")
-          .replace("{a}", "1 " + from)
-          .replace("{b}", fmtMoney(rate, to) + " " + to)
-          .replace("{d}", when);
+        curRateText.textContent = "1 " + from + " = " + fmtMoney(rate, to) + " " + to;
+        curWhenText.textContent = when;
         curRateNote.hidden = false;
+        curWhen.hidden = false;
         setStatus(curStatus, "");
       })
       .catch(function () { setStatus(curStatus, t("curErr"), true); });
