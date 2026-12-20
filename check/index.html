@@ -24,7 +24,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=37">
+<link rel="stylesheet" href="./styles.css?v=38">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -51,9 +51,13 @@
     <div class="brand-txt">
       <h1>مهاب الجوكࢪ</h1>
       <p data-i18n="tagline">صندوق أدوات في صفحة واحدة · كل الفحص على جهازك</p>
+      <p class="visits" id="visits" hidden></p>
     </div>
   </div>
-  <button id="langBtn" class="lang" type="button" aria-label="تغيير اللغة">EN</button>
+  <div class="top-actions">
+    <button id="shareBtn" class="lang share" type="button" data-i18n="shareBtn">شارك التطبيق</button>
+    <button id="langBtn" class="lang" type="button" aria-label="تغيير اللغة">EN</button>
+  </div>
 </header>
 
 <main>
@@ -399,6 +403,7 @@
     <section class="card">
       <div class="card-head">
         <h2 data-i18n="lcTitle">فاحص لينك</h2>
+        <span class="chip chip-new" data-i18n="newChip">جديد</span>
         <span class="chip chip-net" data-i18n="needNet">محتاج إنترنت</span>
       </div>
       <label class="field-label" for="lcInput" data-i18n="lcLabel">اللينك اللي عايز تعرف بيوصل فين</label>
@@ -462,6 +467,7 @@
     <section class="card">
       <div class="card-head">
         <h2 data-i18n="tfTitle">تفقيط المبلغ</h2>
+        <span class="chip chip-new" data-i18n="newChip">جديد</span>
         <span class="chip" data-i18n="offlineChip">بدون إنترنت</span>
       </div>
       <label class="field-label" for="tfAmount" data-i18n="tfLabel">المبلغ بالأرقام</label>
@@ -489,6 +495,7 @@
     <section class="card">
       <div class="card-head">
         <h2 data-i18n="ageTitle">حساب العمر</h2>
+        <span class="chip chip-new" data-i18n="newChip">جديد</span>
         <span class="chip" data-i18n="offlineChip">بدون إنترنت</span>
       </div>
       <label class="field-label" for="ageInput" data-i18n="ageLabel">تاريخ الميلاد</label>
@@ -563,10 +570,10 @@
   <p id="installTip" class="foot-tip" hidden data-i18n="installTip">لو مش لاقي زرار التثبيت: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».</p>
 </footer>
 
-<script src="./vendor/libphonenumber-js.max.js?v=37"></script>
-<script src="./vendor/qrcode.js?v=37"></script>
-<script src="./vendor/jsqr.js?v=37"></script>
-<script src="./vendor/jsbarcode.js?v=37"></script>
-<script src="./app.js?v=37"></script>
+<script src="./vendor/libphonenumber-js.max.js?v=38"></script>
+<script src="./vendor/qrcode.js?v=38"></script>
+<script src="./vendor/jsqr.js?v=38"></script>
+<script src="./vendor/jsbarcode.js?v=38"></script>
+<script src="./app.js?v=38"></script>
 </body>
 </html>

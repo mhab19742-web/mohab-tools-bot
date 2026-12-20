@@ -9,6 +9,13 @@
       dir: "rtl",
       title: "مهاب الجوكࢪ · صندوق الأدوات",
       tagline: "صندوق أدوات في صفحة واحدة · كل الفحص على جهازك",
+      shareBtn: "شارك التطبيق",
+      shareTitle: "مهاب الجوكࢪ",
+      shareText: "مهاب الجوكࢪ — صندوق أدوات في صفحة واحدة: فحص رقم، IP، إيميل، دومين، QR، زخرفة عربي وإنجليزي، باسورد، فحص صور، تقصير لينك، فاحص لينك، عملات، تفقيط، حساب عمر، باركود. ببلاش ومن غير تسجيل، وبيتثبت على الموبايل زي أي تطبيق.",
+      shareCopied: "اتنسخ ✓",
+      shareFail: "معرفتش أنسخ. اللينك: ",
+      newChip: "جديد",
+      visitsOne: "شخص استخدم التطبيق",
       checkTitle: "افحص رقم",
       offlineChip: "بدون إنترنت",
       countryLabel: "الدولة",
@@ -463,6 +470,13 @@
       dir: "ltr",
       title: "مهاب الجوكࢪ · Number Checker",
       tagline: "A whole toolbox in one page · everything runs on your device",
+      shareBtn: "Share",
+      shareTitle: "مهاب الجوكࢪ",
+      shareText: "مهاب الجوكࢪ — a whole toolbox in one page: phone check, IP, email, domain, QR, Arabic and English fancy text, password, photo check, link shortener, link inspector, currency, amount in words, age, barcode. Free, no signup, installs on your phone like an app.",
+      shareCopied: "Copied ✓",
+      shareFail: "Could not copy. The link: ",
+      newChip: "New",
+      visitsOne: "people have used the app",
       checkTitle: "Check a number",
       offlineChip: "Offline",
       countryLabel: "Country",
@@ -1884,6 +1898,7 @@
     fillCountries();
     fillCurrencies();
     fillTfCur();
+    refreshVisits();
     renderHist();
     if (!resultBox.hidden) { skipHist = true; check(); skipHist = false; }
   }
@@ -3846,6 +3861,65 @@
     });
   }
 
+  /* ---------- visits counter + share ---------- */
+  var visitsEl = $("visits");
+  var shareBtn = $("shareBtn");
+  var visitCount = 0;
+  var VISIT_NS = "mhab-jokr-tools";
+  var VISIT_KEY = "check-app";
+  var APP_URL = "https://mhab19742-web.github.io/mohab-tools-bot/check/";
+
+  function refreshVisits() {
+    if (!visitsEl || !visitCount) return;
+    visitsEl.textContent = visitCount + " " + t("visitsOne");
+    visitsEl.hidden = false;
+  }
+
+  function loadVisits() {
+    if (!visitsEl) return;
+    var seen = false;
+    try { seen = !!localStorage.getItem("mj_seen"); } catch (e) {}
+    var url = "https://abacus.jasoncameron.dev/" + (seen ? "get/" : "hit/") + VISIT_NS + "/" + VISIT_KEY;
+    fetchWithTimeout(url, {}, 9000)
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && typeof d.value === "number" && d.value > 0) {
+          visitCount = d.value;
+          try { localStorage.setItem("mj_seen", "1"); } catch (e) {}
+          refreshVisits();
+        }
+      })
+      .catch(function () { /* keep the counter hidden rather than show a guess */ });
+  }
+
+  function shareApp() {
+    var text = t("shareText");
+    var full = text + "\n" + APP_URL;
+    var flash = function () {
+      if (!shareBtn) return;
+      shareBtn.textContent = t("shareCopied");
+      setTimeout(function () { shareBtn.textContent = t("shareBtn"); }, 1700);
+    };
+    if (navigator.share) {
+      navigator.share({ title: t("shareTitle"), text: text, url: APP_URL }).then(function () {}, function () {});
+      return;
+    }
+    var done = flash;
+    var fail = function () {
+      if (shareBtn) {
+        shareBtn.textContent = t("shareFail");
+        setTimeout(function () { shareBtn.textContent = t("shareBtn"); }, 2600);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(full).then(done, function () { legacyCopyText(full, done, fail); });
+    } else {
+      legacyCopyText(full, done, fail);
+    }
+  }
+
+  if (shareBtn) shareBtn.addEventListener("click", shareApp);
+
   /* ---------- boot ---------- */
   applyLang(lang);
   restoreState();
@@ -3853,6 +3927,7 @@
   renderFancy();
   fillCurrencies();
   fillTfCur();
+  loadVisits();
 
   var bootTab = "phone";
   try {

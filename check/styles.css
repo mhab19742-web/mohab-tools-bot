@@ -108,6 +108,33 @@ body[dir="ltr"] { font-family: "Inter", "Segoe UI", system-ui, -apple-system, sa
 }
 .lang:active { transform: scale(0.96); }
 
+.top-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.lang.share {
+  background: rgba(53, 224, 138, 0.1);
+  color: #a8f5c9;
+  border-color: rgba(53, 224, 138, 0.3);
+  letter-spacing: 0;
+  font-size: 0.78rem;
+  padding: 7px 10px;
+}
+.visits { margin: 4px 0 0; font-size: 0.72rem; color: #a8f5c9; opacity: 0.9; }
+.visits[hidden] { display: none !important; }
+.chip-new {
+  color: #a8f5c9;
+  border-color: rgba(53, 224, 138, 0.35);
+  background: rgba(53, 224, 138, 0.1);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.tabpane:not([hidden]) > .card { animation: cardIn 0.34s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .tabpane:not([hidden]) > .card { animation: none !important; }
+  * { scroll-behavior: auto !important; }
+}
+
 /* cards */
 main { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
 
