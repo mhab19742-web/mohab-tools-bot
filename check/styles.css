@@ -762,3 +762,58 @@ textarea::placeholder { color: #6d5760; font-size: 0.82rem; }
   text-align: center;
 }
 .foot-tip[hidden] { display: none; }
+
+/* ---- QR reader ---- */
+.file-in {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+.cam-wrap {
+  margin-top: 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 43, 77, 0.35);
+  background: #000;
+  aspect-ratio: 4 / 3;
+}
+.cam-wrap[hidden] { display: none; }
+.cam-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.scan-canvas { display: none; }
+.qr-out {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 43, 77, 0.22);
+}
+.qr-out[hidden] { display: none; }
+.qr-out-cap {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--red-soft);
+  margin-bottom: 6px;
+}
+.qr-out-text {
+  margin: 0 0 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: #f3e3e7;
+  word-break: break-all;
+  text-align: left;
+}
+.qr-out .actions { margin: 0; }

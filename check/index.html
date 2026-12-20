@@ -24,7 +24,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=25">
+<link rel="stylesheet" href="./styles.css?v=27">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -224,6 +224,33 @@
       </div>
       <p class="net-note" data-i18n="qrNote">الـQR بيتولّد جوه المتصفح على جهازك، مفيش أي صورة أو خدمة خارجية.</p>
     </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 data-i18n="qrReadTitle">اقرا QR</h2>
+        <span class="chip" data-i18n="offlineChip">بدون إنترنت</span>
+      </div>
+      <p class="hint" data-i18n="qrReadHint">ارفع صورة فيها QR، أو شغّل الكاميرا ووجّهها ناحيته. الصورة بتتفك على جهازك.</p>
+      <div class="actions">
+        <label class="btn primary" for="qrFile" data-i18n="qrReadUpload">ارفع صورة</label>
+        <input id="qrFile" class="file-in" type="file" accept="image/*">
+        <button id="qrCamBtn" class="btn ghost" type="button" data-i18n="qrCamStart">شغّل الكاميرا</button>
+      </div>
+      <div id="qrCamWrap" class="cam-wrap" hidden>
+        <video id="qrVideo" playsinline muted></video>
+      </div>
+      <canvas id="qrScan" class="scan-canvas" hidden></canvas>
+      <p id="qrReadStatus" class="net-status" hidden></p>
+      <div id="qrReadOut" class="qr-out" hidden>
+        <span class="qr-out-cap" data-i18n="qrReadOutCap">اللي مكتوب في الكود</span>
+        <p id="qrReadText" class="qr-out-text" dir="ltr"></p>
+        <div class="actions">
+          <button id="qrReadCopy" class="btn ghost" type="button" data-i18n="qrReadCopy">انسخ</button>
+          <a id="qrReadOpen" class="btn ghost" target="_blank" rel="noopener noreferrer" data-i18n="qrReadOpen" hidden>افتح اللينك</a>
+        </div>
+      </div>
+      <p class="net-note" data-i18n="qrReadNote">فك الكود بيحصل جوه الصفحة بمكتبة jsQR الموجودة مع التطبيق — مفيش صورة أو كود بيتبعت لأي سيرفر. الكاميرا بتشتغل بس لو المتصفح سامح، ومش بتسجّل حاجة.</p>
+    </section>
   </div>
 
   <div class="tabpane" id="pane-domain" hidden>
@@ -310,8 +337,9 @@
   <p id="installTip" class="foot-tip" hidden data-i18n="installTip">لو مش لاقي زرار التثبيت: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».</p>
 </footer>
 
-<script src="./vendor/libphonenumber-js.max.js?v=25"></script>
-<script src="./vendor/qrcode.js?v=25"></script>
-<script src="./app.js?v=25"></script>
+<script src="./vendor/libphonenumber-js.max.js?v=27"></script>
+<script src="./vendor/qrcode.js?v=27"></script>
+<script src="./vendor/jsqr.js?v=27"></script>
+<script src="./app.js?v=27"></script>
 </body>
 </html>

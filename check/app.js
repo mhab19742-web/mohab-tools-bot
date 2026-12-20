@@ -174,6 +174,23 @@
       qrEmpty: "اكتب رقم الأول.",
       qrBad: "الرقم مش صالح — اكتبه بالصيغة الدولية زي +201012345678.",
       qrReady: "جاهز — امسح الكود بكاميرا الموبايل.",
+      qrReadTitle: "اقرا QR",
+      qrReadHint: "ارفع صورة فيها QR، أو شغّل الكاميرا ووجّهها ناحيته. الصورة بتتفك على جهازك.",
+      qrReadUpload: "ارفع صورة",
+      qrCamStart: "شغّل الكاميرا",
+      qrCamStop: "اقفل الكاميرا",
+      qrReadWorking: "بنفك الكود...",
+      qrReadOk: "اتقرا تمام.",
+      qrReadNone: "مفيش QR واضح في الصورة دي. جرّب صورة أوضح أو أقرب.",
+      qrReadImgErr: "الصورة مش بتتقرا.",
+      qrCamNo: "المتصفح ده مش بيسمح بالكاميرا من هنا.",
+      qrCamAsk: "بنستأذن الكاميرا...",
+      qrCamOn: "وجّه الكاميرا ناحية الكود.",
+      qrCamErr: "الكاميرا مش شغالة (مرفوضة أو مش موجودة).",
+      qrReadOutCap: "اللي مكتوب في الكود",
+      qrReadCopy: "انسخ",
+      qrReadOpen: "افتح اللينك",
+      qrReadNote: "فك الكود بيحصل جوه الصفحة بمكتبة jsQR الموجودة مع التطبيق — مفيش صورة أو كود بيتبعت لأي سيرفر. الكاميرا بتشتغل بس لو المتصفح سامح، ومش بتسجّل حاجة.",
       profTitle: "صورة بروفايل جاهزة",
       prof1: "قصّة قريبة",
       prof2: "سيلويت في الضباب",
@@ -401,6 +418,23 @@
       qrEmpty: "Type a number first.",
       qrBad: "That number is not valid. Use international format like +201012345678.",
       qrReady: "Ready — scan it with the phone camera.",
+      qrReadTitle: "Read a QR",
+      qrReadHint: "Upload a picture with a QR, or turn the camera on and point it at one. The picture is decoded on your device.",
+      qrReadUpload: "Upload a picture",
+      qrCamStart: "Turn on camera",
+      qrCamStop: "Turn off camera",
+      qrReadWorking: "Decoding...",
+      qrReadOk: "Decoded.",
+      qrReadNone: "No clear QR in this picture. Try a sharper or closer one.",
+      qrReadImgErr: "That picture could not be read.",
+      qrCamNo: "This browser does not allow the camera here.",
+      qrCamAsk: "Asking for the camera...",
+      qrCamOn: "Point the camera at the code.",
+      qrCamErr: "The camera is not working (blocked or missing).",
+      qrReadOutCap: "What the code says",
+      qrReadCopy: "Copy",
+      qrReadOpen: "Open the link",
+      qrReadNote: "Decoding runs inside the page with the bundled jsQR library — no picture or code is sent to any server. The camera only runs if the browser allows it, and nothing is recorded.",
       profTitle: "Ready profile picture",
       prof1: "Close crop",
       prof2: "Silhouette in fog",
@@ -1453,6 +1487,7 @@
       if (on) tabBtns[i].classList.add("is-active");
       else tabBtns[i].classList.remove("is-active");
     }
+    if (name !== "qr" && camStream) stopCam();
     if (name === "qr" && !qrInput.value && lastIntl) qrInput.value = lastIntl;
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
   }
@@ -2101,6 +2136,136 @@
     });
   }
 
+  /* ---------- QR reader ---------- */
+  var qrFile = $("qrFile");
+  var qrCamBtn = $("qrCamBtn");
+  var qrCamWrap = $("qrCamWrap");
+  var qrVideo = $("qrVideo");
+  var qrScan = $("qrScan");
+  var qrReadStatus = $("qrReadStatus");
+  var qrReadOut = $("qrReadOut");
+  var qrReadText = $("qrReadText");
+  var qrReadCopy = $("qrReadCopy");
+  var qrReadOpen = $("qrReadOpen");
+  var camStream = null;
+  var camTimer = null;
+
+  function stopCam() {
+    if (camTimer) { clearInterval(camTimer); camTimer = null; }
+    if (camStream) {
+      var tracks = camStream.getTracks ? camStream.getTracks() : [];
+      for (var i = 0; i < tracks.length; i++) {
+        try { tracks[i].stop(); } catch (e) {}
+      }
+      camStream = null;
+    }
+    if (qrVideo) {
+      try { qrVideo.pause(); } catch (e) {}
+      try { qrVideo.srcObject = null; } catch (e2) {}
+      qrVideo.hidden = true;
+    }
+    if (qrCamWrap) qrCamWrap.hidden = true;
+    if (qrCamBtn) qrCamBtn.textContent = t("qrCamStart");
+  }
+
+  function showDecoded(text) {
+    var v = String(text || "");
+    qrReadText.textContent = v;
+    qrReadOut.hidden = false;
+    if (/^(https?:\/\/|www\.)\S+$/i.test(v)) {
+      qrReadOpen.href = /^www\./i.test(v) ? "https://" + v : v;
+      qrReadOpen.hidden = false;
+    } else {
+      qrReadOpen.removeAttribute("href");
+      qrReadOpen.hidden = true;
+    }
+    setStatus(qrReadStatus, t("qrReadOk"));
+  }
+
+  function decodeCanvas(cv, invert) {
+    if (typeof window.jsQR !== "function") return null;
+    var ctx = cv.getContext("2d");
+    var data = ctx.getImageData(0, 0, cv.width, cv.height);
+    try {
+      return window.jsQR(data.data, cv.width, cv.height, { inversionAttempts: invert || "attemptBoth" });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function readFromFile(file) {
+    if (!file) return;
+    qrReadOut.hidden = true;
+    setStatus(qrReadStatus, t("qrReadWorking"));
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var res = null;
+      try {
+        var w = img.naturalWidth || img.width;
+        var h = img.naturalHeight || img.height;
+        var scale = Math.min(1, 1200 / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale));
+        var ch = Math.max(1, Math.round(h * scale));
+        qrScan.width = cw;
+        qrScan.height = ch;
+        qrScan.getContext("2d").drawImage(img, 0, 0, cw, ch);
+        res = decodeCanvas(qrScan, "attemptBoth");
+      } catch (e) {
+        res = null;
+      }
+      URL.revokeObjectURL(url);
+      if (res && res.data) showDecoded(res.data);
+      else setStatus(qrReadStatus, t("qrReadNone"), true);
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      setStatus(qrReadStatus, t("qrReadImgErr"), true);
+    };
+    img.src = url;
+  }
+
+  function camFrame() {
+    if (!camStream || !qrVideo) return;
+    var vw = qrVideo.videoWidth;
+    var vh = qrVideo.videoHeight;
+    if (!vw || !vh) return;
+    qrScan.width = vw;
+    qrScan.height = vh;
+    qrScan.getContext("2d").drawImage(qrVideo, 0, 0, vw, vh);
+    var res = decodeCanvas(qrScan, "dontInvert");
+    if (res && res.data) {
+      stopCam();
+      showDecoded(res.data);
+    }
+  }
+
+  function startCam() {
+    if (camStream) { stopCam(); setStatus(qrReadStatus, ""); return; }
+    qrReadOut.hidden = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus(qrReadStatus, t("qrCamNo"), true);
+      return;
+    }
+    setStatus(qrReadStatus, t("qrCamAsk"));
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false })
+      .then(function (stream) {
+        camStream = stream;
+        qrCamWrap.hidden = false;
+        qrVideo.hidden = false;
+        qrVideo.srcObject = stream;
+        var p = qrVideo.play();
+        if (p && p.catch) p.catch(function () {});
+        qrCamBtn.textContent = t("qrCamStop");
+        setStatus(qrReadStatus, t("qrCamOn"));
+        camTimer = setInterval(camFrame, 400);
+      })
+      .catch(function () {
+        stopCam();
+        setStatus(qrReadStatus, t("qrCamErr"), true);
+      });
+  }
+
   /* ---------- events ---------- */
   document.addEventListener("submit", function (e) { e.preventDefault(); }, true);
   checkBtn.addEventListener("click", function () { check(); });
@@ -2154,6 +2319,25 @@
   domInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") { e.preventDefault(); domainCheck(); }
   });
+  qrFile.addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (f) readFromFile(f);
+    this.value = "";
+  });
+  qrCamBtn.addEventListener("click", startCam);
+  qrReadCopy.addEventListener("click", function () {
+    var v = qrReadText.textContent || "";
+    if (!v) return;
+    var done = function () { setStatus(qrReadStatus, t("passCopied")); };
+    var fail = function () { setStatus(qrReadStatus, t("copyFail"), true); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(v).then(done, function () { legacyCopyText(v, done, fail); });
+    } else {
+      legacyCopyText(v, done, fail);
+    }
+  });
+  window.addEventListener("pagehide", stopCam);
+
   passBtn.addEventListener("click", genPassword);
   passCopyBtn.addEventListener("click", copyPass);
   passLen.addEventListener("input", function () {
