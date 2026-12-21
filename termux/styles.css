@@ -133,6 +133,10 @@ body[dir="rtl"] .cmd-note{direction:ltr}
   padding:9px 16px;font-size:.8rem;font-weight:700;opacity:0;pointer-events:none;transition:.22s ease;z-index:50}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+body.termux-embed{min-height:0;padding:0 0 18px;background:transparent}
+body.termux-embed .bg,body.termux-embed .top,body.termux-embed main>section:last-child,body.termux-embed .foot{display:none!important}
+body.termux-embed main{max-width:none;gap:12px}
+body.termux-embed .toast{display:none}
 @media (min-width:520px){
   .hero-in{padding-top:210px}
   .cmds{grid-template-columns:1fr 1fr}

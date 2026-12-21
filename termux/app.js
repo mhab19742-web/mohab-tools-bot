@@ -3,6 +3,8 @@
   "use strict";
 
   var VIDEO_ID = "gegIN6BKHZk";
+  var EMBED_MODE = new URLSearchParams(window.location.search).get("embed") === "learn";
+  if (EMBED_MODE) document.body.classList.add("termux-embed");
 
   var SECTIONS = [
     {
@@ -215,7 +217,10 @@
   }
 
   var lang = "ar";
-  try { var saved = localStorage.getItem("termux-lang"); if (saved === "en" || saved === "ar") lang = saved; } catch (e) {}
+  try {
+    var saved = localStorage.getItem(EMBED_MODE ? "learn-lang" : "termux-lang");
+    if (saved === "en" || saved === "ar") lang = saved;
+  } catch (e) {}
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var listEl = $("#cmds"), chipsEl = $("#chips"), qEl = $("#q"), countEl = $("#cmdCount");
@@ -291,9 +296,13 @@
     qEl.placeholder = t.search;
     renderChips();
     render();
+    notifyFrameHeight();
   }
 
   function toast(msg) {
+    if (EMBED_MODE && window.parent !== window) {
+      window.parent.postMessage({ type: "termux-embed-toast", message: msg }, window.location.origin);
+    }
     var el = $("#toast");
     el.textContent = msg;
     el.classList.add("show");
@@ -350,7 +359,9 @@
 
   $("#langBtn").addEventListener("click", function () {
     lang = lang === "ar" ? "en" : "ar";
-    try { localStorage.setItem("termux-lang", lang); } catch (e) {}
+    if (!EMBED_MODE) {
+      try { localStorage.setItem("termux-lang", lang); } catch (e) {}
+    }
     applyLang();
   });
 
@@ -368,6 +379,30 @@
   if (f) f.src = "https://www.youtube.com/embed/" + VIDEO_ID + "?rel=0&modestbranding=1";
   var ytLink = document.getElementById("ytLink");
   if (ytLink) ytLink.href = "https://www.youtube.com/watch?v=" + VIDEO_ID;
+
+  function notifyFrameHeight() {
+    if (!EMBED_MODE || window.parent === window) return;
+    window.requestAnimationFrame(function () {
+      var height = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      window.parent.postMessage({ type: "termux-embed-height", height: height }, window.location.origin);
+    });
+  }
+
+  if (EMBED_MODE) {
+    window.addEventListener("message", function (event) {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
+      if (!event.data || event.data.type !== "learn-language") return;
+      if (event.data.language !== "ar" && event.data.language !== "en") return;
+      lang = event.data.language;
+      applyLang();
+    });
+    if ("ResizeObserver" in window) {
+      var frameSizeObserver = new ResizeObserver(notifyFrameHeight);
+      frameSizeObserver.observe(document.body);
+    }
+    window.addEventListener("load", notifyFrameHeight);
+    window.addEventListener("resize", notifyFrameHeight);
+  }
 
   applyLang();
 })();
