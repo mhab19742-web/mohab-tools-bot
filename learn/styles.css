@@ -206,7 +206,7 @@ body[dir="rtl"] .toast.show{transform:translateX(50%) translateY(0)}
 .cert-btn{padding:10px 14px;border-radius:11px;border:1px solid rgba(53,224,138,.35);background:rgba(53,224,138,.12);color:#a8f5c9;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
 .cert-btn:disabled,.cert-input:disabled{opacity:.45;cursor:not-allowed}
 .cert-wrap{margin-top:12px;display:grid;gap:8px}
-#certCanvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+#certCanvas,#bigCanvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
 .cert-dl{display:block;text-align:center;padding:10px;border-radius:11px;text-decoration:none;font-size:.8rem;font-weight:700;color:#062b18;background:linear-gradient(90deg,#35e08a,#a8f5c9)}
 
 /* ===== كود التقدم ===== */
