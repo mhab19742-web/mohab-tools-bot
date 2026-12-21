@@ -3553,6 +3553,7 @@ const QUICK = [
     { view: 'stories', glyph: '☠', title: 'قصص الاختراقات', sub: 'من دودة ' + STORIES[0].y + ' لـ' + STORIES[STORIES.length - 1].y + '، وإيه الدرس' },
     { view: 'attacks', glyph: '⚡', title: 'إزاي الهجوم بيحصل', sub: 'تصيد، باسوردات، واي فاي، هندسة اجتماعية' },
     { view: 'tools', glyph: '⌘', title: TOOLS.length + ' أدوات', sub: 'أدوات التعلم الأساسية واستخدامها الصح' },
+    { view: 'lab', glyph: '⌁', title: 'مختبر سريع', sub: 'عبارة مرور، فاحص لينكات، اختبار تصيّد 5 رسائل' },
     { view: 'train', glyph: '▶', title: 'تدرّب بشكل قانوني', sub: 'منصات تدريب شرعية وتحديات آمنة' },
     { view: 'quiz', glyph: '?', title: 'اختبر نفسك', sub: QUIZ.length + ' سؤال في ' + QUIZ_TOPICS.length + ' مواضيع بتصحيح فوري' },
     { view: 'glossary', glyph: '¶', title: 'قاموس المصطلحات', sub: GLOSSARY.length + ' مصطلح أمني بالعربي وشرحهم' },
