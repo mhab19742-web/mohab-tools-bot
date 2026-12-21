@@ -95,6 +95,8 @@ const EN = {
   outroText: 'If you finish all six you have a real foundation. Next: pick one direction (web, networks, or mobile), keep doing labs and reports in that direction, and join a CTF every month.',
   linkHacker: 'hacker/ app: stories, attacks and defense',
   linkCheck: 'check/ toolbox: phone, email and domain checks',
+  linkLinks: 'Links page: Telegram channel, WhatsApp channel and room',
+  footLinks: 'All links',
   updated: 'Last update: 21 December 2026',
   installBtn: 'Install page',
   indep: 'This page is independent, under the name Mohab El Joker, and has no relation to any company or platform mentioned above. All links go to well known learning sites, and the whole path is learning and defense: no attacking tools and no exploit code.'
@@ -103,7 +105,7 @@ const EN = {
 (function () {
   /* ===== إعدادات ===== */
   const CHANNEL_URL = 'https://t.me/mohab_jokr';
-  const ROOM_URL = ''; /* لينك روم الواتساب — يتحط هنا لما يوصل، والزرار بيتغير لوحده */
+  const LINKS_PAGE = './links/';
   const FINAL_KEY = 'learn-final';
   const BIGCERT_KEY = 'learn-bigcert-name';
   const BIGCERT_SAVED = 'learn-bigcert';
@@ -308,8 +310,7 @@ const EN = {
     reviewTitle: { ar: 'بطاقات مراجعة قبل الاختبار', en: 'Review cards before the quiz' },
     reviewHint: { ar: 'دوس على البطاقة تقلبها.', en: 'Tap a card to flip it.' },
     joinChannel: { ar: 'انضم للقناة', en: 'Join the channel' },
-    joinRoom: { ar: 'انضم للروم', en: 'Join the room' },
-    joinRoomSoon: { ar: 'الروم — قريب', en: 'Room — soon' },
+    joinAllLinks: { ar: 'كل اللينكات', en: 'All links' },
 
     finalTitle: { ar: 'الاختبار النهائي الشامل', en: 'Final exam, all six stages' },
     finalLead: { ar: '٢٠ سؤال من الست مراحل مع بعض. جاوب ١٦ صح عشان تفتح شهادة المسار الكاملة، ولو غلطت هيظهرلك الصح وليه صح وإجابتك وليه غلط.', en: '20 questions from all six stages together. Get 16 right to open the full path certificate; every wrong answer shows the right one with the reason.' },
@@ -753,21 +754,11 @@ const EN = {
       ch.rel = 'noopener noreferrer';
       ch.textContent = t('joinChannel');
       row.appendChild(ch);
-      if (ROOM_URL) {
-        var rm = document.createElement('a');
-        rm.className = 'join-btn room';
-        rm.href = ROOM_URL;
-        rm.target = '_blank';
-        rm.rel = 'noopener noreferrer';
-        rm.textContent = t('joinRoom');
-        row.appendChild(rm);
-      } else {
-        var soon = document.createElement('span');
-        soon.className = 'join-btn room soon';
-        soon.setAttribute('aria-disabled', 'true');
-        soon.textContent = t('joinRoomSoon');
-        row.appendChild(soon);
-      }
+      var all = document.createElement('a');
+      all.className = 'join-btn more';
+      all.href = LINKS_PAGE;
+      all.textContent = t('joinAllLinks');
+      row.appendChild(all);
     });
   }
 
