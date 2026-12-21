@@ -129,3 +129,71 @@ main{max-width:620px;margin:0 auto;display:grid;gap:14px}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 body[dir="rtl"] .toast{transform:translateX(50%) translateY(20px)}
 body[dir="rtl"] .toast.show{transform:translateX(50%) translateY(0)}
+
+/* ===== شريط روابط الهيدر ===== */
+.hero-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hero-chip{display:inline-block;padding:7px 12px;border-radius:99px;text-decoration:none;font-size:.74rem;font-weight:700;
+  color:#a8f5c9;background:rgba(53,224,138,.07);border:1px solid rgba(53,224,138,.25)}
+.hero-chip:active{transform:scale(.97)}
+
+/* ===== اختبار المرحلة ===== */
+.quiz{margin:14px 16px 16px;border:1px solid rgba(255,45,80,.2);border-radius:14px;background:rgba(0,0,0,.3);padding:12px}
+.quiz-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.quiz-title{margin:0;font-size:.88rem;color:#ffe3e8}
+.quiz-badge{font-size:.66rem;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.06);color:#a98f97;border:1px solid var(--line);white-space:nowrap}
+.quiz-badge.ok{background:rgba(53,224,138,.12);color:#a8f5c9;border-color:rgba(53,224,138,.35)}
+.quiz-intro{margin:6px 0 0;font-size:.74rem;color:var(--muted);line-height:1.6}
+.quiz-body{display:grid;gap:12px;margin-top:10px}
+.q-text{margin:0 0 6px;font-size:.8rem;color:#f0dbe1;line-height:1.6}
+.q-opts{display:grid;gap:6px}
+.q-opt{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;font-size:.78rem;color:#e3d2d7;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,45,80,.14);cursor:pointer;line-height:1.55}
+.q-opt input{margin:3px 0 0;accent-color:#ff2b4d;flex:0 0 auto}
+.q-opt:has(input:checked){background:rgba(255,43,77,.14);border-color:rgba(255,43,77,.45)}
+.quiz-actions{margin-top:10px}
+.quiz-submit,.quiz-retry{width:100%;padding:10px;border-radius:11px;border:1px solid rgba(53,224,138,.35);
+  background:rgba(53,224,138,.1);color:#a8f5c9;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.quiz-retry{margin-top:8px;border-color:var(--line);background:rgba(255,43,77,.1);color:var(--red-soft)}
+.quiz-result{margin-top:10px;font-size:.78rem;line-height:1.7}
+.quiz-result.ok{color:#a8f5c9}
+.quiz-result.bad{color:#ffb3c1}
+.quiz-result.warn{color:#ffd9a0}
+.quiz-result .wrong{margin:8px 0 0;padding-inline-start:16px;display:grid;gap:6px;font-size:.74rem;color:#e3d2d7}
+.quiz-result .wrong i{color:#a8f5c9;font-style:normal}
+.quiz.passed{background:rgba(53,224,138,.05);border-color:rgba(53,224,138,.28)}
+
+/* ===== المرحلة المقفولة ===== */
+.stage.locked>.cols,.stage.locked>.res,.stage.locked>.law,.stage.locked>.tpl,.stage.locked>.quiz{opacity:.4;filter:grayscale(.3)}
+.stage.locked>.quiz{pointer-events:none}
+.stage-lock{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 16px 0;padding:10px 12px;border-radius:12px;
+  background:rgba(255,43,77,.1);border:1px solid rgba(255,45,80,.28);font-size:.74rem;color:#ffd9df;line-height:1.6}
+.lock-go{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#ffe3e8;border-radius:9px;padding:6px 10px;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer}
+
+/* ===== قاموس المصطلحات ===== */
+.gloss-lead{margin:6px 0 0;font-size:.8rem;color:var(--muted);line-height:1.6}
+.gloss-tools{margin-top:12px}
+.gloss-input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);font:inherit;font-size:.82rem}
+.gloss-input:focus{outline:2px solid rgba(255,43,77,.4);outline-offset:1px}
+.gloss-cats{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#e6cfd5;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer}
+.chip.on{background:rgba(255,43,77,.18);border-color:rgba(255,43,77,.5);color:#ffd9df}
+.gloss-count{margin:10px 0 0;font-size:.7rem;color:#8f7a81}
+.gloss-list{display:grid;gap:8px;margin-top:8px}
+.gloss-item{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,45,80,.14)}
+.gloss-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gloss-en{font-size:.8rem;color:#fff}
+.gloss-ar{font-size:.78rem;color:var(--red-soft)}
+.gloss-cat{font-size:.62rem;padding:2px 7px;border-radius:99px;background:rgba(255,43,77,.12);color:#ffb3c1;border:1px solid rgba(255,45,80,.2)}
+.gloss-def{margin:5px 0 0;font-size:.76rem;color:#d9c4ca;line-height:1.6}
+.gloss-empty{font-size:.78rem;color:var(--muted)}
+
+/* ===== شهادة الإتمام ===== */
+.cert-lead{margin:6px 0 0;font-size:.8rem;color:var(--muted);line-height:1.6}
+.cert-lock{margin:10px 0 0;font-size:.76rem;color:#ffd9a0}
+.cert-form{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cert-input{flex:1 1 160px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);font:inherit;font-size:.82rem}
+.cert-btn{padding:10px 14px;border-radius:11px;border:1px solid rgba(53,224,138,.35);background:rgba(53,224,138,.12);color:#a8f5c9;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.cert-btn:disabled,.cert-input:disabled{opacity:.45;cursor:not-allowed}
+.cert-wrap{margin-top:12px;display:grid;gap:8px}
+#certCanvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.cert-dl{display:block;text-align:center;padding:10px;border-radius:11px;text-decoration:none;font-size:.8rem;font-weight:700;color:#062b18;background:linear-gradient(90deg,#35e08a,#a8f5c9)}

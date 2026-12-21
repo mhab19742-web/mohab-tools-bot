@@ -1,10 +1,12 @@
-/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v8 */
-var CACHE = 'mohab-joker-learn-v8';
+/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v9 */
+var CACHE = 'mohab-joker-learn-v9';
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=6',
-  './app.js?v=2',
+  './styles.css?v=7',
+  './app.js?v=3',
+  './quiz-data.js?v=1',
+  './glossary-data.js?v=1',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

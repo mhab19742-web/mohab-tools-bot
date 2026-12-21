@@ -129,6 +129,7 @@ const EN = {
     document.getElementById('langBtn').textContent = lang === 'en' ? 'ع' : 'EN';
     document.getElementById('langBtn').setAttribute('aria-label', lang === 'en' ? 'التبديل للعربية' : 'Switch to English');
     paintProgress();
+    if (typeof renderDynamic === 'function') renderDynamic();
   }
 
   /* ===== التقدّم ===== */
@@ -233,6 +234,379 @@ const EN = {
       }
     });
   }
+
+  /* ===== قاموس النصوص الجديدة ===== */
+  const QUIZ = window.LEARN_QUIZ || {};
+  const GLO = window.LEARN_GLOSSARY || [];
+  const QUIZ_KEY = 'learn-quiz';
+  const CERT_KEY = 'learn-cert-name';
+  const L = {
+    quizTitle: { ar: 'اختبر نفسك — ٥ أسئلة', en: 'Test yourself: 5 questions' },
+    quizIntro: { ar: 'جاوب ٤ من ٥ صح عشان المرحلة تتحسب خلصت وتفتح اللي بعدها.', en: 'Get 4 of 5 right to complete this stage and unlock the next one.' },
+    quizSubmit: { ar: 'صحّح إجاباتي', en: 'Check my answers' },
+    quizRetry: { ar: 'حاول تاني', en: 'Try again' },
+    quizPass: { ar: 'نجحت ✓ المرحلة اتقفلت، واللي بعدها اتفتحت.', en: 'Passed. Stage complete and the next one unlocked.' },
+    quizFail: { ar: 'جاوبت {n} من ٥، ومحتاج ٤. شوف الغلط تحت وجرب تاني.', en: 'You scored {n} of 5 and need 4. Check what is wrong below and try again.' },
+    quizDone: { ar: 'خلصت المرحلة دي ✓', en: 'Stage complete' },
+    quizTodo: { ar: 'لسه ما خلصتهاش', en: 'Not complete yet' },
+    quizLocked: { ar: 'الاختبار بيتفتح بعد ما تخلص المرحلة اللي قبلها.', en: 'This quiz opens after you complete the previous stage.' },
+    correct: { ar: 'الإجابة الصح:', en: 'Correct answer:' },
+    yourAnswer: { ar: 'إجابتك:', en: 'Your answer:' },
+    locked: { ar: 'المرحلة دي مقفولة لحد ما تخلص اللي قبلها.', en: 'This stage is locked until you complete the previous one.' },
+    goPrev: { ar: 'روح لاختبار المرحلة اللي قبلها', en: 'Go to the previous stage quiz' },
+    pickFirst: { ar: 'جاوب الخمس أسئلة الأول.', en: 'Answer all five questions first.' },
+    glossTitle: { ar: 'قاموس المصطلحات الأمنية', en: 'Security terms glossary' },
+    glossLead: { ar: '٣٠ مصطلح بالعربي والإنجليزي، كل واحد بشرح سطر واحد. دوّر أو فلتر بالفئة.', en: '30 terms in Arabic and English, one line each. Search or filter by category.' },
+    glossSearchPh: { ar: 'دوّر على مصطلح...', en: 'Search a term...' },
+    glossAll: { ar: 'الكل', en: 'All' },
+    glossNone: { ar: 'مفيش مصطلح بالاسم ده. جرّب كلمة تانية.', en: 'No term matches that. Try another word.' },
+    glossCount: { ar: '{n} مصطلح', en: '{n} terms' },
+    certTitle: { ar: 'شهادة إتمام المسار', en: 'Path completion certificate' },
+    certLead: { ar: 'لما تخلص الست مراحل، اكتب اسمك وهنعمل لك شهادة بتاريخ النهاردة تنزّلها صورة.', en: 'Once all six stages are complete, type your name to get a dated certificate you can download as an image.' },
+    certLock: { ar: 'كمّلت {n} من ٦ مراحل. فاضل {m} والشهادة بتتفتح.', en: 'You completed {n} of 6 stages. {m} to go before the certificate opens.' },
+    certReady: { ar: 'كل المراحل خلصت ✓ اكتب اسمك واعمل الشهادة.', en: 'All stages complete. Type your name and make the certificate.' },
+    certNamePh: { ar: 'اسمك زي ما تحب يظهر', en: 'Your name as you want it shown' },
+    certBtn: { ar: 'اعمل الشهادة', en: 'Make the certificate' },
+    certDownload: { ar: 'نزّل الشهادة', en: 'Download certificate' },
+    certNeedName: { ar: 'اكتب اسمك الأول.', en: 'Type your name first.' },
+    certTitleOnCard: { ar: 'شهادة إتمام', en: 'Certificate of completion' },
+    certLine: { ar: 'أكمل مسار تعليم الأمان — ٦ مراحل', en: 'Completed the Security Learning Path, all 6 stages' },
+    certAwarded: { ar: 'بتاريخ', en: 'Awarded on' },
+    catBasics: { ar: 'أساسيات', en: 'Basics' },
+    catAccounts: { ar: 'حسابات', en: 'Accounts' },
+    catNet: { ar: 'شبكات', en: 'Networks' },
+    catAttacks: { ar: 'هجمات', en: 'Attacks' },
+    catProtect: { ar: 'حماية', en: 'Protection' },
+    navQuiz: { ar: 'الاختبارات', en: 'Quizzes' },
+    navGloss: { ar: 'القاموس', en: 'Glossary' },
+    navCert: { ar: 'الشهادة', en: 'Certificate' }
+  };
+  function t(k, rep) {
+    var s = (L[k] && (L[k][lang] || L[k].ar)) || '';
+    if (rep) Object.keys(rep).forEach(function (r) { s = s.replace('{' + r + '}', rep[r]); });
+    return s;
+  }
+  function catLabel(c) { return t('cat' + c.charAt(0).toUpperCase() + c.slice(1)); }
+
+  /* ===== حفظ نتائج الاختبارات ===== */
+  function readScores() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(QUIZ_KEY) || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch (e) { return {}; }
+  }
+  function saveScore(id, n) {
+    var s = readScores(); s[id] = Math.max(s[id] || 0, n);
+    try { localStorage.setItem(QUIZ_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function markDone(id) {
+    var done = readDone();
+    if (done.indexOf(id) < 0) { done.push(id); saveDone(done); }
+  }
+
+  /* ===== بناء الاختبارات ===== */
+  var quizState = {};
+  STAGES.forEach(function (id) {
+    quizState[id] = { answers: {}, submitted: false, score: 0 };
+  });
+
+  function buildQuizzes() {
+    STAGES.forEach(function (id) {
+      var stage = document.getElementById(id);
+      if (!stage || !QUIZ[id]) return;
+      var box = document.createElement('div');
+      box.className = 'quiz';
+      box.id = 'quiz-' + id;
+      box.innerHTML = '<div class="quiz-head"><h3 class="quiz-title"></h3><span class="quiz-badge"></span></div>' +
+        '<p class="quiz-intro"></p>' +
+        '<div class="quiz-body"></div>' +
+        '<div class="quiz-actions"><button type="button" class="quiz-submit"></button></div>' +
+        '<div class="quiz-result" role="status"></div>';
+      stage.appendChild(box);
+      box.querySelector('.quiz-submit').addEventListener('click', function () { gradeQuiz(id); });
+    });
+  }
+
+  function renderQuizzes() {
+    STAGES.forEach(function (id) {
+      var box = document.getElementById('quiz-' + id);
+      if (!box) return;
+      var qs = QUIZ[id] || [];
+      var st = quizState[id];
+      var passed = readDone().indexOf(id) >= 0;
+      box.querySelector('.quiz-title').textContent = t('quizTitle');
+      box.querySelector('.quiz-intro').textContent = t('quizIntro');
+      var badge = box.querySelector('.quiz-badge');
+      badge.textContent = passed ? t('quizDone') : t('quizTodo');
+      badge.className = 'quiz-badge' + (passed ? ' ok' : '');
+      var body = box.querySelector('.quiz-body');
+      body.innerHTML = '';
+      qs.forEach(function (q, qi) {
+        var wrap = document.createElement('div');
+        wrap.className = 'q';
+        var h = document.createElement('p');
+        h.className = 'q-text';
+        h.textContent = digits(qi + 1) + '. ' + q.q[lang];
+        wrap.appendChild(h);
+        var opts = document.createElement('div');
+        opts.className = 'q-opts';
+        q.o.forEach(function (o, oi) {
+          var lab = document.createElement('label');
+          lab.className = 'q-opt';
+          var input = document.createElement('input');
+          input.type = 'radio';
+          input.name = id + '-q' + qi;
+          input.value = oi;
+          input.checked = st.answers[qi] === oi;
+          input.addEventListener('change', function () { st.answers[qi] = oi; });
+          var span = document.createElement('span');
+          span.textContent = o[lang];
+          lab.appendChild(input);
+          lab.appendChild(span);
+          opts.appendChild(lab);
+        });
+        wrap.appendChild(opts);
+        body.appendChild(wrap);
+      });
+      var sub = box.querySelector('.quiz-submit');
+      sub.textContent = t('quizSubmit');
+      sub.hidden = passed;
+      box.querySelector('.quiz-result').textContent = '';
+      box.classList.toggle('passed', passed);
+    });
+  }
+
+  function gradeQuiz(id) {
+    var qs = QUIZ[id] || [];
+    var st = quizState[id];
+    var answered = Object.keys(st.answers).length;
+    var res = document.getElementById('quiz-' + id).querySelector('.quiz-result');
+    if (answered < qs.length) { res.className = 'quiz-result warn'; res.textContent = t('pickFirst'); return; }
+    var score = 0;
+    var wrong = [];
+    qs.forEach(function (q, qi) {
+      if (st.answers[qi] === q.c) score++;
+      else wrong.push(qi);
+    });
+    st.score = score;
+    st.submitted = true;
+    saveScore(id, score);
+    var box = document.getElementById('quiz-' + id);
+    if (score >= 4) {
+      markDone(id);
+      res.className = 'quiz-result ok';
+      res.textContent = t('quizPass');
+      box.classList.add('passed');
+      box.querySelector('.quiz-submit').hidden = true;
+      var bd = box.querySelector('.quiz-badge');
+      bd.textContent = t('quizDone'); bd.className = 'quiz-badge ok';
+      refreshAll();
+    } else {
+      res.className = 'quiz-result bad';
+      var html = '<p>' + t('quizFail', { n: digits(score) }) + '</p><ul class="wrong">';
+      wrong.forEach(function (qi) {
+        var q = qs[qi];
+        html += '<li><b>' + digits(qi + 1) + '. </b>' + t('correct') + ' <i>' + q.o[q.c][lang] + '</i>';
+        if (st.answers[qi] != null) html += ' — ' + t('yourAnswer') + ' ' + q.o[st.answers[qi]][lang];
+        html += '</li>';
+      });
+      html += '</ul><button type="button" class="quiz-retry">' + t('quizRetry') + '</button>';
+      res.innerHTML = html;
+      res.querySelector('.quiz-retry').addEventListener('click', function () {
+        st.answers = {}; st.submitted = false;
+        renderQuizzes();
+        document.getElementById('quiz-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }
+
+  /* ===== القفل ===== */
+  function applyLocks() {
+    var done = readDone();
+    STAGES.forEach(function (id, i) {
+      var stage = document.getElementById(id);
+      if (!stage) return;
+      var locked = i > 0 && done.indexOf(STAGES[i - 1]) < 0;
+      stage.classList.toggle('locked', locked);
+      var note = stage.querySelector('.stage-lock');
+      if (locked) {
+        if (!note) {
+          note = document.createElement('div');
+          note.className = 'stage-lock';
+          var cols = stage.querySelector('.cols');
+          if (cols) stage.insertBefore(note, cols); else stage.appendChild(note);
+        }
+        note.innerHTML = '<span>' + t('locked') + '</span><button type="button" class="lock-go">' + t('goPrev') + '</button>';
+        var go = note.querySelector('.lock-go');
+        if (go && !go.dataset.bound) {
+          go.dataset.bound = '1';
+          go.addEventListener('click', function () {
+            var prev = document.getElementById('quiz-' + STAGES[i - 1]);
+            if (prev) prev.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
+      } else if (note) { note.remove(); }
+      var quiz = document.getElementById('quiz-' + id);
+      if (quiz) quiz.classList.toggle('quiz-locked', locked);
+    });
+  }
+
+  /* ===== الشهادة ===== */
+  function certStageText() {
+    var n = readDone().length;
+    return n >= 6 ? t('certReady') : t('certLock', { n: digits(n), m: digits(6 - n) });
+  }
+  function refreshCert() {
+    var lock = document.getElementById('certLock');
+    if (lock) lock.textContent = certStageText();
+    var btn = document.getElementById('certBtn');
+    var name = document.getElementById('certName');
+    var ready = readDone().length >= 6;
+    if (btn) btn.disabled = !ready;
+    if (name) name.disabled = !ready;
+  }
+  function drawCert(name) {
+    var cv = document.getElementById('certCanvas');
+    if (!cv) return;
+    var g = cv.getContext('2d');
+    var W = cv.width, H = cv.height;
+    var bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#12030a'); bg.addColorStop(.5, '#0a0307'); bg.addColorStop(1, '#1a040c');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    var glow = g.createRadialGradient(W / 2, -120, 40, W / 2, -120, 720);
+    glow.addColorStop(0, 'rgba(255,43,77,.42)'); glow.addColorStop(1, 'rgba(255,43,77,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(255,43,77,.55)'; g.lineWidth = 3;
+    g.strokeRect(34, 34, W - 68, H - 68);
+    g.strokeStyle = 'rgba(255,107,131,.28)'; g.lineWidth = 1;
+    g.strokeRect(48, 48, W - 96, H - 96);
+    g.textAlign = 'center'; g.direction = 'rtl';
+    g.fillStyle = '#ff8fa1'; g.font = '600 30px Cairo, Tahoma, sans-serif';
+    g.fillText(lang === 'en' ? 'Mohab El Joker' : 'مهاب الجوكࢪ', W / 2, 132);
+    g.fillStyle = '#fff'; g.font = '700 54px Cairo, Tahoma, sans-serif';
+    g.fillText(t('certTitleOnCard'), W / 2, 226);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '400 24px Cairo, Tahoma, sans-serif';
+    g.fillText(t('certLine'), W / 2, 288);
+    g.fillStyle = '#ffe3e8'; g.font = '700 76px Cairo, Tahoma, sans-serif';
+    g.fillText(name, W / 2, 430);
+    g.strokeStyle = 'rgba(255,43,77,.45)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(W / 2 - 300, 470); g.lineTo(W / 2 + 300, 470); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.72)'; g.font = '400 26px Cairo, Tahoma, sans-serif';
+    g.fillText(t('certAwarded') + ' ' + new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'ar-EG'), W / 2, 528);
+    var stagesAr = ['أساسيات الشبكة', 'لينكس والأوامر', 'أمن الويب', 'تدريب قانوني', 'تحمي نفسك', 'تقرير الضعف'];
+    var stagesEn = ['Networking', 'Linux', 'Web security', 'Legal practice', 'Protect yourself', 'Report'];
+    var names = lang === 'en' ? stagesEn : stagesAr;
+    g.font = '600 20px Cairo, Tahoma, sans-serif';
+    names.forEach(function (nm, i) {
+      var x = W / 2 + (2.5 - i) * 168;
+      g.fillStyle = 'rgba(53,224,138,.14)';
+      g.beginPath(); g.arc(x, 612, 44, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(53,224,138,.55)'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#a8f5c9';
+      g.fillText(digits(i + 1), x, 621);
+      g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '400 15px Cairo, Tahoma, sans-serif';
+      g.fillText(nm, x, 684);
+      g.font = '600 20px Cairo, Tahoma, sans-serif';
+    });
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.font = '400 18px Cairo, Tahoma, sans-serif';
+    g.fillText('mhab19742-web.github.io/mohab-tools-bot/learn', W / 2, H - 74);
+  }
+  function wireCert() {
+    var btn = document.getElementById('certBtn');
+    var input = document.getElementById('certName');
+    if (!btn || !input) return;
+    try { input.value = localStorage.getItem(CERT_KEY) || ''; } catch (e) {}
+    btn.addEventListener('click', function () {
+      var name = (input.value || '').trim();
+      if (!name) { say(t('certNeedName')); input.focus(); return; }
+      try { localStorage.setItem(CERT_KEY, name); } catch (e) {}
+      drawCert(name);
+      var wrap = document.getElementById('certWrap');
+      wrap.hidden = false;
+      var dl = document.getElementById('certDownload');
+      dl.href = document.getElementById('certCanvas').toDataURL('image/png');
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  /* ===== القاموس ===== */
+  var glossCat = 'all';
+  var glossQuery = '';
+  function renderGloss() {
+    var list = document.getElementById('glossList');
+    if (!list) return;
+    var cats = ['all', 'basics', 'accounts', 'net', 'attacks', 'protect'];
+    var chips = document.getElementById('glossCats');
+    chips.innerHTML = '';
+    cats.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (glossCat === c ? ' on' : '');
+      b.textContent = c === 'all' ? t('glossAll') : catLabel(c);
+      b.addEventListener('click', function () { glossCat = c; renderGloss(); });
+      chips.appendChild(b);
+    });
+    var q = glossQuery.trim().toLowerCase();
+    var shown = GLO.filter(function (g) {
+      if (glossCat !== 'all' && g.cat !== glossCat) return false;
+      if (!q) return true;
+      return (g.t + ' ' + g.ar + ' ' + g.d.ar + ' ' + g.d.en).toLowerCase().indexOf(q) >= 0;
+    });
+    var head = document.getElementById('glossTitle');
+    if (head) head.textContent = t('glossTitle');
+    var lead = document.getElementById('glossLead');
+    if (lead) lead.textContent = t('glossLead');
+    var si = document.getElementById('glossSearch');
+    if (si) si.placeholder = t('glossSearchPh');
+    document.getElementById('glossCount').textContent = t('glossCount', { n: digits(shown.length) });
+    list.innerHTML = '';
+    if (!shown.length) {
+      var p = document.createElement('p');
+      p.className = 'gloss-empty';
+      p.textContent = t('glossNone');
+      list.appendChild(p);
+      return;
+    }
+    shown.forEach(function (g) {
+      var item = document.createElement('div');
+      item.className = 'gloss-item';
+      item.innerHTML = '<div class="gloss-top"><b class="gloss-en" dir="ltr"></b><span class="gloss-ar"></span><span class="gloss-cat"></span></div><p class="gloss-def"></p>';
+      item.querySelector('.gloss-en').textContent = g.t;
+      item.querySelector('.gloss-ar').textContent = g.ar;
+      item.querySelector('.gloss-cat').textContent = catLabel(g.cat);
+      item.querySelector('.gloss-def').textContent = g.d[lang] || g.d.ar;
+      list.appendChild(item);
+    });
+  }
+  function wireGloss() {
+    var si = document.getElementById('glossSearch');
+    if (!si) return;
+    si.addEventListener('input', function () { glossQuery = si.value || ''; renderGloss(); });
+  }
+
+  /* ===== التحديث الكامل ===== */
+  function refreshAll() {
+    paintProgress();
+    applyLocks();
+    refreshCert();
+  }
+  function renderDynamic() {
+    renderQuizzes();
+    renderGloss();
+    applyLocks();
+    refreshCert();
+    var navQ = document.getElementById('navQuiz');
+    if (navQ) navQ.textContent = t('navQuiz');
+    var navG = document.getElementById('navGloss');
+    if (navG) navG.textContent = t('navGloss');
+    var navC = document.getElementById('navCert');
+    if (navC) navC.textContent = t('navCert');
+  }
+
+  buildQuizzes();
+  wireCert();
+  wireGloss();
+  renderDynamic();
 
   /* ===== service worker ===== */
   if ('serviceWorker' in navigator) {
