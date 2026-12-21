@@ -101,6 +101,14 @@ const EN = {
 };
 
 (function () {
+  /* ===== إعدادات ===== */
+  const CHANNEL_URL = 'https://t.me/mohab_jokr';
+  const ROOM_URL = ''; /* لينك روم الواتساب — يتحط هنا لما يوصل، والزرار بيتغير لوحده */
+  const FINAL_KEY = 'learn-final';
+  const BIGCERT_KEY = 'learn-bigcert-name';
+  const BIGCERT_SAVED = 'learn-bigcert';
+  const VERIFY_PATH = './verify/';
+
   const AR = {};
   const nodes = Array.prototype.slice.call(document.querySelectorAll('[data-i18n]'));
   nodes.forEach(function (el) { AR[el.dataset.i18n] = el.textContent; });
@@ -282,7 +290,48 @@ const EN = {
     catProtect: { ar: 'حماية', en: 'Protection' },
     navQuiz: { ar: 'الاختبارات', en: 'Quizzes' },
     navGloss: { ar: 'القاموس', en: 'Glossary' },
-    navCert: { ar: 'الشهادة', en: 'Certificate' }
+    navCert: { ar: 'الشهادة', en: 'Certificate' },
+    navFinal: { ar: 'الاختبار النهائي', en: 'Final exam' },
+
+    restoreTitle: { ar: 'كود التقدم', en: 'Your progress code' },
+    restoreLead: { ar: 'تقدمك محفوظ في المتصفح بس. خد الكود ده واحفظه عندك، ولو فتحت الصفحة من جهاز تاني الصقه هنا وترجع تكمّل من نفس المكان.', en: 'Your progress lives in this browser only. Copy this code and keep it, then paste it on another device to carry on from the same place.' },
+    restoreSub: { ar: 'عندك كود قديم؟ الصقه في الخانة اللي تحت واسترجع تقدمك.', en: 'Have an older code? Paste it below to restore your progress.' },
+    restoreBtn: { ar: 'استرجع', en: 'Restore' },
+    restoreOk: { ar: 'اتسترجع ✓ كمّل من المكان اللي وقفت فيه.', en: 'Restored. Pick up where you left off.' },
+    restoreBad: { ar: 'الكود مش سليم. اتأكد إنك ناسخه كامل وجرب تاني.', en: 'That code is not valid. Make sure you copied all of it and try again.' },
+    restoreEmpty: { ar: 'لسه مفيش تقدم محفوظ. الكود بيظهر أول ما تخلص أول مرحلة.', en: 'No progress yet. The code appears once you finish the first stage.' },
+    codeCopied: { ar: 'الكود اتنسخ', en: 'Code copied' },
+    selectManual: { ar: 'حدد النص وانسخه بإيدك', en: 'Select the text and copy it yourself' },
+
+    scenarioTitle: { ar: 'سيناريو عملي', en: 'Practical scenario' },
+    scenarioWhy: { ar: 'ليه ده مهم:', en: 'Why this matters:' },
+    reviewTitle: { ar: 'بطاقات مراجعة قبل الاختبار', en: 'Review cards before the quiz' },
+    reviewHint: { ar: 'دوس على البطاقة تقلبها.', en: 'Tap a card to flip it.' },
+    joinChannel: { ar: 'انضم للقناة', en: 'Join the channel' },
+    joinRoom: { ar: 'انضم للروم', en: 'Join the room' },
+    joinRoomSoon: { ar: 'الروم — قريب', en: 'Room — soon' },
+
+    finalTitle: { ar: 'الاختبار النهائي الشامل', en: 'Final exam, all six stages' },
+    finalLead: { ar: '٢٠ سؤال من الست مراحل مع بعض. جاوب ١٦ صح عشان تفتح شهادة المسار الكاملة، ولو غلطت هيظهرلك الصح وليه صح وإجابتك وليه غلط.', en: '20 questions from all six stages together. Get 16 right to open the full path certificate; every wrong answer shows the right one with the reason.' },
+    finalIntro: { ar: '٢٠ سؤال، والنجاح ١٦. خد وقتك.', en: '20 questions, 16 to pass. Take your time.' },
+    finalLock: { ar: 'الاختبار بيتفتح بعد ما تخلص الست مراحل. كمّلت {n} من ٦ لحد دلوقتي.', en: 'The exam opens after all six stages are done. You have finished {n} of 6 so far.' },
+    finalReady: { ar: 'الست مراحل خلصت ✓ الاختبار مفتوح.', en: 'All six stages done. The exam is open.' },
+    finalPass: { ar: 'نجحت في الاختبار النهائي ✓ شهادة المسار الكاملة اتفتحت تحت.', en: 'You passed the final exam. The full path certificate is open below.' },
+    finalFail: { ar: 'جاوبت {n} من ٢٠، ومحتاج ١٦. شوف الغلط تحت وجرب تاني.', en: 'You scored {n} of 20 and need 16. See what went wrong below and try again.' },
+    finalDone: { ar: 'نجحت ✓', en: 'Passed' },
+    finalTodo: { ar: 'لسه ما نجحتش', en: 'Not passed yet' },
+
+    bigCertTitle: { ar: 'شهادة المسار الكاملة', en: 'Full path certificate' },
+    bigCertLead: { ar: 'نجحت في الاختبار النهائي. اكتب اسمك، وهنطلعلك شهادة كبيرة بتاريخ النهاردة ومعاها رابط تحقق تقدر تبعته لأي حد يتأكد منه.', en: 'You passed the final exam. Type your name for a large dated certificate with a verification link you can send to anyone.' },
+    bigCertBtn: { ar: 'اعمل الشهادة الكبيرة', en: 'Make the certificate' },
+    bigCertNeedName: { ar: 'اكتب اسمك الأول.', en: 'Type your name first.' },
+    bigCertOnCard: { ar: 'شهادة إتمام مسار تعليم الأمان', en: 'Security Learning Path — Certificate of Completion' },
+    bigCertLine: { ar: 'أكمل الست مراحل واجتاز الاختبار النهائي الشامل', en: 'Completed all six stages and passed the final exam' },
+    bigCertScore: { ar: 'النتيجة النهائية {n} من ٢٠', en: 'Final score {n} of 20' },
+    bigCertCodeLabel: { ar: 'كود التحقق', en: 'Verification code' },
+    bigVerifyOpen: { ar: 'افتح صفحة التحقق', en: 'Open the verification page' },
+    bigVerifyCopy: { ar: 'انسخ رابط التحقق', en: 'Copy the verification link' },
+    bigVerifyCopied: { ar: 'رابط التحقق اتنسخ', en: 'Verification link copied' }
   };
   function t(k, rep) {
     var s = (L[k] && (L[k][lang] || L[k].ar)) || '';
@@ -599,28 +648,548 @@ const EN = {
     si.addEventListener('input', function () { glossQuery = si.value || ''; renderGloss(); });
   }
 
+  /* ===== السيناريو العملي لكل مرحلة ===== */
+  function renderScenarios() {
+    var data = window.LEARN_SCENARIO || {};
+    STAGES.forEach(function (id) {
+      var stage = document.getElementById(id);
+      if (!stage || !data[id]) return;
+      var box = stage.querySelector('.scenario');
+      if (!box) {
+        box = document.createElement('div');
+        box.className = 'scenario';
+        var law = stage.querySelector('.law');
+        if (law) stage.insertBefore(box, law); else stage.appendChild(box);
+      }
+      box.innerHTML = '';
+      var head = document.createElement('div');
+      head.className = 'sc-head';
+      var tag = document.createElement('span');
+      tag.className = 'sc-tag';
+      tag.textContent = t('scenarioTitle');
+      var title = document.createElement('b');
+      title.className = 'sc-title';
+      title.textContent = data[id].t[lang] || data[id].t.ar;
+      head.appendChild(tag); head.appendChild(title);
+      box.appendChild(head);
+      var ol = document.createElement('ol');
+      ol.className = 'sc-steps';
+      data[id].steps.forEach(function (st) {
+        var li = document.createElement('li');
+        li.textContent = st[lang] || st.ar;
+        ol.appendChild(li);
+      });
+      box.appendChild(ol);
+      var why = document.createElement('p');
+      why.className = 'sc-why';
+      var wl = document.createElement('b');
+      wl.textContent = t('scenarioWhy');
+      why.appendChild(wl);
+      why.appendChild(document.createTextNode(' ' + (data[id].why[lang] || data[id].why.ar)));
+      box.appendChild(why);
+    });
+  }
+
+  /* ===== بطاقات المراجعة قبل الاختبار ===== */
+  function renderReview() {
+    var data = window.LEARN_REVIEW || {};
+    STAGES.forEach(function (id) {
+      var stage = document.getElementById(id);
+      if (!stage || !data[id]) return;
+      var box = stage.querySelector('.review');
+      if (!box) {
+        box = document.createElement('div');
+        box.className = 'review';
+        var quiz = document.getElementById('quiz-' + id);
+        if (quiz) stage.insertBefore(box, quiz); else stage.appendChild(box);
+      }
+      box.innerHTML = '';
+      var head = document.createElement('div');
+      head.className = 'rev-head';
+      var h = document.createElement('b');
+      h.className = 'rev-title';
+      h.textContent = t('reviewTitle');
+      var hint = document.createElement('span');
+      hint.className = 'rev-hint';
+      hint.textContent = t('reviewHint');
+      head.appendChild(h); head.appendChild(hint);
+      box.appendChild(head);
+      var grid = document.createElement('div');
+      grid.className = 'rev-grid';
+      data[id].forEach(function (c) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rev-card';
+        btn.setAttribute('aria-pressed', 'false');
+        var f = document.createElement('span');
+        f.className = 'rev-f';
+        f.textContent = c.f[lang] || c.f.ar;
+        var b = document.createElement('span');
+        b.className = 'rev-b';
+        b.textContent = c.b[lang] || c.b.ar;
+        btn.appendChild(f); btn.appendChild(b);
+        btn.addEventListener('click', function () {
+          var on = btn.classList.toggle('flip');
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        grid.appendChild(btn);
+      });
+      box.appendChild(grid);
+    });
+  }
+
+  /* ===== أزرار القناة والروم تحت كل مرحلة ===== */
+  function renderJoin() {
+    STAGES.forEach(function (id) {
+      var stage = document.getElementById(id);
+      if (!stage) return;
+      var row = stage.querySelector('.join');
+      if (!row) { row = document.createElement('div'); row.className = 'join'; stage.appendChild(row); }
+      row.innerHTML = '';
+      var ch = document.createElement('a');
+      ch.className = 'join-btn tg';
+      ch.href = CHANNEL_URL;
+      ch.target = '_blank';
+      ch.rel = 'noopener noreferrer';
+      ch.textContent = t('joinChannel');
+      row.appendChild(ch);
+      if (ROOM_URL) {
+        var rm = document.createElement('a');
+        rm.className = 'join-btn room';
+        rm.href = ROOM_URL;
+        rm.target = '_blank';
+        rm.rel = 'noopener noreferrer';
+        rm.textContent = t('joinRoom');
+        row.appendChild(rm);
+      } else {
+        var soon = document.createElement('span');
+        soon.className = 'join-btn room soon';
+        soon.setAttribute('aria-disabled', 'true');
+        soon.textContent = t('joinRoomSoon');
+        row.appendChild(soon);
+      }
+    });
+  }
+
+  /* ===== أكواد التقدم والشهادة ===== */
+  function b64urlFromBytes(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function bytesFromB64url(s) {
+    var b = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    var bin = atob(b);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function encodeCode(obj) {
+    var bytes = new TextEncoder().encode(JSON.stringify(obj));
+    var p = b64urlFromBytes(bytes);
+    return 'MJ1.' + p + '.' + checksum(p);
+  }
+  function decodeCode(text) {
+    var m = /^MJ1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/.exec((text || '').trim());
+    if (!m) return null;
+    var p = m[1];
+    if (checksum(p) !== m[2]) return null;
+    try { return JSON.parse(new TextDecoder().decode(bytesFromB64url(p))); } catch (e) { return null; }
+  }
+  function checksum(str) {
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+    return h.toString(36).slice(0, 5);
+  }
+  function shortId(code) {
+    var a = 0, b = 5381;
+    for (var i = 0; i < code.length; i++) {
+      a = ((a * 31) + code.charCodeAt(i)) >>> 0;
+      b = ((b * 33) ^ code.charCodeAt(i)) >>> 0;
+    }
+    var pad = function (h) { var s = h.toString(16).toUpperCase(); while (s.length < 4) s = '0' + s; return s.slice(-4); };
+    return pad(a) + '-' + pad(b);
+  }
+
+  function progressPayload() {
+    var f = readFinal();
+    var name = '';
+    try { name = localStorage.getItem(CERT_KEY) || ''; } catch (e) {}
+    var bigName = '';
+    try { bigName = localStorage.getItem(BIGCERT_KEY) || ''; } catch (e) {}
+    return { v: 1, k: 'p', d: readDone(), q: readScores(), f: f.passed ? 1 : 0, fs: f.score || 0, n: name, bn: bigName };
+  }
+  function refreshCode() {
+    var out = document.getElementById('codeOut');
+    if (!out) return;
+    var note = document.getElementById('codeNote');
+    if (!readDone().length) {
+      out.value = '';
+      if (note && !note.dataset.keep) note.textContent = t('restoreEmpty');
+      return;
+    }
+    out.value = encodeCode(progressPayload());
+    if (note && !note.dataset.keep) note.textContent = '';
+  }
+  function applyCode(text) {
+    var note = document.getElementById('codeNote');
+    var data = decodeCode(text);
+    if (!data || data.k !== 'p') {
+      if (note) { note.dataset.keep = '1'; note.className = 'restore-note bad'; note.textContent = t('restoreBad'); }
+      return;
+    }
+    var done = Array.isArray(data.d) ? data.d.filter(function (s) { return STAGES.indexOf(s) >= 0; }) : [];
+    saveDone(done);
+    try { localStorage.setItem(QUIZ_KEY, JSON.stringify(data.q && typeof data.q === 'object' ? data.q : {})); } catch (e) {}
+    try {
+      localStorage.setItem(FINAL_KEY, JSON.stringify({ passed: !!data.f, score: data.fs || 0 }));
+      if (data.n) localStorage.setItem(CERT_KEY, data.n);
+      if (data.bn) localStorage.setItem(BIGCERT_KEY, data.bn);
+    } catch (e) {}
+    STAGES.forEach(function (id) { quizState[id] = { answers: {}, submitted: false, score: 0 }; });
+    finalState = { answers: {}, submitted: false, score: 0 };
+    var nameInput = document.getElementById('certName');
+    if (nameInput && data.n) nameInput.value = data.n;
+    if (note) { note.dataset.keep = '1'; note.className = 'restore-note ok'; note.textContent = t('restoreOk'); }
+    renderDynamic();
+    say(t('restoreOk'));
+  }
+  function wireRestore() {
+    var copy = document.getElementById('codeCopy');
+    var out = document.getElementById('codeOut');
+    var apply = document.getElementById('codeApply');
+    var input = document.getElementById('codeIn');
+    if (copy && out) {
+      copy.addEventListener('click', function () {
+        if (!out.value) { say(t('restoreEmpty')); return; }
+        copyText(out.value, t('codeCopied'));
+      });
+    }
+    if (apply && input) {
+      apply.addEventListener('click', function () {
+        var v = (input.value || '').trim();
+        if (!v) { input.focus(); return; }
+        applyCode(v);
+      });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') apply.click(); });
+    }
+  }
+  function copyText(txt, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { say(okMsg); }, function () { say(t('selectManual')); });
+    } else { say(t('selectManual')); }
+  }
+
+  /* ===== الاختبار النهائي الشامل ===== */
+  var finalState = { answers: {}, submitted: false, score: 0 };
+  function readFinal() {
+    try {
+      var r = JSON.parse(localStorage.getItem(FINAL_KEY) || '{}');
+      return r && typeof r === 'object' ? r : {};
+    } catch (e) { return {}; }
+  }
+  function finalPassed() { return !!readFinal().passed; }
+  function saveFinal(o) { try { localStorage.setItem(FINAL_KEY, JSON.stringify(o)); } catch (e) {} }
+
+  function finalWrongHtml(qs, wrong) {
+    var html = '<ul class="wrong">';
+    wrong.forEach(function (qi) {
+      var q = qs[qi];
+      var ai = finalState.answers[qi];
+      html += '<li><p class="w-q">' + digits(qi + 1) + '. ' + q.q[lang] + '</p>';
+      if (ai != null) {
+        html += '<p class="w-line w-bad">✗ ' + t('yourPick') + ' <b>' + q.o[ai][lang] + '</b>';
+        if (q.x && q.x[ai]) html += '<br><span class="w-why">' + t('whyWrong') + ' ' + q.x[ai][lang] + '</span>';
+        html += '</p>';
+      }
+      html += '<p class="w-line w-ok">✓ ' + t('correct') + ' <b>' + q.o[q.c][lang] + '</b>';
+      if (q.e) html += '<br><span class="w-why">' + t('whyRight') + ' ' + q.e[lang] + '</span>';
+      html += '</p></li>';
+    });
+    return html + '</ul>';
+  }
+
+  function renderFinal() {
+    var box = document.getElementById('finalQuiz');
+    if (!box) return;
+    var qs = window.LEARN_FINAL || [];
+    var done = readDone().length >= STAGES.length;
+    var passed = finalPassed();
+    var lock = document.getElementById('finalLock');
+    if (lock) {
+      lock.textContent = done ? t('finalReady') : t('finalLock', { n: digits(readDone().length) });
+      lock.className = 'final-lock' + (done ? ' ok' : '');
+    }
+    box.querySelector('.quiz-title').textContent = t('finalTitle');
+    box.querySelector('.quiz-intro').textContent = t('finalIntro');
+    var badge = box.querySelector('.quiz-badge');
+    badge.textContent = passed ? t('finalDone') : t('finalTodo');
+    badge.className = 'quiz-badge' + (passed ? ' ok' : '');
+    var body = box.querySelector('.quiz-body');
+    body.innerHTML = '';
+    qs.forEach(function (q, qi) {
+      var wrap = document.createElement('div');
+      wrap.className = 'q';
+      var h = document.createElement('p');
+      h.className = 'q-text';
+      h.textContent = digits(qi + 1) + '. ' + q.q[lang];
+      wrap.appendChild(h);
+      var opts = document.createElement('div');
+      opts.className = 'q-opts';
+      q.o.forEach(function (o, oi) {
+        var lab = document.createElement('label');
+        lab.className = 'q-opt';
+        var input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'final-q' + qi;
+        input.value = oi;
+        input.checked = finalState.answers[qi] === oi;
+        input.addEventListener('change', function () { finalState.answers[qi] = oi; });
+        var span = document.createElement('span');
+        span.textContent = o[lang];
+        lab.appendChild(input); lab.appendChild(span); opts.appendChild(lab);
+      });
+      wrap.appendChild(opts);
+      body.appendChild(wrap);
+    });
+    var sub = box.querySelector('.quiz-submit');
+    sub.textContent = t('quizSubmit');
+    sub.hidden = passed || !done;
+    box.classList.toggle('passed', passed);
+    box.classList.toggle('quiz-locked', !done);
+    var res = box.querySelector('.quiz-result');
+    if (!(finalState.submitted && !passed)) { res.className = 'quiz-result'; res.innerHTML = ''; }
+    else {
+      var wrong = [];
+      qs.forEach(function (q, qi) { if (finalState.answers[qi] !== q.c) wrong.push(qi); });
+      res.className = 'quiz-result bad';
+      res.innerHTML = '<p>' + t('finalFail', { n: digits(finalState.score) }) + '</p>' +
+        '<button type="button" class="quiz-retry">' + t('quizRetry') + '</button>' + finalWrongHtml(qs, wrong);
+      res.querySelector('.quiz-retry').addEventListener('click', function () {
+        finalState.answers = {}; finalState.submitted = false;
+        renderFinal();
+        document.getElementById('final').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+    var big = document.getElementById('bigCert');
+    if (big) big.hidden = !passed;
+  }
+
+  function gradeFinal() {
+    var qs = window.LEARN_FINAL || [];
+    var box = document.getElementById('finalQuiz');
+    var res = box.querySelector('.quiz-result');
+    if (Object.keys(finalState.answers).length < qs.length) {
+      res.className = 'quiz-result warn';
+      res.textContent = t('pickFirst');
+      return;
+    }
+    var PASS = Math.ceil(qs.length * 0.8);
+    var score = 0, wrong = [];
+    qs.forEach(function (q, qi) {
+      if (finalState.answers[qi] === q.c) score++; else wrong.push(qi);
+    });
+    finalState.score = score;
+    finalState.submitted = true;
+    var prev = readFinal();
+    if (score >= PASS) {
+      saveFinal({ passed: true, score: Math.max(score, prev.score || 0) });
+      res.className = 'quiz-result ok';
+      res.textContent = t('finalPass');
+      box.classList.add('passed');
+      box.querySelector('.quiz-submit').hidden = true;
+      var bd = box.querySelector('.quiz-badge');
+      bd.textContent = t('finalDone'); bd.className = 'quiz-badge ok';
+      var big = document.getElementById('bigCert');
+      if (big) big.hidden = false;
+      refreshBigCert();
+      refreshCode();
+    } else {
+      saveFinal({ passed: !!prev.passed, score: prev.score || 0 });
+      res.className = 'quiz-result bad';
+      res.innerHTML = '<p>' + t('finalFail', { n: digits(score) }) + '</p>' +
+        '<button type="button" class="quiz-retry">' + t('quizRetry') + '</button>' + finalWrongHtml(qs, wrong);
+      res.querySelector('.quiz-retry').addEventListener('click', function () {
+        finalState.answers = {}; finalState.submitted = false;
+        renderFinal();
+        document.getElementById('final').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }
+
+  /* ===== الشهادة الكبيرة ===== */
+  function todayISO() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function prettyDate(iso) {
+    var parts = (iso || '').split('-');
+    if (parts.length !== 3) return iso || '';
+    return parts[2] + '/' + parts[1] + '/' + parts[0];
+  }
+  function readBigSaved() {
+    try {
+      var r = JSON.parse(localStorage.getItem(BIGCERT_SAVED) || 'null');
+      return r && r.c ? r : null;
+    } catch (e) { return null; }
+  }
+  function verifyUrl(code) {
+    return location.origin + location.pathname.replace(/index\.html$/, '') + 'verify/#c=' + code;
+  }
+  function drawBigCert(name, score, dateStr, code) {
+    var cv = document.getElementById('bigCanvas');
+    if (!cv) return;
+    var g = cv.getContext('2d');
+    var W = cv.width, H = cv.height;
+    var bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#16040c'); bg.addColorStop(.5, '#0a0307'); bg.addColorStop(1, '#1d0510');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    var glow = g.createRadialGradient(W / 2, -180, 60, W / 2, -180, 1000);
+    glow.addColorStop(0, 'rgba(255,43,77,.45)'); glow.addColorStop(1, 'rgba(255,43,77,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(255,43,77,.6)'; g.lineWidth = 4;
+    g.strokeRect(40, 40, W - 80, H - 80);
+    g.strokeStyle = 'rgba(255,107,131,.3)'; g.lineWidth = 1.5;
+    g.strokeRect(58, 58, W - 116, H - 116);
+    g.textAlign = 'center';
+    g.direction = 'rtl';
+    g.fillStyle = '#ff8fa1';
+    g.font = '600 34px Cairo, Tahoma, sans-serif';
+    g.fillText(lang === 'en' ? 'Mohab El Joker' : 'مهاب الجوكࢪ', W / 2, 146);
+    g.fillStyle = '#fff';
+    g.font = '700 60px Cairo, Tahoma, sans-serif';
+    g.fillText(t('bigCertOnCard'), W / 2, 236);
+    g.fillStyle = 'rgba(255,255,255,.6)';
+    g.font = '400 26px Cairo, Tahoma, sans-serif';
+    g.fillText(t('bigCertLine'), W / 2, 296);
+    g.fillStyle = '#ffe3e8';
+    var nSize = 96;
+    do { g.font = '700 ' + nSize + 'px Cairo, Tahoma, sans-serif'; nSize -= 4; }
+    while (g.measureText(name).width > W - 320 && nSize > 34);
+    g.fillText(name, W / 2, 424);
+    g.strokeStyle = 'rgba(255,43,77,.45)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(W / 2 - 380, 468); g.lineTo(W / 2 + 380, 468); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.8)';
+    g.font = '600 28px Cairo, Tahoma, sans-serif';
+    g.fillText(t('bigCertScore', { n: digits(score) }), W / 2, 524);
+    g.fillStyle = 'rgba(255,255,255,.65)';
+    g.font = '400 26px Cairo, Tahoma, sans-serif';
+    g.fillText(t('certAwarded') + ' ' + prettyDate(dateStr), W / 2, 574);
+    var stagesAr = ['أساسيات الشبكة', 'لينكس والأوامر', 'أمن الويب', 'تدريب قانوني', 'تحمي نفسك', 'تقرير الضعف'];
+    var stagesEn = ['Networking', 'Linux', 'Web security', 'Legal practice', 'Protect yourself', 'Report'];
+    var names = lang === 'en' ? stagesEn : stagesAr;
+    names.forEach(function (nm, i) {
+      var x = W / 2 + (2.5 - i) * 210;
+      g.fillStyle = 'rgba(53,224,138,.13)';
+      g.beginPath(); g.arc(x, 680, 50, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(53,224,138,.55)'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#a8f5c9';
+      g.font = '600 26px Cairo, Tahoma, sans-serif';
+      g.fillText(digits(i + 1), x, 690);
+      g.fillStyle = 'rgba(255,255,255,.62)';
+      g.font = '400 20px Cairo, Tahoma, sans-serif';
+      g.fillText(nm, x, 762);
+    });
+    g.fillStyle = 'rgba(255,255,255,.5)';
+    g.font = '400 22px Cairo, Tahoma, sans-serif';
+    g.fillText(t('bigCertCodeLabel') + ': ' + shortId(code), W / 2, 848);
+    g.fillStyle = 'rgba(255,255,255,.42)';
+    g.font = '400 20px Cairo, Tahoma, sans-serif';
+    g.direction = 'ltr';
+    g.fillText('mhab19742-web.github.io/mohab-tools-bot/learn/verify', W / 2, 892);
+    g.fillStyle = 'rgba(255,255,255,.3)';
+    g.font = '400 18px Cairo, Tahoma, sans-serif';
+    g.fillText('mohab-tools-bot/learn', W / 2, H - 78);
+    var wrap = document.getElementById('bigWrap');
+    if (wrap) wrap.hidden = false;
+    var dl = document.getElementById('bigDownload');
+    if (dl) dl.href = cv.toDataURL('image/png');
+    var open = document.getElementById('bigVerifyOpen');
+    if (open) open.href = verifyUrl(code);
+    var codeEl = document.getElementById('bigCode');
+    if (codeEl) codeEl.textContent = t('bigCertCodeLabel') + ': ' + shortId(code) + ' · ' + verifyUrl(code);
+  }
+  function refreshBigCert() {
+    var block = document.getElementById('bigCert');
+    if (!block) return;
+    var passed = finalPassed();
+    block.hidden = !passed;
+    var btn = document.getElementById('bigBtn');
+    if (btn) btn.textContent = t('bigCertBtn');
+    var open = document.getElementById('bigVerifyOpen');
+    if (open) open.textContent = t('bigVerifyOpen');
+    var cp = document.getElementById('bigCopy');
+    if (cp) cp.textContent = t('bigVerifyCopy');
+    var nameInput = document.getElementById('bigName');
+    if (nameInput && !nameInput.value) {
+      try { nameInput.value = localStorage.getItem(BIGCERT_KEY) || ''; } catch (e) {}
+    }
+    var saved = readBigSaved();
+    if (saved && passed) drawBigCert(saved.n, saved.s, saved.d, saved.c);
+  }
+  function wireBigCert() {
+    var btn = document.getElementById('bigBtn');
+    var input = document.getElementById('bigName');
+    if (!btn || !input) return;
+    btn.addEventListener('click', function () {
+      var name = (input.value || '').trim();
+      if (!name) { say(t('bigCertNeedName')); input.focus(); return; }
+      try { localStorage.setItem(BIGCERT_KEY, name); } catch (e) {}
+      var f = readFinal();
+      var payload = { v: 1, k: 'cert', n: name, d: todayISO(), s: f.score || 0, t: (window.LEARN_FINAL || []).length };
+      var code = encodeCode(payload);
+      try { localStorage.setItem(BIGCERT_SAVED, JSON.stringify({ n: name, s: payload.s, d: payload.d, c: code })); } catch (e) {}
+      drawBigCert(name, payload.s, payload.d, code);
+      document.getElementById('bigWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      refreshCode();
+    });
+    var cp = document.getElementById('bigCopy');
+    if (cp) {
+      cp.addEventListener('click', function () {
+        var saved = readBigSaved();
+        if (!saved) { say(t('bigCertNeedName')); return; }
+        copyText(verifyUrl(saved.c), t('bigVerifyCopied'));
+      });
+    }
+  }
+
   /* ===== التحديث الكامل ===== */
   function refreshAll() {
     paintProgress();
     applyLocks();
     refreshCert();
+    refreshCode();
   }
   function renderDynamic() {
+    renderScenarios();
+    renderReview();
     renderQuizzes();
+    renderFinal();
+    renderJoin();
     renderGloss();
     applyLocks();
     refreshCert();
+    refreshBigCert();
+    refreshCode();
     var navQ = document.getElementById('navQuiz');
     if (navQ) navQ.textContent = t('navQuiz');
     var navG = document.getElementById('navGloss');
     if (navG) navG.textContent = t('navGloss');
     var navC = document.getElementById('navCert');
     if (navC) navC.textContent = t('navCert');
+    var navF = document.getElementById('navFinal');
+    if (navF) navF.textContent = t('navFinal');
   }
 
   buildQuizzes();
   wireCert();
   wireGloss();
+  wireRestore();
+  wireBigCert();
+  var finalSubmit = document.querySelector('#finalQuiz .quiz-submit');
+  if (finalSubmit) finalSubmit.addEventListener('click', gradeFinal);
   renderDynamic();
 
   /* ===== service worker ===== */

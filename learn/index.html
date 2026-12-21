@@ -26,7 +26,7 @@
 <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="./icons/icon-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="./styles.css?v=9">
+<link rel="stylesheet" href="./styles.css?v=10">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow"></div><div class="bg-scan"></div></div>
@@ -69,7 +69,23 @@
       <a class="hero-chip" href="#quiz-s1" id="navQuiz">الاختبارات</a>
       <a class="hero-chip" href="#gloss" id="navGloss">القاموس</a>
       <a class="hero-chip" href="#cert" id="navCert">الشهادة</a>
+      <a class="hero-chip" href="#final" id="navFinal">الاختبار النهائي</a>
     </div>
+  </section>
+
+  <section class="card restore" id="restore">
+    <h2 class="card-title" data-i18n="restoreTitle">كود التقدم</h2>
+    <p class="restore-lead" data-i18n="restoreLead">تقدمك محفوظ في المتصفح بس. خد الكود ده واحفظه عندك، ولو فتحت الصفحة من جهاز تاني الصقه هنا وترجع تكمّل من نفس المكان.</p>
+    <div class="restore-row">
+      <input id="codeOut" class="code-input" type="text" readonly dir="ltr" aria-label="progress code">
+      <button id="codeCopy" class="copy" type="button" data-i18n="copyBtn">انسخ</button>
+    </div>
+    <p class="restore-sub" data-i18n="restoreSub">عندك كود قديم؟ الصقه في الخانة اللي تحت واسترجع تقدمك.</p>
+    <div class="restore-row">
+      <input id="codeIn" class="code-input" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="MJ1.xxxxxx.xxxxx" aria-label="restore code">
+      <button id="codeApply" class="cert-btn" type="button" data-i18n="restoreBtn">استرجع</button>
+    </div>
+    <p class="restore-note" id="codeNote" role="status"></p>
   </section>
 
   <section class="card rules">
@@ -369,6 +385,36 @@
       <a href="../check/" data-i18n="linkCheck">صندوق الأدوات check/ — فحص رقم وإيميل ودومين</a>
     </div>
   </section>
+  <section class="card final" id="final">
+    <h2 class="card-title" data-i18n="finalTitle">الاختبار النهائي الشامل</h2>
+    <p class="final-lead" data-i18n="finalLead">٢٠ سؤال من الست مراحل مع بعض. جاوب ١٦ صح عشان تفتح شهادة المسار الكاملة، ولو غلطت هيظهرلك الصح وليه صح وإجابتك وليه غلط.</p>
+    <p class="final-lock" id="finalLock"></p>
+    <div class="quiz final-quiz" id="finalQuiz">
+      <div class="quiz-head"><h3 class="quiz-title"></h3><span class="quiz-badge"></span></div>
+      <p class="quiz-intro"></p>
+      <div class="quiz-body"></div>
+      <div class="quiz-actions"><button type="button" class="quiz-submit"></button></div>
+      <div class="quiz-result" role="status"></div>
+    </div>
+    <div class="bigcert" id="bigCert" hidden>
+      <h3 class="bigcert-title" data-i18n="bigCertTitle">شهادة المسار الكاملة</h3>
+      <p class="bigcert-lead" data-i18n="bigCertLead">نجحت في الاختبار النهائي. اكتب اسمك، وهنطلعلك شهادة كبيرة بتاريخ النهاردة ومعاها رابط تحقق تقدر تبعته لأي حد يتأكد منه.</p>
+      <div class="cert-form">
+        <input id="bigName" class="cert-input" type="text" maxlength="40" autocomplete="off" placeholder="اسمك زي ما تحب يظهر">
+        <button id="bigBtn" class="cert-btn" type="button" data-i18n="bigCertBtn">اعمل الشهادة الكبيرة</button>
+      </div>
+      <div class="cert-wrap" id="bigWrap" hidden>
+        <canvas id="bigCanvas" width="1600" height="1120" aria-label="certificate"></canvas>
+        <a id="bigDownload" class="cert-dl" download="mohab-security-path-certificate.png" data-i18n="certDownload">نزّل الشهادة</a>
+        <div class="bigcert-links">
+          <a id="bigVerifyOpen" class="hero-chip" href="./verify/" target="_blank" rel="noopener" data-i18n="bigVerifyOpen">افتح صفحة التحقق</a>
+          <button id="bigCopy" class="copy" type="button" data-i18n="bigVerifyCopy">انسخ رابط التحقق</button>
+        </div>
+        <p class="bigcert-code" id="bigCode"></p>
+      </div>
+    </div>
+  </section>
+
   <section class="card gloss" id="gloss">
     <h2 class="card-title" id="glossTitle">قاموس المصطلحات الأمنية</h2>
     <p class="gloss-lead" id="glossLead">٣٠ مصطلح بالعربي والإنجليزي، كل واحد بشرح سطر واحد. دوّر أو فلتر بالفئة.</p>
@@ -409,6 +455,7 @@
 
 <script src="./quiz-data.js?v=2"></script>
 <script src="./glossary-data.js?v=1"></script>
-<script src="./app.js?v=6"></script>
+<script src="./extra-data.js?v=1"></script>
+<script src="./app.js?v=7"></script>
 </body>
 </html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07040a">
+<title>تحقق من الشهادة · مهاب الجوكࢪ</title>
+<meta name="description" content="صفحة التحقق من شهادة مسار تعليم الأمان: افتح الرابط اللي مع الشهادة وهتشوف اسم صاحبها وتاريخها ونتيجته.">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="../icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" sizes="180x180">
+<style>
+:root{
+  --bg:#07040a;--card:#12070d;--line:rgba(255,45,80,.18);--txt:#f4e7eb;--muted:#a98f97;--red-soft:#ff8fa1;--ok:#35e08a;--ok-soft:#a8f5c9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Cairo,Tahoma,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7;
+  padding:18px 14px 40px;max-width:620px;margin:0 auto}
+a{color:var(--ok-soft)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:rgba(255,43,77,.12);border:1px solid var(--line);
+  color:#ffd9df;font-weight:700;font-size:.8rem;letter-spacing:.5px}
+.brand b{font-size:.95rem}
+.brand span{display:block;font-size:.7rem;color:var(--muted);font-weight:400}
+.lang{background:rgba(255,43,77,.1);color:var(--red-soft);border:1px solid var(--line);border-radius:99px;padding:7px 12px;
+  font:inherit;font-size:.76rem;font-weight:700;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.state{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.badge{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:0 0 38px;font-size:1.1rem;font-weight:700}
+.badge.ok{background:rgba(53,224,138,.14);border:1px solid rgba(53,224,138,.45);color:var(--ok-soft)}
+.badge.bad{background:rgba(255,43,77,.14);border:1px solid rgba(255,45,80,.45);color:#ffb3c1}
+.state h1{margin:0;font-size:1.05rem;line-height:1.4}
+.state p{margin:2px 0 0;font-size:.76rem;color:var(--muted)}
+.rows{margin:14px 0 0;display:grid;gap:8px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,45,80,.14)}
+.row span{font-size:.72rem;color:var(--muted)}
+.row b{font-size:.86rem;color:#fff;text-align:end;word-break:break-word}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:.72rem;direction:ltr;color:var(--ok-soft)}
+.note{margin:14px 0 0;font-size:.72rem;color:#8f7a81;line-height:1.7}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;border-radius:12px;
+  text-decoration:none;font-size:.8rem;font-weight:700;border:1px solid var(--line);background:rgba(255,43,77,.1);color:var(--red-soft)}
+.btn.ok{background:rgba(53,224,138,.12);border-color:rgba(53,224,138,.35);color:#062b18}
+.foot{margin-top:16px;text-align:center;font-size:.68rem;color:#7f6a71;line-height:1.7}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">MJ</div>
+    <div><b id="brandName">مهاب الجوكࢪ</b><span id="brandSub">مسار تعليم الأمان</span></div>
+  </div>
+  <button id="langBtn" class="lang" type="button">EN</button>
+</header>
+
+<main class="card">
+  <div class="state">
+    <div id="badge" class="badge bad" aria-hidden="true">!</div>
+    <div><h1 id="title">بنفحص الشهادة...</h1><p id="sub"></p></div>
+  </div>
+  <div class="rows" id="rows"></div>
+  <p class="note" id="note"></p>
+  <div class="actions">
+    <a class="btn" id="backBtn" href="../">صفحة المسار</a>
+  </div>
+</main>
+
+<p class="foot" id="foot"></p>
+
+<script>
+(function () {
+  var T = {
+    ar: {
+      titleOk: 'شهادة سليمة ✓',
+      titleBad: 'الكود مش سليم',
+      titleNone: 'مفيش كود في الرابط',
+      subOk: 'الكود مطابق للبيانات المكتوبة تحت.',
+      subBad: 'الكود ناقص أو متغيّر. اتأكد إن الرابط اتنسخ كامل.',
+      subNone: 'افتح الرابط اللي جاي مع الشهادة، أو الصق الكود بعد #c= في آخر الرابط.',
+      name: 'الاسم', date: 'التاريخ', score: 'النتيجة', code: 'كود التحقق', status: 'الحالة',
+      statusOk: 'سليمة', statusBad: 'غير سليمة',
+      note: 'الصفحة بتفك الكود اللي في الشهادة وتتأكد إنه سليم ومطابق للبيانات. الكود مش توقيع رقمي موثّق بهوية، فهو بيثبت إن الشهادة طلعت من صفحة المسار بنفس البيانات دي.',
+      back: 'صفحة المسار', brandSub: 'مسار تعليم الأمان',
+      foot: 'الصفحة دي جزء من مسار تعليم الأمان باسم «مهاب الجوكࢪ».'
+    },
+    en: {
+      titleOk: 'Valid certificate',
+      titleBad: 'The code is not valid',
+      titleNone: 'No code in the link',
+      subOk: 'The code matches the details below.',
+      subBad: 'The code is incomplete or changed. Make sure the whole link was copied.',
+      subNone: 'Open the link that came with the certificate, or paste the code after #c= at the end of the URL.',
+      name: 'Name', date: 'Date', score: 'Score', code: 'Verification code', status: 'Status',
+      statusOk: 'Valid', statusBad: 'Not valid',
+      note: 'This page decodes the code inside the certificate and checks that it is intact and matches these details. The code is not an identity-bound digital signature: it shows the certificate came from the path page with this data.',
+      back: 'The path page', brandSub: 'Security learning path',
+      foot: 'This page is part of the Security Learning Path by Mohab El Joker.'
+    }
+  };
+  var lang = localStorage.getItem('learn-lang') === 'en' ? 'en' : 'ar';
+
+  function checksum(str) {
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+    return h.toString(36).slice(0, 5);
+  }
+  function shortId(code) {
+    var a = 0, b = 5381;
+    for (var i = 0; i < code.length; i++) {
+      a = ((a * 31) + code.charCodeAt(i)) >>> 0;
+      b = ((b * 33) ^ code.charCodeAt(i)) >>> 0;
+    }
+    var pad = function (h) { var s = h.toString(16).toUpperCase(); while (s.length < 4) s = '0' + s; return s.slice(-4); };
+    return pad(a) + '-' + pad(b);
+  }
+  function bytesFromB64url(s) {
+    var b = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    var bin = atob(b);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function decodeCode(text) {
+    var m = /^MJ1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/.exec((text || '').trim());
+    if (!m) return null;
+    var p = m[1];
+    if (checksum(p) !== m[2]) return null;
+    try { return JSON.parse(new TextDecoder().decode(bytesFromB64url(p))); } catch (e) { return null; }
+  }
+  function readCode() {
+    var raw = location.hash.replace(/^#/, '');
+    var q = location.search.replace(/^\?/, '');
+    var m = /(?:^|&)c=([^&]+)/.exec(raw) || /(?:^|&)c=([^&]+)/.exec(q);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+  function prettyDate(iso) {
+    var p = (iso || '').split('-');
+    if (p.length !== 3) return iso || '';
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+
+  function paint() {
+    var d = T[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+    document.getElementById('brandSub').textContent = d.brandSub;
+    document.getElementById('backBtn').textContent = d.back;
+    document.getElementById('foot').textContent = d.foot;
+    document.getElementById('langBtn').textContent = lang === 'en' ? 'ع' : 'EN';
+    document.getElementById('note').textContent = d.note;
+
+    var code = readCode();
+    var data = code ? decodeCode(code) : null;
+    var badge = document.getElementById('badge');
+    var rows = document.getElementById('rows');
+    rows.innerHTML = '';
+    if (!code) {
+      badge.className = 'badge bad'; badge.textContent = '!';
+      document.getElementById('title').textContent = d.titleNone;
+      document.getElementById('sub').textContent = d.subNone;
+      return;
+    }
+    if (!data || data.k !== 'cert') {
+      badge.className = 'badge bad'; badge.textContent = '✕';
+      document.getElementById('title').textContent = d.titleBad;
+      document.getElementById('sub').textContent = d.subBad;
+      addRow(rows, d.status, d.statusBad);
+      addRow(rows, d.code, shortId(code), true);
+      return;
+    }
+    badge.className = 'badge ok'; badge.textContent = '✓';
+    document.getElementById('title').textContent = d.titleOk;
+    document.getElementById('sub').textContent = d.subOk;
+    addRow(rows, d.name, data.n || '');
+    addRow(rows, d.date, prettyDate(data.d));
+    addRow(rows, d.score, data.s + ' / ' + (data.t || 20));
+    addRow(rows, d.code, shortId(code), true);
+  }
+  function addRow(box, label, value, mono) {
+    var r = document.createElement('div');
+    r.className = 'row';
+    var s = document.createElement('span');
+    s.textContent = label;
+    var b = document.createElement('b');
+    b.textContent = value;
+    if (mono) b.className = 'mono';
+    r.appendChild(s); r.appendChild(b);
+    box.appendChild(r);
+  }
+
+  document.getElementById('langBtn').addEventListener('click', function () {
+    lang = lang === 'en' ? 'ar' : 'en';
+    try { localStorage.setItem('learn-lang', lang); } catch (e) {}
+    paint();
+  });
+  window.addEventListener('hashchange', paint);
+  paint();
+})();
+</script>
+</body>
+</html>
