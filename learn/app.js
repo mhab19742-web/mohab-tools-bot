@@ -105,7 +105,6 @@ const EN = {
 (function () {
   /* ===== إعدادات ===== */
   const CHANNEL_URL = 'https://t.me/mohab_jokr';
-  const LINKS_PAGE = './links/';
   const FINAL_KEY = 'learn-final';
   const BIGCERT_KEY = 'learn-bigcert-name';
   const BIGCERT_SAVED = 'learn-bigcert';
@@ -310,7 +309,6 @@ const EN = {
     reviewTitle: { ar: 'بطاقات مراجعة قبل الاختبار', en: 'Review cards before the quiz' },
     reviewHint: { ar: 'دوس على البطاقة تقلبها.', en: 'Tap a card to flip it.' },
     joinChannel: { ar: 'انضم للقناة', en: 'Join the channel' },
-    joinAllLinks: { ar: 'كل اللينكات', en: 'All links' },
 
     finalTitle: { ar: 'الاختبار النهائي الشامل', en: 'Final exam, all six stages' },
     finalLead: { ar: '٢٠ سؤال من الست مراحل مع بعض. جاوب ١٦ صح عشان تفتح شهادة المسار الكاملة، ولو غلطت هيظهرلك الصح وليه صح وإجابتك وليه غلط.', en: '20 questions from all six stages together. Get 16 right to open the full path certificate; every wrong answer shows the right one with the reason.' },
@@ -754,11 +752,6 @@ const EN = {
       ch.rel = 'noopener noreferrer';
       ch.textContent = t('joinChannel');
       row.appendChild(ch);
-      var all = document.createElement('a');
-      all.className = 'join-btn more';
-      all.href = LINKS_PAGE;
-      all.textContent = t('joinAllLinks');
-      row.appendChild(all);
     });
   }
 

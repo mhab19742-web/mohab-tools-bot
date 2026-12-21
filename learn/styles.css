@@ -252,7 +252,6 @@ body[dir="rtl"] .toast.show{transform:translateX(50%) translateY(0)}
   font-size:.78rem;font-weight:700;text-decoration:none;border:1px solid var(--line);text-align:center}
 .join-btn.tg{background:rgba(53,224,138,.12);border-color:rgba(53,224,138,.35);color:#a8f5c9}
 .join-btn.room{background:rgba(255,43,77,.1);border-color:var(--line);color:var(--red-soft)}
-.join-btn.more{flex:0 1 auto;background:rgba(255,255,255,.04);border-color:var(--line);color:#e6cfd5}
 .join-btn.soon{opacity:.55;cursor:not-allowed}
 .join-btn:active{transform:scale(.98)}
 
