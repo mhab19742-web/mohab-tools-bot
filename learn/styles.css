@@ -67,15 +67,20 @@ main{max-width:620px;margin:0 auto;display:grid;gap:14px}
   box-shadow:0 0 16px rgba(255,43,77,.5);font-size:1rem}
 .stage-head h2{margin:0;font-size:1rem;line-height:1.4;color:#fff}
 .why{margin:4px 0 0;font-size:.8rem;color:var(--muted)}
-/* المرحلة ٥ — صورة القمر الأحمر والغراب خلف العنوان، مع تظليل غامق للنص */
-.stage-head.has-bg{position:relative;align-items:flex-end;min-height:290px;padding:0 16px 14px;overflow:hidden}
-.stage-head.has-bg .head-bg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 34%;z-index:0}
-.stage-head.has-bg .head-veil{position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(7,4,10,.74) 0%,rgba(10,3,8,.32) 24%,rgba(12,3,8,.6) 52%,rgba(11,3,8,.93) 76%,#0b0308 100%)}
-.stage-head.has-bg>.num,.stage-head.has-bg>div{position:relative;z-index:2}
-.stage-head.has-bg h2{text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 26px rgba(0,0,0,.8)}
-.stage-head.has-bg .why{color:#f2dbe1;text-shadow:0 1px 9px rgba(0,0,0,.95)}
-@media(min-width:520px){.stage-head.has-bg{min-height:320px}}
+/* المرحلة ٥ — صورة القمر الأحمر والغراب خلف القسم كله، مع تظليل غامق للنص */
+.stage.has-bg{position:relative}
+.stage.has-bg .stage-bg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.9;filter:saturate(1.55) brightness(.82);z-index:0}
+.stage.has-bg .stage-veil{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(20,2,8,.44) 0%,rgba(24,2,9,.72) 12%,rgba(26,2,10,.90) 30%,rgba(22,2,9,.94) 48%,rgba(18,2,8,.96) 66%,rgba(12,2,7,.98) 84%,#09020a 100%)}
+.stage.has-bg>.stage-head,.stage.has-bg>.cols,.stage.has-bg>.res,.stage.has-bg>.law,.stage.has-bg>.done,.stage.has-bg>.tpl{position:relative;z-index:2}
+.stage.has-bg .stage-head h2{text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.85)}
+.stage.has-bg .why{color:#fdf0f3;text-shadow:0 1px 10px rgba(0,0,0,.95)}
+.stage.has-bg .col h3{color:#ffa8b8;text-shadow:0 1px 9px rgba(0,0,0,.95)}
+.stage.has-bg .bullets li{color:#ede3e6;text-shadow:0 1px 8px rgba(0,0,0,.92)}
+.stage.has-bg .res-item{background:rgba(16,6,12,.76);border-color:rgba(255,45,80,.26);backdrop-filter:blur(5px)}
+.stage.has-bg .res-item.internal{background:rgba(8,26,18,.74);border-color:rgba(53,224,138,.34)}
+.stage.has-bg .law{background:rgba(26,5,12,.8)}
+.stage.has-bg .done{background:rgba(16,6,12,.72)}
 .cols{display:grid;gap:12px;padding:12px 16px 0}
 @media(min-width:520px){.cols{grid-template-columns:1fr 1fr}}
 .col h3{margin:0 0 6px;font-size:.82rem;color:var(--red-soft);letter-spacing:.2px}
