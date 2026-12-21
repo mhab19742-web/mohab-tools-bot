@@ -241,20 +241,23 @@ const EN = {
   const QUIZ_KEY = 'learn-quiz';
   const CERT_KEY = 'learn-cert-name';
   const L = {
-    quizTitle: { ar: 'اختبر نفسك — ٥ أسئلة', en: 'Test yourself: 5 questions' },
-    quizIntro: { ar: 'جاوب ٤ من ٥ صح عشان المرحلة تتحسب خلصت وتفتح اللي بعدها.', en: 'Get 4 of 5 right to complete this stage and unlock the next one.' },
+    quizTitle: { ar: 'اختبر نفسك — ١٠ أسئلة', en: 'Test yourself: 10 questions' },
+    quizIntro: { ar: 'جاوب ٨ من ١٠ صح عشان المرحلة تتحسب خلصت وتفتح اللي بعدها. ولو غلطت في سؤال، هيظهرلك الصح وليه صح وليه إجابتك غلط.', en: 'Get 8 of 10 right to complete this stage and unlock the next one. Every wrong answer shows the right one with the reason.' },
     quizSubmit: { ar: 'صحّح إجاباتي', en: 'Check my answers' },
     quizRetry: { ar: 'حاول تاني', en: 'Try again' },
     quizPass: { ar: 'نجحت ✓ المرحلة اتقفلت، واللي بعدها اتفتحت.', en: 'Passed. Stage complete and the next one unlocked.' },
-    quizFail: { ar: 'جاوبت {n} من ٥، ومحتاج ٤. شوف الغلط تحت وجرب تاني.', en: 'You scored {n} of 5 and need 4. Check what is wrong below and try again.' },
+    quizFail: { ar: 'جاوبت {n} من ١٠، ومحتاج ٨. شوف الغلط تحت وجرب تاني.', en: 'You scored {n} of 10 and need 8. See what went wrong below and try again.' },
     quizDone: { ar: 'خلصت المرحلة دي ✓', en: 'Stage complete' },
     quizTodo: { ar: 'لسه ما خلصتهاش', en: 'Not complete yet' },
     quizLocked: { ar: 'الاختبار بيتفتح بعد ما تخلص المرحلة اللي قبلها.', en: 'This quiz opens after you complete the previous stage.' },
     correct: { ar: 'الإجابة الصح:', en: 'Correct answer:' },
+    whyRight: { ar: 'ليه هي صح:', en: 'Why it is right:' },
+    whyWrong: { ar: 'ليه إجابتك غلط:', en: 'Why yours is wrong:' },
+    yourPick: { ar: 'إجابتك:', en: 'Your answer:' },
     yourAnswer: { ar: 'إجابتك:', en: 'Your answer:' },
     locked: { ar: 'المرحلة دي مقفولة لحد ما تخلص اللي قبلها.', en: 'This stage is locked until you complete the previous one.' },
     goPrev: { ar: 'روح لاختبار المرحلة اللي قبلها', en: 'Go to the previous stage quiz' },
-    pickFirst: { ar: 'جاوب الخمس أسئلة الأول.', en: 'Answer all five questions first.' },
+    pickFirst: { ar: 'جاوب العشرة أسئلة الأول.', en: 'Answer all ten questions first.' },
     glossTitle: { ar: 'قاموس المصطلحات الأمنية', en: 'Security terms glossary' },
     glossLead: { ar: '٣٠ مصطلح بالعربي والإنجليزي، كل واحد بشرح سطر واحد. دوّر أو فلتر بالفئة.', en: '30 terms in Arabic and English, one line each. Search or filter by category.' },
     glossSearchPh: { ar: 'دوّر على مصطلح...', en: 'Search a term...' },
@@ -382,6 +385,7 @@ const EN = {
     var answered = Object.keys(st.answers).length;
     var res = document.getElementById('quiz-' + id).querySelector('.quiz-result');
     if (answered < qs.length) { res.className = 'quiz-result warn'; res.textContent = t('pickFirst'); return; }
+    var PASS = Math.ceil(qs.length * 0.8);
     var score = 0;
     var wrong = [];
     qs.forEach(function (q, qi) {
@@ -392,7 +396,7 @@ const EN = {
     st.submitted = true;
     saveScore(id, score);
     var box = document.getElementById('quiz-' + id);
-    if (score >= 4) {
+    if (score >= PASS) {
       markDone(id);
       res.className = 'quiz-result ok';
       res.textContent = t('quizPass');
@@ -406,9 +410,16 @@ const EN = {
       var html = '<p>' + t('quizFail', { n: digits(score) }) + '</p><ul class="wrong">';
       wrong.forEach(function (qi) {
         var q = qs[qi];
-        html += '<li><b>' + digits(qi + 1) + '. </b>' + t('correct') + ' <i>' + q.o[q.c][lang] + '</i>';
-        if (st.answers[qi] != null) html += ' — ' + t('yourAnswer') + ' ' + q.o[st.answers[qi]][lang];
-        html += '</li>';
+        var ai = st.answers[qi];
+        html += '<li><p class="w-q">' + digits(qi + 1) + '. ' + q.q[lang] + '</p>';
+        if (ai != null) {
+          html += '<p class="w-line w-bad">✗ ' + t('yourPick') + ' <b>' + q.o[ai][lang] + '</b>';
+          if (q.x && q.x[ai]) html += '<br><span class="w-why">' + t('whyWrong') + ' ' + q.x[ai][lang] + '</span>';
+          html += '</p>';
+        }
+        html += '<p class="w-line w-ok">✓ ' + t('correct') + ' <b>' + q.o[q.c][lang] + '</b>';
+        if (q.e) html += '<br><span class="w-why">' + t('whyRight') + ' ' + q.e[lang] + '</span>';
+        html += '</p></li>';
       });
       html += '</ul><button type="button" class="quiz-retry">' + t('quizRetry') + '</button>';
       res.innerHTML = html;
