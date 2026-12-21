@@ -45,7 +45,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="مهاب جوكر">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body class="locked">
 
@@ -119,6 +119,7 @@
         <button class="tab" type="button" data-view="stories">الاختراقات</button>
         <button class="tab" type="button" data-view="attacks">الهجمات</button>
         <button class="tab" type="button" data-view="tools">أدوات</button>
+        <button class="tab" type="button" data-view="lab">مختبر</button>
         <button class="tab" type="button" data-view="train">تدريب</button>
         <button class="tab" type="button" data-view="quiz">كويز</button>
         <button class="tab" type="button" data-view="glossary">قاموس</button>
@@ -201,6 +202,13 @@
                     <li>ابدأ بـVirtualBox وجهاز وهمي، وجرّب فيه براحتك.</li>
                 </ul>
             </div>
+        </section>
+
+        <section class="view" id="view-lab" aria-labelledby="lab-title">
+            <p class="prompt" dir="ltr"><span class="p-user">mohab@joker</span><span class="p-sep">:</span><span class="p-path">~</span><span class="p-sep">$</span> <span class="p-cmd">./lab.sh --quick</span></p>
+            <h2 class="h2" id="lab-title">مختبر سريع</h2>
+            <p class="lead">تلات أدوات تشتغل في المتصفح على جهازك: عبارة مرور قوية تتفتكر، فاحص لينكات بيكشف الخدع، واختبار تصيّد من ٥ رسائل وهمية. كله محلي — مفيش أي بيانات بتطلع من الجهاز.</p>
+            <div id="lab-root"></div>
         </section>
 
         <section class="view" id="view-quiz" aria-labelledby="quiz-title">
@@ -422,8 +430,8 @@
     </div>
 </div>
 
-<script src="vendor/libphonenumber-max.min.js?v=33"></script>
-<script src="vendor/qrcode.min.js?v=33"></script>
-<script src="app.js?v=33"></script>
+<script src="vendor/libphonenumber-max.min.js?v=34"></script>
+<script src="vendor/qrcode.min.js?v=34"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>

@@ -8499,6 +8499,7 @@ const BOTTOM_NAV = [
 const MORE_VIEWS = [
     { view: 'attacks', label: 'أنواع الهجمات', sub: 'إزاي الهجوم بيحصل وإزاي تتصدى' },
     { view: 'tools', label: 'أدوات', sub: 'أدوات تعليمية تستخدمها على أجهزتك' },
+    { view: 'lab', label: 'مختبر سريع', sub: 'عبارة مرور، فاحص لينكات، اختبار تصيّد' },
     { view: 'train', label: 'منصات تدريب', sub: 'تدريب شرعي على منصات معروفة' },
     { view: 'glossary', label: 'القاموس', sub: 'مصطلحات بشرح سطرين' },
     { view: 'path', label: 'المسار', sub: 'خطة 6 شهور بمستويات وعلامات إنجاز' },
@@ -8863,6 +8864,570 @@ function initGuide() {
     renderGuide();
 }
 
+/* ==================== مختبر سريع: عبارة مرور + فاحص لينكات + اختبار تصيّد ==================== */
+
+/* ---------- عبارة المرور ---------- */
+// كلمات قصيرة سهلة الحفظ، من غير تشكيل، عشان العبارة تتكتب وتتقال بسهولة.
+const LAB_WORDS_AR = [
+    'قهوة', 'شمس', 'بحر', 'قمر', 'نجمة', 'كتاب', 'قلم', 'شباك', 'كرسي', 'طاولة',
+    'تليفون', 'شاي', 'ليمون', 'تفاح', 'موز', 'عنب', 'بطيخ', 'عسل', 'خبز', 'جبنة',
+    'طماطم', 'بطاطس', 'بصلة', 'ثوم', 'ملح', 'سكر', 'مية', 'نار', 'هوا', 'تراب',
+    'جبل', 'وادي', 'صحرا', 'مطر', 'سحاب', 'ريح', 'رمل', 'شجرة', 'وردة', 'نخلة',
+    'عصفور', 'قطة', 'كلب', 'حصان', 'سمكة', 'فراشة', 'نملة', 'نحلة', 'فيل', 'اسد',
+    'تعلب', 'غزال', 'دب', 'بطة', 'ديك', 'قرد', 'زرافة', 'بومة', 'صقر', 'حوت',
+    'قرش', 'سلحفاة', 'ضفدع', 'حصاة', 'قصر', 'بيت', 'مدرسة', 'مكتبة', 'ملعب', 'سوق',
+    'ميدان', 'شارع', 'كوبري', 'قطار', 'عربية', 'طيارة', 'مركب', 'دراجة', 'حقيبة', 'جزمة',
+    'قبعة', 'ساعة', 'مرايا', 'مفتاح', 'قفل', 'لمبة', 'شمعة', 'جنينة', 'غابة', 'جزيرة',
+    'شاطئ', 'مرسى', 'برج', 'سلم', 'شاكوش', 'ابرة', 'شريطة', 'رخام', 'فضة', 'نحاس',
+    'مخمل', 'رعد', 'برق', 'قوس', 'غروب', 'شروق', 'شتا', 'صيف', 'خريف', 'ربيع',
+    'بنفسجي', 'اصفر', 'مفتوح', 'سريع', 'هادي', 'طويل', 'قصير', 'دافي', 'بارد', 'حلو',
+    'مالح', 'ناعم', 'خشن', 'لامع', 'غامق', 'فاتح', 'جديد', 'قديم', 'قوي', 'بسيط'
+];
+
+const LAB_WORDS_EN = [
+    'apple', 'river', 'moon', 'star', 'book', 'pencil', 'window', 'chair', 'table', 'coffee',
+    'lemon', 'orange', 'grape', 'honey', 'bread', 'cheese', 'tomato', 'potato', 'onion', 'garlic',
+    'salt', 'sugar', 'water', 'fire', 'earth', 'mountain', 'valley', 'desert', 'rain', 'cloud',
+    'wind', 'sand', 'tree', 'rose', 'palm', 'bird', 'cat', 'dog', 'horse', 'fish',
+    'butterfly', 'ant', 'bee', 'elephant', 'lion', 'fox', 'deer', 'bear', 'duck', 'rooster',
+    'monkey', 'giraffe', 'owl', 'falcon', 'whale', 'shark', 'turtle', 'frog', 'stone', 'palace',
+    'house', 'school', 'library', 'stadium', 'market', 'square', 'street', 'bridge', 'train', 'car',
+    'plane', 'boat', 'bicycle', 'bag', 'shoe', 'hat', 'watch', 'mirror', 'key', 'lock',
+    'lamp', 'candle', 'garden', 'forest', 'island', 'beach', 'harbor', 'castle', 'tower', 'ladder',
+    'hammer', 'needle', 'ribbon', 'marble', 'silver', 'copper', 'velvet', 'thunder', 'rainbow', 'sunset',
+    'winter', 'summer', 'autumn', 'spring', 'purple', 'yellow', 'open', 'quick', 'quiet', 'long',
+    'short', 'warm', 'cold', 'sweet', 'salty', 'smooth', 'rough', 'bright', 'dark', 'light',
+    'new', 'old', 'strong', 'simple', 'clever', 'brave', 'calm', 'happy', 'sharp', 'steady'
+];
+
+const LAB_SYMBOLS = '!@#$%&*?+-=';
+
+let labLang = 'ar';
+let labCount = 4;
+let labPhrase = '';
+
+// رقم عشوائي آمن (crypto) بدل Math.random
+function labRand(max) {
+    const buf = new Uint32Array(1);
+    const limit = Math.floor(4294967296 / max) * max;
+    let value = 0;
+    do {
+        crypto.getRandomValues(buf);
+        value = buf[0];
+    } while (value >= limit);
+    return value % max;
+}
+
+function labPick(list) {
+    return list[labRand(list.length)];
+}
+
+function labMakePhrase() {
+    const words = labLang === 'ar' ? LAB_WORDS_AR : LAB_WORDS_EN;
+    const chosen = [];
+    const used = [];
+    while (chosen.length < labCount) {
+        const word = labPick(words);
+        if (used.indexOf(word) > -1) continue;
+        used.push(word);
+        chosen.push(word);
+    }
+    const number = String(10 + labRand(90));
+    const symbol = LAB_SYMBOLS[labRand(LAB_SYMBOLS.length)];
+    return chosen.join(' ') + ' ' + number + symbol;
+}
+
+function labPhraseEntropy() {
+    const words = labLang === 'ar' ? LAB_WORDS_AR.length : LAB_WORDS_EN.length;
+    const bits = Math.round(labCount * (Math.log(words) / Math.LN2) + Math.log(90) / Math.LN2 + Math.log(LAB_SYMBOLS.length) / Math.LN2);
+    return bits;
+}
+
+function labRenderPhrase() {
+    const out = $('#lab-phrase-out');
+    const meter = $('#lab-phrase-meter');
+    const bar = $('#lab-phrase-bar');
+    if (!out) return;
+    labPhrase = labMakePhrase();
+    const dir = labLang === 'ar' ? 'rtl' : 'ltr';
+    out.innerHTML = '<bdi dir="' + dir + '">' + esc(labPhrase) + '</bdi>';
+    const bits = labPhraseEntropy();
+    if (meter) {
+        meter.textContent = labCount + ' كلمات + رقم + رمز · ' + labPhrase.length + ' حرف · قوة تقديرية ≈ ' + bits + ' بت';
+    }
+    if (bar) {
+        const pct = Math.max(12, Math.min(100, Math.round((bits / 60) * 100)));
+        bar.style.width = pct + '%';
+    }
+}
+
+function labCopyPhrase(button) {
+    if (!labPhrase) return;
+    const done = () => {
+        const old = button.textContent;
+        button.textContent = 'اتنسخت ✓';
+        setTimeout(() => { button.textContent = old; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(labPhrase).then(done).catch(() => labCopyFallback(labPhrase, done));
+        return;
+    }
+    labCopyFallback(labPhrase, done);
+}
+
+function labCopyFallback(text, done) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    document.body.appendChild(area);
+    area.select();
+    try {
+        document.execCommand('copy');
+        done();
+    } catch (err) {
+        // لو النسخ مش متاح، بنحدد النص عشان المستخدم ينسخه بنفسه
+        const range = document.createRange();
+        range.selectNodeContents(area);
+        const sel = window.getSelection();
+        if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+    }
+    document.body.removeChild(area);
+}
+
+/* ---------- فاحص اللينكات ---------- */
+const LAB_MULTI_SUFFIX = [
+    'com.eg', 'net.eg', 'org.eg', 'gov.eg', 'edu.eg', 'co.uk', 'org.uk', 'ac.uk', 'gov.uk',
+    'co.za', 'com.sa', 'com.tr', 'com.br', 'co.in', 'com.au', 'co.jp', 'com.mx', 'com.ng',
+    'com.qa', 'com.kw', 'com.ae', 'com.de', 'com.fr'
+];
+
+// بندوّر على الدومين اللي بيتحاسب عليه فعلًا (اللي قبل الامتداد مباشرة)
+function labRegistrable(host) {
+    const labels = host.split('.').filter(Boolean);
+    if (labels.length <= 2) return host;
+    const last2 = labels.slice(-2).join('.');
+    const take = LAB_MULTI_SUFFIX.indexOf(last2) > -1 ? 3 : 2;
+    return labels.slice(-take).join('.');
+}
+
+// الأرقام والحروف اللي بتتشابه (0/O، 1/l/I، 3/e، 5/s، rn/m، vv/w)
+function labLookalike(label) {
+    const hits = [];
+    if (/[0-9]/.test(label) && /[a-z]/i.test(label)) {
+        const swapped = label.replace(/0/g, 'o').replace(/1/g, 'l').replace(/3/g, 'e').replace(/5/g, 's').replace(/4/g, 'a');
+        if (swapped !== label) hits.push('فيه أرقام وسط الحروف بتتشابه مع حروف (0/O، 1/l، 3/e، 5/s) — أسلوب تقليد شائع.');
+    }
+    if (label.indexOf('rn') > -1) hits.push('فيه «rn» وسط الاسم، ودي بتتشابه مع حرف m في الخطوط العادية.');
+    if (label.indexOf('vv') > -1) hits.push('فيه «vv» وسط الاسم، ودي بتتشابه مع حرف w.');
+    return hits;
+}
+
+function labLinkCheck() {
+    const input = $('#lab-link-in');
+    const out = $('#lab-link-out');
+    if (!input || !out) return;
+    let raw = input.value.trim();
+    if (!raw) {
+        out.innerHTML = '<p class="tr-empty">الصق لينك الأول.</p>';
+        return;
+    }
+    const hadScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw);
+    if (!hadScheme) raw = 'http://' + raw;
+    let url = null;
+    try {
+        url = new URL(raw);
+    } catch (err) {
+        out.innerHTML = '<p class="tr-bad">اللينك ده مش مفهوم أصلًا. راجعه أو انسخه تاني.</p>';
+        return;
+    }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+        out.innerHTML = '<p class="tr-bad">ده مش لينك ويب عادي (البروتوكول ' + esc(url.protocol) + '). متفتحوش من هنا.</p>';
+        return;
+    }
+
+    const host = url.hostname.toLowerCase().replace(/\.$/, '');
+    const labels = host.split('.').filter(Boolean);
+    const isIp = /^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host.charAt(0) === '[';
+    const registrable = isIp ? host : labRegistrable(host);
+    const subCount = isIp ? 0 : Math.max(0, labels.length - registrable.split('.').length);
+    const shownScheme = hadScheme ? url.protocol.replace(':', '') : 'https';
+    const flags = [];
+
+    if (hadScheme && url.protocol === 'http:') {
+        flags.push(['warn', 'الاتصال مش مشفّر (http مش https) — أي حد على نفس الشبكة يقدر يشوف اللي بتكتبه.']);
+    } else if (!hadScheme) {
+        flags.push(['ok', 'مكتوب من غير https:// — المتصفح هيفتحه على https غالبًا، بس اتأكد إن العنوان بادئ بـhttps.']);
+    } else {
+        flags.push(['ok', 'الاتصال مشفّر (https).']);
+    }
+
+    if (url.username || url.password || (url.href.split('/')[2] || '').indexOf('@') > -1) {
+        flags.push(['bad', 'فيه «@» جوه اللينك — المتصفح بيروح للدومين اللي بعد الـ@ (' + host + ') مش اللي قبله. ده أشهر أسلوب تخديع.']);
+    }
+
+    if (isIp) {
+        flags.push(['bad', 'العنوان هنا IP مش اسم دومين — المواقع الحقيقية نادرًا ما بتستخدم IP، والمحتالين بيهربوا من فلترة الأسماء.']);
+    }
+
+    if (url.port && url.port !== '80' && url.port !== '443') {
+        flags.push(['warn', 'فيه بورت غريب (:‎' + url.port + ') — المواقع العادية بتشتغل على 443 من غير ما تكتبه.']);
+    }
+
+    if (subCount >= 3) {
+        flags.push(['warn', 'دومينات فرعية كتير (' + subCount + ') — الأسماء الطويلة بتتستخدم عشان تخفي الدومين الحقيقي: ' + registrable + '.']);
+    }
+
+    if (host.indexOf('xn--') > -1) {
+        flags.push(['bad', 'الدومين فيه حروف مش لاتينية مشفّرة (punycode) — بيستخدمها اللي بيقلّدوا شكل حروف بحروف من لغات تانية.']);
+    } else if (/[^\x00-\x7F]/.test(host)) {
+        flags.push(['bad', 'الدومين فيه حروف غير إنجليزية — ممكن تكون حروف شبه الأصلية (مثال: а اللي شكلها a).']);
+    }
+
+    labels.forEach((label) => {
+        labLookalike(label).forEach((hit) => flags.push(['warn', 'الجزء «' + label + '»: ' + hit]));
+    });
+
+    const tld = labels[labels.length - 1];
+    if (RISKY_TLDS.indexOf(tld) > -1) {
+        flags.push(['warn', 'امتداد .' + tld + ' من الامتدادات اللي بيستخدمها المحتالين كتير — مش معناه احتيال، بس خد بالك.']);
+    }
+    if (SHORTENERS.indexOf(host) > -1) {
+        flags.push(['warn', 'ده لينك مختصر — الوجهة الحقيقية مخفية. اسأل اللي بعته أو افتحه من متصفح بيوريك العنوان النهائي.']);
+    }
+
+    const base = registrable;
+    // اسم البراند ممكن يتخبى بأرقام أو بحروف متشابهة (rnicrosoft، g00gle، paypa1)
+    const flat = (text) => text.replace(/0/g, 'o').replace(/1/g, 'l').replace(/3/g, 'e').replace(/5/g, 's').replace(/rn/g, 'm').replace(/vv/g, 'w');
+    BRANDS.forEach((brand) => {
+        if (base === brand) return;
+        if (base.indexOf(brand) > -1) {
+            flags.push(['bad', 'الدومين فيه اسم «' + brand + '» بس مش الموقع الرسمي — ده تقليد.']);
+            return;
+        }
+        if (editDistance(base, brand) === 1) {
+            flags.push(['bad', 'الدومين قريب جدًا من «' + brand + '» بحرف واحد — احتمال تقليد عالي.']);
+            return;
+        }
+        if (flat(base) === flat(brand)) {
+            flags.push(['bad', 'الدومين نفس اسم «' + brand + '» بس بحروف أو أرقام متشابهة (0/O، 1/l، rn/m) — تقليد واضح.']);
+            return;
+        }
+        const brandSld = brand.split('.')[0];
+        if (brandSld.length >= 4 && flat(base).indexOf(brandSld) > -1) {
+            flags.push(['bad', 'الدومين فيه اسم «' + brandSld + '» بحروف متشابهة — ده تقليد لموقع مش رسمي.']);
+        }
+    });
+    // اسم البراند محطوط في دومين فرعي عشان يبان في أول اللينك
+    if (!isIp && subCount > 0) {
+        const regLabels = registrable.split('.');
+        const subs = labels.slice(0, labels.length - regLabels.length);
+        subs.forEach((label) => {
+            BRANDS.forEach((brand) => {
+                const sld = brand.split('.')[0];
+                if (label === sld || flat(label).indexOf(sld) > -1) {
+                    flags.push(['bad', 'اسم «' + sld + '» موجود في دومين فرعي، والدومين الحقيقي هو «' + registrable + '» — الأسلوب ده بيخلي اللينك يبان رسمي وهو مش كده.']);
+                }
+            });
+        });
+    }
+
+    if (url.href.length > 110) {
+        flags.push(['warn', 'اللينك طويل جدًا (' + url.href.length + ' حرف) — الطول الزيادة بتتستخدم لتغطية الدومين الحقيقي.']);
+    }
+    if (/%[0-9a-f]{2}/i.test(url.pathname)) {
+        flags.push(['warn', 'فيه حروف مشفّرة (%xx) في المسار — بتتستخدم عشان تخفي الكلمات اللي الفلترة بتلقطها.']);
+    }
+    if ((host.match(/-/g) || []).length >= 3) {
+        flags.push(['warn', 'شرطات كتير في الدومين — أسماء الشركات الحقيقية نادرًا ما بتبقى كده.']);
+    }
+
+    const bad = flags.filter((f) => f[0] === 'bad').length;
+    const warn = flags.filter((f) => f[0] === 'warn').length;
+    let verdict;
+    if (bad > 0) {
+        verdict = ['bad', '⚠️ فيه ' + bad + ' علامة خطر واضحة. متكتبش بياناتك ولا تدخل باسورد على اللينك ده.'];
+    } else if (warn > 0) {
+        verdict = ['warn', 'فيه ' + warn + ' حاجة تستاهل الحذر. لو اللينك جه من حد مش متوقع، متفتحوش.'];
+    } else {
+        verdict = ['ok', 'مفيش علامات خطر معروفة في اللينك. ده مش ضمان — بص على الدومين بنفسك قبل أي بيانات.'];
+    }
+
+    const path = (url.pathname + url.search).slice(0, 60) || '/';
+    out.innerHTML =
+        '<div class="tr-card">' +
+            '<div class="lab-host">' +
+                '<b dir="ltr">' + esc(host) + '</b>' +
+                '<small>الدومين اللي المتصفح هيروح له</small>' +
+            '</div>' +
+            '<div class="lab-kv"><span>الاتصال</span><span dir="ltr">' + esc(shownScheme) + (url.port ? ':' + esc(url.port) : '') + '</span></div>' +
+            '<div class="lab-kv"><span>الدومين الحقيقي</span><span dir="ltr">' + esc(registrable) + '</span></div>' +
+            '<div class="lab-kv"><span>دومينات فرعية</span><span dir="ltr">' + subCount + '</span></div>' +
+            '<div class="lab-kv"><span>المسار</span><span dir="ltr">' + esc(path) + '</span></div>' +
+            '<ul class="lab-flags">' + flags.map((f) => (
+                '<li class="lab-' + f[0] + '">' + esc(f[1]) + '</li>'
+            )).join('') + '</ul>' +
+            '<p class="lab-verdict lab-' + verdict[0] + '">' + esc(verdict[1]) + '</p>' +
+        '</div>';
+}
+
+function labLinkSample(text) {
+    const input = $('#lab-link-in');
+    if (!input) return;
+    input.value = text;
+    labLinkCheck();
+}
+
+/* ---------- اختبار التصيّد: ٥ رسائل وهمية ---------- */
+const LAB_PHISH = [
+    {
+        kind: 'SMS', from: 'Shahn-Express', sub: '',
+        body: 'طرد باسمك وصل فرع التوزيع ومحتاج دفع رسوم تخزين 30 جنيه عشان يتحرك.',
+        link: 'shahn-express.track-eg.top/pay',
+        bad: true,
+        why: 'دومين غريب (.top) مش دومين شركة شحن، ومبلغ صغير عشان متفكرش كتير، ولينك دفع جوه رسالة مش من التطبيق الرسمي.'
+    },
+    {
+        kind: 'إيميل', from: 'no-reply@account.example', sub: 'تسجيل دخول جديد من جهاز Windows',
+        body: 'فيه تسجيل دخول جديد لحسابك من جهاز Windows. لو ده إنت، مفيش حاجة تعملها. لو مش إنت، افتح إعدادات الأمان في حسابك وغيّر الباسورد.',
+        link: '',
+        bad: false,
+        why: 'مفيش لينك جوه الرسالة ولا طلب بيانات. بيقولك تدخل على حسابك بنفسك من غير ما تدوس على أي لينك — ده السلوك الطبيعي.'
+    },
+    {
+        kind: 'واتساب', from: '+20 1x xxx xxxx', sub: '',
+        body: 'أنا ابن خالتك، ده رقمي الجديد. الموبايل القديم ضاع ومحتاج تحوّل 2000 جنيه على الرقم ده حالًا قبل ما البنك يقفل الحساب.',
+        link: '',
+        bad: true,
+        why: 'رقم مش محفوظ عندك + قصة رقم جديد + طلب فلوس مستعجل. أي حد بيطلب فلوس على رقم جديد لازم تتأكد بمكالمة على الرقم القديم.'
+    },
+    {
+        kind: 'إيميل', from: 'billing@stream-service.example', sub: 'اشتراكك هيتجدد يوم 20',
+        body: 'اشتراكك هيتجدد يوم 20 الشهر ده بمبلغ 99 جنيه. تقدر تلغي أو تغيّر الخطة من إعدادات حسابك في أي وقت.',
+        link: '',
+        bad: false,
+        why: 'إشعار تجديد عادي: مبلغ وميعاد واضحين، مفيش استعجال، ومفيش طلب بيانات أو لينك خارجي — بيدلك على إعدادات حسابك.'
+    },
+    {
+        kind: 'إيميل', from: 'hr@jobs-eg.online', sub: 'فرصة عمل — محتاجين أوراقك قبل المقابلة',
+        body: 'شوفنا السي في بتاعك وعجبنا. قبل المقابلة ابعتلنا صورة بطاقة الرقم القومي وصورة كشف حساب بنكي عشان نأكد بياناتك.',
+        link: '',
+        bad: true,
+        why: 'طلب أوراق حساسة قبل أي مقابلة، من إيميل على دومين مجاني الشكل (.online) ومن غير تفاصيل عن الوظيفة ولا موعد. التوظيف الحقيقي مش بيطلب كشف حساب في الأول.'
+    }
+];
+
+let labPhishIndex = 0;
+let labPhishScore = 0;
+let labPhishPick = null;
+let labPhishResults = [];
+
+function labPhishMessage(item) {
+    return '<div class="lab-msg">' +
+        '<div class="lab-msg-top">' +
+            '<span class="lab-msg-kind">' + esc(item.kind) + '</span>' +
+            '<span class="lab-msg-from" dir="ltr">' + esc(item.from) + '</span>' +
+        '</div>' +
+        (item.sub ? '<p class="lab-msg-sub">' + esc(item.sub) + '</p>' : '') +
+        '<p class="lab-msg-body">' + esc(item.body) + '</p>' +
+        (item.link ? '<p class="lab-msg-link" dir="ltr">' + esc(item.link) + '</p>' : '') +
+    '</div>';
+}
+
+function labRenderPhish() {
+    const box = $('#lab-phish-out');
+    if (!box) return;
+
+    if (labPhishIndex >= LAB_PHISH.length) {
+        const out = [];
+        const band = labPhishScore === 5 ? 'كامل العدد — عينك مفتوحة.'
+            : (labPhishScore >= 3 ? 'كويس، لسه فيه كام علامة تاخد بالك منها.'
+                : 'راجع العلامات تحت، وبعدين جرّب تاني.');
+        out.push('<p class="lab-score">نتيجتك: ' + labPhishScore + ' من ' + LAB_PHISH.length + '</p>');
+        out.push('<p class="lab-q">' + esc(band) + '</p>');
+        out.push('<ul class="lab-review">' + LAB_PHISH.map((item, i) => {
+            const pick = labPhishResults[i];
+            const right = pick === (item.bad ? 'bad' : 'ok');
+            return '<li class="' + (right ? 'was-right' : '') + '">' +
+                '<b>' + (i + 1) + '. ' + (item.bad ? 'مشبوهة' : 'سليمة') + ' — ' + (right ? 'إجابتك صح' : 'إجابتك غلط') + '</b>' +
+                esc(item.why) +
+            '</li>';
+        }).join('') + '</ul>');
+        out.push('<div class="lab-actions"><button class="btn btn-primary lab-btn" type="button" data-lab-phish="restart">جرّب تاني</button></div>');
+        box.innerHTML = out.join('');
+        return;
+    }
+
+    const item = LAB_PHISH[labPhishIndex];
+    const answered = labPhishPick !== null;
+    const correct = answered && ((labPhishPick === 'bad') === item.bad);
+    let tail = '';
+    if (!answered) {
+        tail = '<div class="lab-answers">' +
+            '<button class="btn btn-primary lab-btn" type="button" data-lab-phish="bad">مشبوهة</button>' +
+            '<button class="btn lab-btn" type="button" data-lab-phish="ok">سليمة</button>' +
+        '</div>';
+    } else {
+        tail = '<div class="lab-feedback ' + (correct ? 'right' : 'wrong') + '">' +
+            '<b>' + (correct ? '✓ صح' : '✗ غلط') + ' — الرسالة دي ' + (item.bad ? 'مشبوهة' : 'سليمة') + '</b>' +
+            esc(item.why) +
+        '</div>' +
+        '<div class="lab-actions"><button class="btn btn-primary lab-btn" type="button" data-lab-phish="next">' +
+            (labPhishIndex === LAB_PHISH.length - 1 ? 'شوف النتيجة' : 'التالي') +
+        '</button></div>';
+    }
+
+    box.innerHTML =
+        '<p class="lab-progress">رسالة ' + (labPhishIndex + 1) + ' من ' + LAB_PHISH.length + ' · نتيجتك: ' + labPhishScore + '</p>' +
+        labPhishMessage(item) +
+        '<p class="lab-q">الرسالة دي مشبوهة ولا سليمة؟</p>' +
+        tail;
+}
+
+function labPhishAnswer(pick) {
+    if (labPhishPick !== null) return;
+    labPhishPick = pick;
+    labPhishResults[labPhishIndex] = pick;
+    const item = LAB_PHISH[labPhishIndex];
+    if ((pick === 'bad') === item.bad) labPhishScore += 1;
+    labRenderPhish();
+}
+
+/* ---------- الماركب والتشغيل ---------- */
+function labHTML() {
+    const samples = [
+        ['https://mohab-tools-bot.github.io/hacker/', 'لينك نضيف'],
+        ['https://example-bank.com@login-check.top/verify', 'حيلة @'],
+        ['http://192.168.0.10:8080/admin', 'IP وبورت'],
+        ['https://login.secure.account.check.example-bank.xyz/pay', 'دومين فرعي كتير'],
+        ['https://rnicrosoft-login.example/signin', 'rn بدل m']
+    ];
+    return '' +
+    '<div class="lab-grid">' +
+
+        '<section class="lab-card" id="lab-phrase">' +
+            '<h3><svg class="lab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12 20 3"/><path d="M17 3h3v3"/><path d="M14 6h3v3"/></svg> مولّد عبارة مرور</h3>' +
+            '<p class="lab-sub">عبارة من 4-5 كلمات + رقم + رمز، عربي أو إنجليزي. سهلة تتفتكر، وطولها هو اللي بيصعّب تخمينها.</p>' +
+            '<div class="lab-seg" id="lab-lang">' +
+                '<button class="seg-btn is-on" type="button" data-lab-lang="ar">عربي</button>' +
+                '<button class="seg-btn" type="button" data-lab-lang="en">إنجليزي</button>' +
+            '</div>' +
+            '<div class="lab-seg" id="lab-count">' +
+                '<button class="seg-btn is-on" type="button" data-lab-count="4">4 كلمات</button>' +
+                '<button class="seg-btn" type="button" data-lab-count="5">5 كلمات</button>' +
+            '</div>' +
+            '<div class="lab-out" id="lab-phrase-out" aria-live="polite"></div>' +
+            '<div class="lab-bar"><i id="lab-phrase-bar"></i></div>' +
+            '<p class="lab-meter" id="lab-phrase-meter"></p>' +
+            '<div class="lab-actions">' +
+                '<button class="btn btn-primary lab-btn" type="button" id="lab-phrase-copy">انسخ العبارة</button>' +
+                '<button class="btn lab-btn" type="button" id="lab-phrase-new">واحدة تانية</button>' +
+            '</div>' +
+            '<p class="lab-note">عبارة طويلة زي دي أسهل في الحفظ من باسورد قصير معقّد: المخ بيفتكر كلمات ليها معنى، والمهاجم محتاج يجرّب ملايين الاحتمالات. التوليد بـcrypto.getRandomValues جوه المتصفح، ومفيش أي إرسال ولا تخزين.</p>' +
+        '</section>' +
+
+        '<section class="lab-card" id="lab-link">' +
+            '<h3><svg class="lab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"/></svg> فاحص لينكات</h3>' +
+            '<p class="lab-sub">الصق أي لينك، وهنعرض الدومين الحقيقي (hostname) والعلامات اللي بتخلي اللينك مخادع: حروف متشابهة، دومين فرعي كتير، @، IP، بورت غريب، أو امتداد مشبوه.</p>' +
+            '<div class="lab-row">' +
+                '<input class="lab-input" id="lab-link-in" type="url" placeholder="https://example.com/login" dir="ltr" autocomplete="off" spellcheck="false">' +
+                '<button class="btn btn-primary lab-btn" type="button" id="lab-link-go">افحص</button>' +
+            '</div>' +
+            '<div class="lab-chips">' + samples.map((s) => (
+                '<button class="lab-chip" type="button" data-lab-sample="' + esc(s[0]) + '">' + esc(s[1]) + '</button>'
+            )).join('') + '</div>' +
+            '<div id="lab-link-out"></div>' +
+            '<p class="lab-note">مفيش لينك بيتبعت لأي سيرفر: التحليل كله بالكود جوه الصفحة. جرّب أي لينك بتشك فيه قبل ما تدوس عليه.</p>' +
+        '</section>' +
+
+        '<section class="lab-card" id="lab-phish">' +
+            '<h3><svg class="lab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 21 20H3z"/><path d="M12 9.5v5"/><path d="M12 17.2v.1"/></svg> اختبار تصيّد — 5 رسائل</h3>' +
+            '<p class="lab-sub">5 رسائل وهمية من تصميمنا (مش من شركات حقيقية). اختار لكل واحدة: مشبوهة ولا سليمة، وفي الآخر تشوف نتيجتك وسبب كل واحدة.</p>' +
+            '<div id="lab-phish-out"></div>' +
+        '</section>' +
+
+    '</div>';
+}
+
+function initLab() {
+    const root = $('#lab-root');
+    if (!root) return;
+    root.innerHTML = labHTML();
+
+    root.addEventListener('click', (event) => {
+        const lang = event.target.closest('[data-lab-lang]');
+        if (lang) {
+            labLang = lang.dataset.labLang;
+            document.querySelectorAll('#lab-lang .seg-btn').forEach((b) => b.classList.toggle('is-on', b === lang));
+            labRenderPhrase();
+            return;
+        }
+        const count = event.target.closest('[data-lab-count]');
+        if (count) {
+            labCount = Number(count.dataset.labCount);
+            document.querySelectorAll('#lab-count .seg-btn').forEach((b) => b.classList.toggle('is-on', b === count));
+            labRenderPhrase();
+            return;
+        }
+        if (event.target.closest('#lab-phrase-new')) {
+            labRenderPhrase();
+            return;
+        }
+        const copyBtn = event.target.closest('#lab-phrase-copy');
+        if (copyBtn) {
+            labCopyPhrase(copyBtn);
+            return;
+        }
+        if (event.target.closest('#lab-link-go')) {
+            labLinkCheck();
+            return;
+        }
+        const sample = event.target.closest('[data-lab-sample]');
+        if (sample) {
+            labLinkSample(sample.dataset.labSample);
+            return;
+        }
+        const phish = event.target.closest('[data-lab-phish]');
+        if (phish) {
+            const action = phish.dataset.labPhish;
+            if (action === 'bad' || action === 'ok') {
+                labPhishAnswer(action);
+                return;
+            }
+            if (action === 'next') {
+                labPhishIndex += 1;
+                labPhishPick = null;
+                labRenderPhish();
+                return;
+            }
+            if (action === 'restart') {
+                labPhishIndex = 0;
+                labPhishScore = 0;
+                labPhishPick = null;
+                labPhishResults = [];
+                labRenderPhish();
+            }
+        }
+    });
+
+    const linkInput = $('#lab-link-in');
+    if (linkInput) {
+        linkInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                labLinkCheck();
+            }
+        });
+    }
+
+    labRenderPhrase();
+    labRenderPhish();
+}
+
 /* ---------------------- التشغيل ---------------------- */
 
 renderCounts();
@@ -8878,5 +9443,6 @@ initGlossary();
 renderPath();
 initTabs();
 initExtras();
+initLab();
 initLock();
 initServiceWorker();
