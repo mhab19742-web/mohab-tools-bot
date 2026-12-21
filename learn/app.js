@@ -487,7 +487,10 @@ const EN = {
     g.fillText(t('certTitleOnCard'), W / 2, 226);
     g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '400 24px Cairo, Tahoma, sans-serif';
     g.fillText(t('certLine'), W / 2, 288);
-    g.fillStyle = '#ffe3e8'; g.font = '700 76px Cairo, Tahoma, sans-serif';
+    g.fillStyle = '#ffe3e8';
+    var nSize = 76;
+    do { g.font = '700 ' + nSize + 'px Cairo, Tahoma, sans-serif'; nSize -= 4; }
+    while (g.measureText(name).width > W - 260 && nSize > 30);
     g.fillText(name, W / 2, 430);
     g.strokeStyle = 'rgba(255,43,77,.45)'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(W / 2 - 300, 470); g.lineTo(W / 2 + 300, 470); g.stroke();
@@ -504,12 +507,12 @@ const EN = {
       g.strokeStyle = 'rgba(53,224,138,.55)'; g.lineWidth = 2; g.stroke();
       g.fillStyle = '#a8f5c9';
       g.fillText(digits(i + 1), x, 621);
-      g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '400 15px Cairo, Tahoma, sans-serif';
+      g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '400 18px Cairo, Tahoma, sans-serif';
       g.fillText(nm, x, 684);
       g.font = '600 20px Cairo, Tahoma, sans-serif';
     });
     g.fillStyle = 'rgba(255,255,255,.4)'; g.font = '400 18px Cairo, Tahoma, sans-serif';
-    g.fillText('mhab19742-web.github.io/mohab-tools-bot/learn', W / 2, H - 74);
+    g.fillText('mhab19742-web.github.io/mohab-tools-bot/learn', W / 2, H - 58);
   }
   function wireCert() {
     var btn = document.getElementById('certBtn');
