@@ -407,7 +407,8 @@ const EN = {
       refreshAll();
     } else {
       res.className = 'quiz-result bad';
-      var html = '<p>' + t('quizFail', { n: digits(score) }) + '</p><ul class="wrong">';
+      var html = '<p>' + t('quizFail', { n: digits(score) }) + '</p>' +
+        '<button type="button" class="quiz-retry">' + t('quizRetry') + '</button><ul class="wrong">';
       wrong.forEach(function (qi) {
         var q = qs[qi];
         var ai = st.answers[qi];
@@ -421,7 +422,7 @@ const EN = {
         if (q.e) html += '<br><span class="w-why">' + t('whyRight') + ' ' + q.e[lang] + '</span>';
         html += '</p></li>';
       });
-      html += '</ul><button type="button" class="quiz-retry">' + t('quizRetry') + '</button>';
+      html += '</ul>';
       res.innerHTML = html;
       res.querySelector('.quiz-retry').addEventListener('click', function () {
         st.answers = {}; st.submitted = false;
