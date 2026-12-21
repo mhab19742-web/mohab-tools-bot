@@ -135,7 +135,10 @@ body[dir="rtl"] .cmd-note{direction:ltr}
 
 body.termux-embed{min-height:0;padding:0 0 18px;background:transparent}
 body.termux-embed .bg,body.termux-embed .top,body.termux-embed main>section:last-child,body.termux-embed .foot{display:none!important}
-body.termux-embed main{max-width:none;gap:12px}
+body.termux-embed main{width:100%;max-width:none;min-width:0;gap:12px}
+body.termux-embed main>*{width:100%;min-width:0}
+body.termux-embed .cmds{width:100%;min-width:0;grid-template-columns:1fr}
+body.termux-embed .cmd{min-width:0}
 body.termux-embed .toast{display:none}
 @media (min-width:520px){
   .hero-in{padding-top:210px}
