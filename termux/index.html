@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07040a">
+<title>أوامر تريمكس — ٤٠ أمر بالشرح · مهاب الجوكࢪ</title>
+<meta name="description" content="٤٠ أمر تريمكس (Termux) للمبتدئ بالعربي والإنجليزي: أساسيات، ملفات، شبكة، حزم، صلاحيات، وأدوات. كل أمر بشرحه وزرار نسخ، وفيديو شرح مدمج.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://mhab19742-web.github.io/mohab-tools-bot/termux/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مهاب الجوكࢪ">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="أوامر تريمكس — ٤٠ أمر بالشرح">
+<meta property="og:description" content="٤٠ أمر تريمكس مقسّمين ٦ أقسام، كل أمر بشرح عربي/إنجليزي وزرار نسخ، مع فيديو شرح.">
+<meta property="og:url" content="https://mhab19742-web.github.io/mohab-tools-bot/termux/">
+<meta property="og:image" content="https://mhab19742-web.github.io/mohab-tools-bot/termux/img/termux-head.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="أوامر تريمكس — ٤٠ أمر بالشرح">
+<meta name="twitter:description" content="٤٠ أمر تريمكس بشرح عربي وإنجليزي وزرار نسخ، مع فيديو شرح مدمج.">
+<meta name="twitter:image" content="https://mhab19742-web.github.io/mohab-tools-bot/termux/img/termux-head.webp">
+<link rel="icon" href="../learn/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../learn/icons/apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="./styles.css?v=1">
+</head>
+<body dir="rtl">
+<div class="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow"></div><div class="bg-scan"></div></div>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" role="img">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b5c"/><stop offset="1" stop-color="#8a0016"/></linearGradient></defs>
+        <rect x="9" y="3" width="46" height="58" rx="8" fill="#120408" stroke="url(#lg)" stroke-width="2.5"/>
+        <path d="M32 13l4.2 8.6 9.3 1.2-6.8 6.6 1.7 9.3L32 34.3 23.6 38.7l1.7-9.3-6.8-6.6 9.3-1.2z" fill="#ff2b4d" opacity=".9"/>
+        <text x="32" y="55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700" fill="#ffd9df">MJ</text>
+      </svg>
+    </div>
+    <div class="brand-txt">
+      <h1>مهاب الجوكࢪ</h1>
+      <p data-i18n="tagline">٤٠ أمر تريمكس بالشرح</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="shareBtn" class="lang share" type="button" data-i18n="share">شارك</button>
+    <button id="langBtn" class="lang" type="button" aria-label="تغيير اللغة">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <img src="./img/termux-head.webp" alt="" width="800" height="464" fetchpriority="high" decoding="async">
+    </div>
+    <span class="hero-veil" aria-hidden="true"></span>
+    <div class="hero-in">
+      <p class="kicker" data-i18n="kicker">صفحة الأدوات</p>
+      <h2 class="hero-title" data-i18n="title">أوامر تريمكس</h2>
+      <p class="hero-lead" data-i18n="lead">٤٠ أمر بيغطّي اللي المبتدئ محتاجه فعلًا: من أول تحديث الحزم لحد الشبكة والصلاحيات. كل أمر في كارت، وجنبه زرار نسخ.</p>
+      <div class="stats">
+        <div class="stat"><b>٤٠</b><span data-i18n="st1">أمر</span></div>
+        <div class="stat"><b>٦</b><span data-i18n="st2">أقسام</span></div>
+        <div class="stat"><b>✓</b><span data-i18n="st3">نسخ بضغطة</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title" data-i18n="videoTitle">فيديو الشرح</h2>
+    <div class="video-wrap">
+      <iframe id="ytFrame" src="https://www.youtube.com/embed/gegIN6BKHZk?rel=0&amp;modestbranding=1"
+        title="شرح تريمكس بالعربي" loading="lazy" allowfullscreen
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <p class="video-note"><span data-i18n="videoLead">شرح عربي لتثبيت تريمكس والأوامر الأساسية من أول مرة. الفيديو مش بتاعي — لو مش بيفتح عندك، اتفرّج عليه على يوتيوب.</span>
+      <a id="ytLink" href="https://www.youtube.com/watch?v=gegIN6BKHZk" target="_blank" rel="noopener noreferrer" data-i18n="videoLink">اتفرّج على يوتيوب</a>
+    </p>
+  </section>
+
+  <section class="card note-card">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.6 20h18.8L12 3z"/><path d="M12 9.5v5"/><path d="M12 17.2v.2"/></svg>
+    <p data-i18n="warn">الأوامر دي للجهاز بتاعك، أو جهاز مسموح لك تستخدمه. أي شبكة أو حساب مش بتاعك ومن غير إذن مكتوب = جريمة، مش اختبار.</p>
+  </section>
+
+  <div class="toolbar">
+    <div class="search">
+      <span aria-hidden="true">🔎</span>
+      <input id="q" type="search" placeholder="دوّر على أمر… (ملفات، شبكة، صلاحيات)" aria-label="بحث في الأوامر">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="الأقسام"></div>
+    <p class="count" id="cmdCount"></p>
+  </div>
+
+  <div id="cmds"></div>
+
+  <section class="card">
+    <h2 class="card-title" data-i18n="outroTitle">تكمل إمتى؟</h2>
+    <p data-i18n="outroText">دي أوامر الأساس. بعدها امشي على مسار الأمان عشان تعرف إنت بتعمل إيه وليه، وليه كل أمر مهم.</p>
+    <div class="outro-links">
+      <a href="../learn/" data-i18n="linkLearn">مسار تعليم الأمان — ١٠ مراحل</a>
+      <a href="../" data-i18n="linkHome">الصفحة الرئيسية — سايبر تولز</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-row">
+    <a href="../learn/">مسار الأمان</a>
+    <a href="../">الرئيسية</a>
+    <a href="https://t.me/mohab_jokr" target="_blank" rel="noopener noreferrer">تيليجرام</a>
+  </div>
+  <p data-i18n="foot">صفحة أوامر تريمكس · مهاب الجوكࢪ</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js?v=1" defer></script>
+</body>
+</html>
