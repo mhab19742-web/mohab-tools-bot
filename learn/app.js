@@ -101,6 +101,94 @@ const EN = {
   installBtn: 'Install page',
   indep: 'This page is independent, under the name Mohab El Joker, and has no relation to any company or platform mentioned above. All links go to well known learning sites, and the whole path is learning and defense: no attacking tools and no exploit code.'
 };
+Object.assign(EN, {
+  tagline: 'Security learning path · 10 stages from zero',
+  heroLead: 'Ten stages in order, from how a request travels from your browser to the server, to packet analysis, cryptography, permissions and responding to an incident. All free, and all practice is on devices you own or on dedicated training platforms.',
+  stN1: '10',
+  stN3: '30+',
+  navBadges: 'Badges',
+  navReview: 'Mistake review',
+  s7t: 'Packet analysis: what actually travels on the network',
+  s7why: 'Everything on a network travels as small packets. Once you see them, diagnosis stops being guesswork.',
+  s7l1: 'How TCP opens a connection: SYN, then SYN-ACK, then ACK, and how UDP just sends.',
+  s7l2: 'Ports and services: 22 for SSH, 53 for DNS, 80 for HTTP, 443 for HTTPS.',
+  s7l3: 'Capturing and filtering in Wireshark: ip.addr, tcp.port, dns and http.',
+  s7l4: 'The difference between a DNS lookup, the start of TCP and the start of TLS in real traffic.',
+  s7l5: 'What stays visible in encrypted traffic: addresses, the domain name and data sizes.',
+  s7d1: 'Install Wireshark and start a capture on your own network interface.',
+  s7d2: 'Open a site while capturing, then filter dns and read the lookups.',
+  s7d3: 'Filter tcp.port == 443 and walk the start of the connection step by step.',
+  s7d4: 'Save a small capture file and analyse it again a day later.',
+  s7r1: 'The official download, free on Windows, Linux and macOS.',
+  s7r2: 'Ready capture files to practise on without touching anyone else network.',
+  s7r3: 'The official user guide: filters and analysis step by step.',
+  s8t: 'The cryptography you use every day',
+  s8why: 'HTTPS, WhatsApp and passwords are all cryptography. Once you know the types, you can tell what protects you from what is marketing.',
+  s8l1: 'A hash is not encryption: one way only, used for passwords and file verification.',
+  s8l2: 'Symmetric encryption (AES): one key locks and unlocks, and it is fast.',
+  s8l3: 'Asymmetric encryption (RSA and ECDSA): a public and a private key, and much slower.',
+  s8l4: 'How TLS builds a session: the certificate, the domain check, and the session key exchange.',
+  s8l5: 'A digital signature proves origin and integrity, not that the key holder means well.',
+  s8d1: 'Run sha256sum on a file, change one byte, and watch the hash change.',
+  s8d2: 'Encrypt a file yourself with gpg or age, decrypt it, and compare.',
+  s8d3: 'Open any site certificate in the browser and read the CA and the expiry date.',
+  s8d4: 'Read the MDN TLS page and link it to what you saw in Wireshark in the previous stage.',
+  s8r1: 'TLS explained: the certificate, the session and common errors.',
+  s8r2: 'Free crypto challenges ordered from easy to hard.',
+  s8r3: 'The official GnuPG manual for encrypting files and messages.',
+  s9t: 'Identity and permissions',
+  s9why: 'Most breaches are not broken encryption, they are an account with too much permission or a stolen session.',
+  s9l1: 'The difference between authentication (who you are) and authorization (what you may do).',
+  s9l2: 'Sessions and cookies: HttpOnly, Secure and SameSite, and why XSS steals sessions.',
+  s9l3: 'OAuth and SSO: what exactly you hand the app, and how to read the scope before you agree.',
+  s9l4: 'Least privilege and RBAC: every account gets only what it needs.',
+  s9l5: 'Secret management: a key in code or on GitHub is a leaked key.',
+  s9d1: 'Open DevTools, read a site cookies, and look for HttpOnly and Secure.',
+  s9d2: 'Review the apps connected to your account and remove what you no longer use.',
+  s9d3: 'Create an access token, use it with curl, then revoke it and try again.',
+  s9d4: 'Read the OWASP authentication chapter and make a five-point checklist for your accounts.',
+  s9r1: 'Common authentication mistakes and the fix for each.',
+  s9r2: 'The official explanation: roles, scopes, and how it differs from SSO.',
+  s9r3: 'A standard for reviewing account, session and permission security.',
+  s10t: 'Monitoring, logs and response',
+  s10why: 'In real work what makes the difference is finding the trace and understanding it fast, not only preventing.',
+  s10l1: 'What is logged where: the server log, the sign-in log and the network log.',
+  s10l2: 'How to read a log line: time, source, event and result.',
+  s10l3: 'Suspicious signs: repeated failed sign-ins, an odd domain, a sudden change in volume.',
+  s10l4: 'Response steps: contain, eradicate, recover, and learn.',
+  s10l5: 'Why synchronised time (NTP) and log integrity are the base of any investigation.',
+  s10d1: 'Open your account sign-in history and read the failed attempts and recent devices.',
+  s10d2: 'Take a small log file and pull the top 10 IPs with awk, sort and uniq.',
+  s10d3: 'Write a one-page response plan for a "my account was taken over" incident.',
+  s10d4: 'Run a drill: cut a device off the network, change passwords, turn on 2FA as if it were real.',
+  s10r1: 'The incident response guide, from preparation to lessons learned.',
+  s10r2: 'A well known knowledge base of attacker tactics that monitoring teams use daily.',
+  s10r3: 'What an application should log, and what it should never log.',
+  tracksTitle: 'Two specialty branches after the basics',
+  tracksLead: 'After the ten stages, pick one direction and stay in it: an ethical hacking branch if you want to find and describe weaknesses, and a personal protection branch if you want to secure yourself, your family and your devices.',
+  tr1t: 'Ethical hacking branch',
+  tr1d: 'You learn to test with permission: find the weakness, confirm it with the least impact, and describe it so someone can fix it. Always on training environments or systems you have written approval for.',
+  tr1l1: 'Advanced web security: access control, authentication and business logic, with advanced PortSwigger labs.',
+  tr1l2: 'Network testing basics: port and service scanning on a training environment such as Hack The Box.',
+  tr1l3: 'A working method: gather information, map the attack surface, confirm, report.',
+  tr1l4: 'The tools you will use: Burp, nmap and ffuf, on a training environment only.',
+  tr1l5: 'The professional path: an entry certificate such as eJPT, then OSCP for professional work.',
+  tr1n: 'Before any real test: a written scope and explicit approval. Without them it is not a test, it is a crime.',
+  tr2t: 'Personal protection branch',
+  tr2d: 'You secure yourself, your family and your devices, and you learn the defensive basics every security team looks for. This branch starts at home.',
+  tr2l1: 'Account security: a password manager, 2FA, and reviewing open devices and sessions.',
+  tr2l2: 'Device security: updates, disk encryption, screen lock and app permissions.',
+  tr2l3: 'Privacy: sharing less data, app settings, and understanding what a VPN does and does not do.',
+  tr2l4: 'Phishing: how to verify before you click, and how to teach your family the same.',
+  tr2l5: 'Defence: a 3-2-1 backup, alerts, and a clear plan for when something happens.',
+  tr2n: 'Nothing is perfectly secure, but there is a big difference between preparing and waiting for it to happen.',
+  badgesTitle: 'Achievement badges',
+  badgesLead: 'Badges collect on your profile and appear on the full path certificate, and you can share them in the channel.',
+  badgeShareBtn: 'Share your badges in the channel',
+  badgeNote: 'Badges live in this browser and travel with your progress code.',
+  errTitle: 'Mistake review',
+  errLead: 'Every question you got wrong is collected here, and you redo them until the list is empty.'
+});
 
 (function () {
   /* ===== إعدادات ===== */
@@ -117,7 +205,7 @@ const EN = {
   const AR_TITLE = document.title;
   const EN_TITLE = 'Security Learning Path · Mohab El Joker';
   const AR_META = document.querySelector('meta[name="description"]').content;
-  const EN_META = 'An Arabic security learning path in 6 stages: networking, Linux, web security, legal practice, protecting yourself, and writing a vulnerability report. Free, no signup.';
+  const EN_META = 'An Arabic security learning path in 10 stages: networking, Linux, web security, legal practice, protecting yourself, writing a vulnerability report, packet analysis, cryptography, identity, and incident response. Free, no signup.';
 
   let lang = localStorage.getItem('learn-lang') === 'en' ? 'en' : 'ar';
 
@@ -138,11 +226,12 @@ const EN = {
     document.getElementById('langBtn').textContent = lang === 'en' ? 'ع' : 'EN';
     document.getElementById('langBtn').setAttribute('aria-label', lang === 'en' ? 'التبديل للعربية' : 'Switch to English');
     paintProgress();
+    if (typeof stopSpeak === 'function') stopSpeak();
     if (typeof renderDynamic === 'function') renderDynamic();
   }
 
   /* ===== التقدّم ===== */
-  const STAGES = ['s1', 's2', 's3', 's4', 's5', 's6'];
+  const STAGES = (window.LEARN_STAGES && window.LEARN_STAGES.length) ? window.LEARN_STAGES.slice() : ['s1', 's2', 's3', 's4', 's5', 's6'];
   const KEY = 'learn-progress';
   function readDone() {
     try {
@@ -161,7 +250,7 @@ const EN = {
     const done = readDone();
     const text = document.getElementById('progText');
     const bar = document.getElementById('progBar');
-    if (text) text.textContent = lang === 'en' ? done.length + ' of 6' : digits(done.length) + ' من ٦';
+    if (text) text.textContent = lang === 'en' ? done.length + ' of ' + STAGES.length : digits(done.length) + ' من ' + digits(STAGES.length);
     if (bar) bar.style.width = (done.length / STAGES.length * 100) + '%';
     document.querySelectorAll('.done').forEach(function (btn) {
       const on = done.indexOf(btn.dataset.stage) >= 0;
@@ -274,15 +363,15 @@ const EN = {
     glossNone: { ar: 'مفيش مصطلح بالاسم ده. جرّب كلمة تانية.', en: 'No term matches that. Try another word.' },
     glossCount: { ar: '{n} مصطلح', en: '{n} terms' },
     certTitle: { ar: 'شهادة إتمام المسار', en: 'Path completion certificate' },
-    certLead: { ar: 'لما تخلص الست مراحل، اكتب اسمك وهنعمل لك شهادة بتاريخ النهاردة تنزّلها صورة.', en: 'Once all six stages are complete, type your name to get a dated certificate you can download as an image.' },
-    certLock: { ar: 'كمّلت {n} من ٦ مراحل. فاضل {m} والشهادة بتتفتح.', en: 'You completed {n} of 6 stages. {m} to go before the certificate opens.' },
+    certLead: { ar: 'لما تخلص العشر مراحل، اكتب اسمك وهنعمل لك شهادة بتاريخ النهاردة تنزّلها صورة.', en: 'Once all ten stages are complete, type your name to get a dated certificate you can download as an image.' },
+    certLock: { ar: 'كمّلت {n} من {t} مراحل. فاضل {m} والشهادة بتتفتح.', en: 'You completed {n} of {t} stages. {m} to go before the certificate opens.' },
     certReady: { ar: 'كل المراحل خلصت ✓ اكتب اسمك واعمل الشهادة.', en: 'All stages complete. Type your name and make the certificate.' },
     certNamePh: { ar: 'اسمك زي ما تحب يظهر', en: 'Your name as you want it shown' },
     certBtn: { ar: 'اعمل الشهادة', en: 'Make the certificate' },
     certDownload: { ar: 'نزّل الشهادة', en: 'Download certificate' },
     certNeedName: { ar: 'اكتب اسمك الأول.', en: 'Type your name first.' },
     certTitleOnCard: { ar: 'شهادة إتمام', en: 'Certificate of completion' },
-    certLine: { ar: 'أكمل مسار تعليم الأمان — ٦ مراحل', en: 'Completed the Security Learning Path, all 6 stages' },
+    certLine: { ar: 'أكمل مسار تعليم الأمان — ١٠ مراحل', en: 'Completed the Security Learning Path, all 10 stages' },
     certAwarded: { ar: 'بتاريخ', en: 'Awarded on' },
     catBasics: { ar: 'أساسيات', en: 'Basics' },
     catAccounts: { ar: 'حسابات', en: 'Accounts' },
@@ -293,6 +382,8 @@ const EN = {
     navGloss: { ar: 'القاموس', en: 'Glossary' },
     navCert: { ar: 'الشهادة', en: 'Certificate' },
     navFinal: { ar: 'الاختبار النهائي', en: 'Final exam' },
+    navBadges: { ar: 'البادجات', en: 'Badges' },
+    navReview: { ar: 'مراجعة الأخطاء', en: 'Mistake review' },
 
     restoreTitle: { ar: 'كود التقدم', en: 'Your progress code' },
     restoreLead: { ar: 'تقدمك محفوظ في المتصفح بس. خد الكود ده واحفظه عندك، ولو فتحت الصفحة من جهاز تاني الصقه هنا وترجع تكمّل من نفس المكان.', en: 'Your progress lives in this browser only. Copy this code and keep it, then paste it on another device to carry on from the same place.' },
@@ -310,11 +401,11 @@ const EN = {
     reviewHint: { ar: 'دوس على البطاقة تقلبها.', en: 'Tap a card to flip it.' },
     joinChannel: { ar: 'انضم للقناة', en: 'Join the channel' },
 
-    finalTitle: { ar: 'الاختبار النهائي الشامل', en: 'Final exam, all six stages' },
-    finalLead: { ar: '٢٠ سؤال من الست مراحل مع بعض. جاوب ١٦ صح عشان تفتح شهادة المسار الكاملة، ولو غلطت هيظهرلك الصح وليه صح وإجابتك وليه غلط.', en: '20 questions from all six stages together. Get 16 right to open the full path certificate; every wrong answer shows the right one with the reason.' },
+    finalTitle: { ar: 'الاختبار النهائي الشامل', en: 'Final exam, all ten stages' },
+    finalLead: { ar: '٢٠ سؤال من العشر مراحل مع بعض. جاوب ١٦ صح عشان تفتح شهادة المسار الكاملة، ولو غلطت هيظهرلك الصح وليه صح وإجابتك وليه غلط.', en: '20 questions from all ten stages together. Get 16 right to open the full path certificate; every wrong answer shows the right one with the reason.' },
     finalIntro: { ar: '٢٠ سؤال، والنجاح ١٦. خد وقتك.', en: '20 questions, 16 to pass. Take your time.' },
-    finalLock: { ar: 'الاختبار بيتفتح بعد ما تخلص الست مراحل. كمّلت {n} من ٦ لحد دلوقتي.', en: 'The exam opens after all six stages are done. You have finished {n} of 6 so far.' },
-    finalReady: { ar: 'الست مراحل خلصت ✓ الاختبار مفتوح.', en: 'All six stages done. The exam is open.' },
+    finalLock: { ar: 'الاختبار بيتفتح بعد ما تخلص العشر مراحل. كمّلت {n} من {t} لحد دلوقتي.', en: 'The exam opens after all ten stages are done. You have finished {n} of {t} so far.' },
+    finalReady: { ar: 'العشر مراحل خلصت ✓ الاختبار مفتوح.', en: 'All ten stages done. The exam is open.' },
     finalPass: { ar: 'نجحت في الاختبار النهائي ✓ شهادة المسار الكاملة اتفتحت تحت.', en: 'You passed the final exam. The full path certificate is open below.' },
     finalFail: { ar: 'جاوبت {n} من ٢٠، ومحتاج ١٦. شوف الغلط تحت وجرب تاني.', en: 'You scored {n} of 20 and need 16. See what went wrong below and try again.' },
     finalDone: { ar: 'نجحت ✓', en: 'Passed' },
@@ -325,13 +416,44 @@ const EN = {
     bigCertBtn: { ar: 'اعمل الشهادة الكبيرة', en: 'Make the certificate' },
     bigCertNeedName: { ar: 'اكتب اسمك الأول.', en: 'Type your name first.' },
     bigCertOnCard: { ar: 'شهادة إتمام مسار تعليم الأمان', en: 'Security Learning Path — Certificate of Completion' },
-    bigCertLine: { ar: 'أكمل الست مراحل واجتاز الاختبار النهائي الشامل', en: 'Completed all six stages and passed the final exam' },
+    bigCertLine: { ar: 'أكمل العشر مراحل واجتاز الاختبار النهائي الشامل', en: 'Completed all ten stages and passed the final exam' },
     bigCertScore: { ar: 'النتيجة النهائية {n} من ٢٠', en: 'Final score {n} of 20' },
     bigCertCodeLabel: { ar: 'كود التحقق', en: 'Verification code' },
     bigVerifyOpen: { ar: 'افتح صفحة التحقق', en: 'Open the verification page' },
     bigVerifyCopy: { ar: 'انسخ رابط التحقق', en: 'Copy the verification link' },
     bigVerifyCopied: { ar: 'رابط التحقق اتنسخ', en: 'Verification link copied' }
   };
+
+  Object.assign(L, {
+    timeLabel: { ar: 'الوقت', en: 'Time' },
+    bestLabel: { ar: 'أسرع وقت', en: 'Best' },
+    rankLabel: { ar: 'ترتيبك', en: 'Your rank' },
+    stageCertTitle: { ar: 'شهادة المرحلة', en: 'Stage certificate' },
+    stageCertLead: { ar: 'خلصت المرحلة دي. اكتب اسمك وهتطلعلك شهادة للمرحلة بتاريخ النهاردة، لوحدها غير شهادة المسار الكاملة.', en: 'You finished this stage. Type your name for a dated certificate for this stage alone, separate from the full path certificate.' },
+    stageCertBtn: { ar: 'اعمل شهادة المرحلة', en: 'Make the stage certificate' },
+    stageCertNeedName: { ar: 'اكتب اسمك الأول.', en: 'Type your name first.' },
+    stageCertOnCard: { ar: 'شهادة إتمام مرحلة', en: 'Stage completion certificate' },
+    stageCertLine: { ar: 'أكمل مرحلة «{s}» من مسار تعليم الأمان', en: 'Completed the stage "{s}" of the Security Learning Path' },
+    stageCertScore: { ar: 'نتيجة الاختبار {n} من ١٠', en: 'Quiz score {n} of 10' },
+    stageCertTime: { ar: 'وقت الاختبار {t}', en: 'Quiz time {t}' },
+    audioBtn: { ar: 'اسمع الدرس', en: 'Listen to the lesson' },
+    audioStop: { ar: 'وقف الصوت', en: 'Stop audio' },
+    audioReading: { ar: 'بيقرا الدرس...', en: 'Reading the lesson...' },
+    audioNoVoice: { ar: 'مفيش صوت عربي على الجهاز ده، فمش هينفع يقرا. جرّب من كروم أو نزّل صوت عربي من إعدادات النظام.', en: 'This device has no Arabic voice, so it cannot read. Try Chrome or install an Arabic voice in your system settings.' },
+    audioUnsupported: { ar: 'المتصفح ده مش بيدعم القراءة الصوتية.', en: 'This browser does not support speech.' },
+    badgeEarned: { ar: 'اتكسبت', en: 'Earned' },
+    badgeLocked: { ar: 'لسه', en: 'Locked' },
+    badgeShareText: { ar: 'خلصت {n} من {t} مراحل في مسار تعليم الأمان — مهاب الجوكر', en: 'I finished {n} of {t} stages in the Security Learning Path by Mohab El Joker' },
+    badgeShareCopied: { ar: 'نص المشاركة اتنسخ — الصقه في القناة', en: 'Share text copied. Paste it in the channel.' },
+    errEmpty: { ar: 'مفيش أخطاء مسجلة. أي سؤال تغلط فيه بيتجمع هنا تلقائيًا.', en: 'No mistakes recorded. Any question you get wrong collects here automatically.' },
+    errCount: { ar: '{n} سؤال مستني مراجعة', en: '{n} questions waiting for review' },
+    errStart: { ar: 'ابدأ مراجعة الأخطاء', en: 'Start the mistake review' },
+    errDone: { ar: 'خلصت مراجعة الأخطاء ✓', en: 'Mistake review cleared' },
+    errStill: { ar: 'لسه {n} سؤال غلط. شوف الشرح تحت وجرب تاني.', en: '{n} still wrong. Read the explanation below and try again.' },
+    errCleared: { ar: 'كل الأخطاء اتراجعت ✓', en: 'All mistakes cleared' },
+    errFrom: { ar: 'من مرحلة', en: 'From stage' },
+    errFinal: { ar: 'الاختبار النهائي', en: 'Final exam' }
+  });
   function t(k, rep) {
     var s = (L[k] && (L[k][lang] || L[k].ar)) || '';
     if (rep) Object.keys(rep).forEach(function (r) { s = s.replace('{' + r + '}', rep[r]); });
@@ -409,7 +531,7 @@ const EN = {
           input.name = id + '-q' + qi;
           input.value = oi;
           input.checked = st.answers[qi] === oi;
-          input.addEventListener('change', function () { st.answers[qi] = oi; });
+          input.addEventListener('change', function () { st.answers[qi] = oi; tickOn(id); });
           var span = document.createElement('span');
           span.textContent = o[lang];
           lab.appendChild(input);
@@ -424,6 +546,7 @@ const EN = {
       sub.hidden = passed;
       box.querySelector('.quiz-result').textContent = '';
       box.classList.toggle('passed', passed);
+      ensureTimer(id);
     });
   }
 
@@ -442,18 +565,36 @@ const EN = {
     });
     st.score = score;
     st.submitted = true;
+    var secs = stopTimer(id);
+    if (secs > 0) saveTime(id, secs);
+    var tries = readTries();
+    tries[id] = (tries[id] || 0) + 1;
+    writeJSON(TRIES_KEY, tries);
     saveScore(id, score);
     var box = document.getElementById('quiz-' + id);
     if (score >= PASS) {
       markDone(id);
+      if ((tries[id] || 1) === 1) {
+        var ft = readFirst();
+        if (ft.indexOf(id) < 0) { ft.push(id); writeJSON(FIRST_KEY, ft); }
+      }
       res.className = 'quiz-result ok';
-      res.textContent = t('quizPass');
+      var passTxt = t('quizPass');
+      if (secs > 0) passTxt += ' · ' + t('timeLabel') + ' ' + fmtTime(secs);
+      var rk = rankOf(bestTime(id));
+      if (rk) passTxt += ' · ' + t('rankLabel') + ' ' + (lang === 'en' ? rk.en : rk.ar);
+      res.textContent = passTxt;
       box.classList.add('passed');
       box.querySelector('.quiz-submit').hidden = true;
       var bd = box.querySelector('.quiz-badge');
       bd.textContent = t('quizDone'); bd.className = 'quiz-badge ok';
       refreshAll();
+      renderStageCerts();
+      renderBadges();
+      renderErrors();
     } else {
+      wrong.forEach(function (qi) { addWrong(id, qi); });
+      renderErrors();
       res.className = 'quiz-result bad';
       var html = '<p>' + t('quizFail', { n: digits(score) }) + '</p>' +
         '<button type="button" class="quiz-retry">' + t('quizRetry') + '</button><ul class="wrong">';
@@ -474,6 +615,7 @@ const EN = {
       res.innerHTML = html;
       res.querySelector('.quiz-retry').addEventListener('click', function () {
         st.answers = {}; st.submitted = false;
+        resetTimer(id);
         renderQuizzes();
         document.getElementById('quiz-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
@@ -514,14 +656,14 @@ const EN = {
   /* ===== الشهادة ===== */
   function certStageText() {
     var n = readDone().length;
-    return n >= 6 ? t('certReady') : t('certLock', { n: digits(n), m: digits(6 - n) });
+    return n >= STAGES.length ? t('certReady') : t('certLock', { n: digits(n), m: digits(STAGES.length - n), t: digits(STAGES.length) });
   }
   function refreshCert() {
     var lock = document.getElementById('certLock');
     if (lock) lock.textContent = certStageText();
     var btn = document.getElementById('certBtn');
     var name = document.getElementById('certName');
-    var ready = readDone().length >= 6;
+    var ready = readDone().length >= STAGES.length;
     if (btn) btn.disabled = !ready;
     if (name) name.disabled = !ready;
   }
@@ -556,20 +698,21 @@ const EN = {
     g.beginPath(); g.moveTo(W / 2 - 300, 470); g.lineTo(W / 2 + 300, 470); g.stroke();
     g.fillStyle = 'rgba(255,255,255,.72)'; g.font = '400 26px Cairo, Tahoma, sans-serif';
     g.fillText(t('certAwarded') + ' ' + new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'ar-EG'), W / 2, 528);
-    var stagesAr = ['أساسيات الشبكة', 'لينكس والأوامر', 'أمن الويب', 'تدريب قانوني', 'تحمي نفسك', 'تقرير الضعف'];
-    var stagesEn = ['Networking', 'Linux', 'Web security', 'Legal practice', 'Protect yourself', 'Report'];
-    var names = lang === 'en' ? stagesEn : stagesAr;
-    g.font = '600 20px Cairo, Tahoma, sans-serif';
+    var names = stageNames();
     names.forEach(function (nm, i) {
-      var x = W / 2 + (2.5 - i) * 168;
+      var row = i < 5 ? 0 : 1;
+      var col = i % 5;
+      var x = W / 2 + (col - 2) * 196;
+      var y = 588 + row * 98;
       g.fillStyle = 'rgba(53,224,138,.14)';
-      g.beginPath(); g.arc(x, 612, 44, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(x, y, 29, 0, Math.PI * 2); g.fill();
       g.strokeStyle = 'rgba(53,224,138,.55)'; g.lineWidth = 2; g.stroke();
       g.fillStyle = '#a8f5c9';
-      g.fillText(digits(i + 1), x, 621);
-      g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '400 18px Cairo, Tahoma, sans-serif';
-      g.fillText(nm, x, 684);
       g.font = '600 20px Cairo, Tahoma, sans-serif';
+      g.fillText(digits(i + 1), x, y + 7);
+      g.fillStyle = 'rgba(255,255,255,.6)';
+      g.font = '400 16px Cairo, Tahoma, sans-serif';
+      g.fillText(nm[lang] || nm.ar, x, y + 50);
     });
     g.fillStyle = 'rgba(255,255,255,.4)'; g.font = '400 18px Cairo, Tahoma, sans-serif';
     g.fillText('mhab19742-web.github.io/mohab-tools-bot/learn', W / 2, H - 58);
@@ -802,7 +945,10 @@ const EN = {
     try { name = localStorage.getItem(CERT_KEY) || ''; } catch (e) {}
     var bigName = '';
     try { bigName = localStorage.getItem(BIGCERT_KEY) || ''; } catch (e) {}
-    return { v: 1, k: 'p', d: readDone(), q: readScores(), f: f.passed ? 1 : 0, fs: f.score || 0, n: name, bn: bigName };
+    return {
+      v: 1, k: 'p', d: readDone(), q: readScores(), f: f.passed ? 1 : 0, fs: f.score || 0, n: name, bn: bigName,
+      tm: readTimes(), wr: readWrong(), ft: readFirst(), rv: readJSON(REVIEW_OK_KEY, false) ? 1 : 0
+    };
   }
   function refreshCode() {
     var out = document.getElementById('codeOut');
@@ -831,6 +977,10 @@ const EN = {
       if (data.n) localStorage.setItem(CERT_KEY, data.n);
       if (data.bn) localStorage.setItem(BIGCERT_KEY, data.bn);
     } catch (e) {}
+    if (data.tm && typeof data.tm === 'object') writeJSON(TIME_KEY, data.tm);
+    if (Array.isArray(data.wr)) writeJSON(WRONG_KEY, data.wr);
+    if (Array.isArray(data.ft)) writeJSON(FIRST_KEY, data.ft);
+    writeJSON(REVIEW_OK_KEY, !!data.rv);
     STAGES.forEach(function (id) { quizState[id] = { answers: {}, submitted: false, score: 0 }; });
     finalState = { answers: {}, submitted: false, score: 0 };
     var nameInput = document.getElementById('certName');
@@ -929,7 +1079,7 @@ const EN = {
         input.name = 'final-q' + qi;
         input.value = oi;
         input.checked = finalState.answers[qi] === oi;
-        input.addEventListener('change', function () { finalState.answers[qi] = oi; });
+        input.addEventListener('change', function () { finalState.answers[qi] = oi; tickOn('final'); });
         var span = document.createElement('span');
         span.textContent = o[lang];
         lab.appendChild(input); lab.appendChild(span); opts.appendChild(lab);
@@ -952,12 +1102,14 @@ const EN = {
         '<button type="button" class="quiz-retry">' + t('quizRetry') + '</button>' + finalWrongHtml(qs, wrong);
       res.querySelector('.quiz-retry').addEventListener('click', function () {
         finalState.answers = {}; finalState.submitted = false;
+        resetTimer('final');
         renderFinal();
         document.getElementById('final').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
     var big = document.getElementById('bigCert');
     if (big) big.hidden = !passed;
+    ensureTimer('final');
   }
 
   function gradeFinal() {
@@ -976,6 +1128,8 @@ const EN = {
     });
     finalState.score = score;
     finalState.submitted = true;
+    var fsecs = stopTimer('final');
+    if (fsecs > 0) saveTime('final', fsecs);
     var prev = readFinal();
     if (score >= PASS) {
       saveFinal({ passed: true, score: Math.max(score, prev.score || 0) });
@@ -989,13 +1143,19 @@ const EN = {
       if (big) big.hidden = false;
       refreshBigCert();
       refreshCode();
+      renderBadges();
     } else {
+      wrong.forEach(function (qi) { addWrong('final', qi); });
+      renderErrors();
       saveFinal({ passed: !!prev.passed, score: prev.score || 0 });
+      renderBadges();
+      renderErrors();
       res.className = 'quiz-result bad';
       res.innerHTML = '<p>' + t('finalFail', { n: digits(score) }) + '</p>' +
         '<button type="button" class="quiz-retry">' + t('quizRetry') + '</button>' + finalWrongHtml(qs, wrong);
       res.querySelector('.quiz-retry').addEventListener('click', function () {
         finalState.answers = {}; finalState.submitted = false;
+        resetTimer('final');
         renderFinal();
         document.getElementById('final').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
@@ -1061,28 +1221,27 @@ const EN = {
     g.fillStyle = 'rgba(255,255,255,.65)';
     g.font = '400 26px Cairo, Tahoma, sans-serif';
     g.fillText(t('certAwarded') + ' ' + prettyDate(dateStr), W / 2, 574);
-    var stagesAr = ['أساسيات الشبكة', 'لينكس والأوامر', 'أمن الويب', 'تدريب قانوني', 'تحمي نفسك', 'تقرير الضعف'];
-    var stagesEn = ['Networking', 'Linux', 'Web security', 'Legal practice', 'Protect yourself', 'Report'];
-    var names = lang === 'en' ? stagesEn : stagesAr;
+    var names = stageNames();
     names.forEach(function (nm, i) {
-      var x = W / 2 + (2.5 - i) * 210;
+      var x = W / 2 + (i - 4.5) * 152;
       g.fillStyle = 'rgba(53,224,138,.13)';
-      g.beginPath(); g.arc(x, 680, 50, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(x, 662, 36, 0, Math.PI * 2); g.fill();
       g.strokeStyle = 'rgba(53,224,138,.55)'; g.lineWidth = 2; g.stroke();
       g.fillStyle = '#a8f5c9';
-      g.font = '600 26px Cairo, Tahoma, sans-serif';
-      g.fillText(digits(i + 1), x, 690);
+      g.font = '600 22px Cairo, Tahoma, sans-serif';
+      g.fillText(digits(i + 1), x, 670);
       g.fillStyle = 'rgba(255,255,255,.62)';
-      g.font = '400 20px Cairo, Tahoma, sans-serif';
-      g.fillText(nm, x, 762);
+      g.font = '400 17px Cairo, Tahoma, sans-serif';
+      g.fillText(nm[lang] || nm.ar, x, 724);
     });
+    drawBadgesOnCert(g, W, 790);
     g.fillStyle = 'rgba(255,255,255,.5)';
     g.font = '400 22px Cairo, Tahoma, sans-serif';
-    g.fillText(t('bigCertCodeLabel') + ': ' + shortId(code), W / 2, 848);
+    g.fillText(t('bigCertCodeLabel') + ': ' + shortId(code), W / 2, 892);
     g.fillStyle = 'rgba(255,255,255,.42)';
     g.font = '400 20px Cairo, Tahoma, sans-serif';
     g.direction = 'ltr';
-    g.fillText('mhab19742-web.github.io/mohab-tools-bot/learn/verify', W / 2, 892);
+    g.fillText('mhab19742-web.github.io/mohab-tools-bot/learn/verify', W / 2, 936);
     g.fillStyle = 'rgba(255,255,255,.3)';
     g.font = '400 18px Cairo, Tahoma, sans-serif';
     g.fillText('mohab-tools-bot/learn', W / 2, H - 78);
@@ -1147,6 +1306,7 @@ const EN = {
     refreshCode();
   }
   function renderDynamic() {
+    paintProgress();
     renderScenarios();
     renderReview();
     renderQuizzes();
@@ -1165,6 +1325,489 @@ const EN = {
     if (navC) navC.textContent = t('navCert');
     var navF = document.getElementById('navFinal');
     if (navF) navF.textContent = t('navFinal');
+    renderAudio();
+    renderStageCerts();
+    renderBadges();
+    renderErrors();
+    wireBadgeShare();
+    STAGES.forEach(function (id) { ensureTimer(id); });
+    ensureTimer('final');
+  }
+
+  /* ===== الوقت والترتيب ===== */
+  var TIME_KEY = 'learn-times';
+  var TRIES_KEY = 'learn-tries';
+  var FIRST_KEY = 'learn-first';
+  var WRONG_KEY = 'learn-wrong';
+  var REVIEW_OK_KEY = 'learn-review-done';
+  var timerState = {};
+
+  function readJSON(key, def) {
+    try { var r = JSON.parse(localStorage.getItem(key) || 'null'); return r == null ? def : r; } catch (e) { return def; }
+  }
+  function writeJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function stageNames() {
+    var arr = window.LEARN_STAGE_NAMES || [];
+    return arr.length ? arr : [{ ar: 'مرحلة', en: 'Stage' }];
+  }
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return digits(m + ':' + (s < 10 ? '0' : '') + s);
+  }
+  function readTimes() { var r = readJSON(TIME_KEY, {}); return r && typeof r === 'object' ? r : {}; }
+  function bestTime(id) { var v = readTimes()[id]; return typeof v === 'number' ? v : null; }
+  function saveTime(id, sec) {
+    var all = readTimes();
+    if (!(typeof all[id] === 'number' && all[id] <= sec)) { all[id] = sec; writeJSON(TIME_KEY, all); }
+  }
+  function rankOf(sec) {
+    if (sec == null) return null;
+    if (sec <= 120) return { ar: 'ذهبي', en: 'Gold' };
+    if (sec <= 240) return { ar: 'فضي', en: 'Silver' };
+    return { ar: 'برونزي', en: 'Bronze' };
+  }
+  function readTries() { var r = readJSON(TRIES_KEY, {}); return r && typeof r === 'object' ? r : {}; }
+  function readFirst() { var r = readJSON(FIRST_KEY, []); return Array.isArray(r) ? r : []; }
+  function readWrong() { var r = readJSON(WRONG_KEY, []); return Array.isArray(r) ? r : []; }
+  function addWrong(stage, idx) {
+    var w = readWrong();
+    var has = w.some(function (x) { return x && x.s === stage && x.i === idx; });
+    if (!has) { w.push({ s: stage, i: idx }); writeJSON(WRONG_KEY, w); }
+  }
+  function removeWrong(stage, idx) {
+    writeJSON(WRONG_KEY, readWrong().filter(function (x) { return !(x && x.s === stage && x.i === idx); }));
+  }
+
+  function quizBox(id) {
+    return document.getElementById('quiz-' + id) || (id === 'final' ? document.getElementById('finalQuiz') : null);
+  }
+  function timerFor(id) {
+    if (!timerState[id]) timerState[id] = { start: 0, elapsed: 0, tick: null, done: false };
+    return timerState[id];
+  }
+  function paintTimer(id) {
+    var box = quizBox(id);
+    if (!box) return;
+    var el = box.querySelector('.quiz-time');
+    if (!el) return;
+    var st = timerFor(id);
+    var secs = st.done ? st.elapsed : (st.start ? (Date.now() - st.start) / 1000 : st.elapsed);
+    var txt = t('timeLabel') + ' ' + fmtTime(secs);
+    var bt = bestTime(id);
+    if (bt != null) {
+      txt += ' · ' + t('bestLabel') + ' ' + fmtTime(bt);
+      var rk = rankOf(bt);
+      if (rk) txt += ' · ' + t('rankLabel') + ' ' + (lang === 'en' ? rk.en : rk.ar);
+    }
+    el.textContent = txt;
+  }
+  function ensureTimer(id) {
+    var box = quizBox(id);
+    if (!box) return;
+    var head = box.querySelector('.quiz-head');
+    if (!head) return;
+    if (!head.querySelector('.quiz-time')) {
+      var sp = document.createElement('span');
+      sp.className = 'quiz-time';
+      head.appendChild(sp);
+    }
+    paintTimer(id);
+  }
+  function tickOn(id) {
+    var st = timerFor(id);
+    if (st.start || st.done) return;
+    st.start = Date.now();
+    if (st.tick) clearInterval(st.tick);
+    st.tick = setInterval(function () { paintTimer(id); }, 1000);
+    paintTimer(id);
+  }
+  function stopTimer(id) {
+    var st = timerFor(id);
+    if (st.tick) { clearInterval(st.tick); st.tick = null; }
+    if (st.start) { st.elapsed = (Date.now() - st.start) / 1000; st.start = 0; }
+    st.done = true;
+    paintTimer(id);
+    return Math.round(st.elapsed || 0);
+  }
+  function resetTimer(id) {
+    var st = timerFor(id);
+    if (st.tick) clearInterval(st.tick);
+    timerState[id] = { start: 0, elapsed: 0, tick: null, done: false };
+    paintTimer(id);
+  }
+
+  /* ===== شهادة المرحلة ===== */
+  function renderStageCerts() {
+    STAGES.forEach(function (id, i) {
+      var stage = document.getElementById(id);
+      if (!stage) return;
+      var box = document.getElementById('stagecert-' + id);
+      var passed = readDone().indexOf(id) >= 0;
+      if (!passed) { if (box) box.remove(); return; }
+      var sig = lang + '|' + String(readScores()[id] || 0) + '|' + String(bestTime(id));
+      if (!box) {
+        box = document.createElement('div');
+        box.className = 'stage-cert';
+        box.id = 'stagecert-' + id;
+        stage.appendChild(box);
+      }
+      if (box.dataset.sig === sig) return;
+      box.dataset.sig = sig;
+      box.innerHTML = '<div class="sc-head2"><b>' + t('stageCertTitle') + '</b></div>' +
+        '<p class="sc-lead">' + t('stageCertLead') + '</p>' +
+        '<div class="cert-form"><input class="cert-input sc-name" type="text" maxlength="40" autocomplete="off"><button class="cert-btn sc-btn" type="button">' + t('stageCertBtn') + '</button></div>' +
+        '<div class="cert-wrap sc-wrap" hidden><canvas width="1000" height="700" aria-label="certificate"></canvas><a class="cert-dl sc-dl" download="mohab-stage-certificate.png">' + t('certDownload') + '</a><p class="bigcert-code sc-code"></p></div>';
+      var input = box.querySelector('.sc-name');
+      input.placeholder = t('certNamePh');
+      try { input.value = localStorage.getItem(CERT_KEY) || ''; } catch (e) {}
+      box.querySelector('.sc-btn').addEventListener('click', function () {
+        var name = (input.value || '').trim();
+        if (!name) { say(t('stageCertNeedName')); input.focus(); return; }
+        try { localStorage.setItem(CERT_KEY, name); } catch (e) {}
+        drawStageCert(id, i, name);
+      });
+    });
+  }
+
+  function drawStageCert(id, idx, name) {
+    var box = document.getElementById('stagecert-' + id);
+    if (!box) return;
+    var cv = box.querySelector('canvas');
+    if (!cv || !cv.getContext) return;
+    var g = cv.getContext('2d');
+    var W = cv.width, H = cv.height;
+    var bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#15040b'); bg.addColorStop(.5, '#0a0307'); bg.addColorStop(1, '#1b0510');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    var glow = g.createRadialGradient(W / 2, -140, 40, W / 2, -140, 760);
+    glow.addColorStop(0, 'rgba(255,43,77,.42)'); glow.addColorStop(1, 'rgba(255,43,77,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(255,43,77,.6)'; g.lineWidth = 3;
+    g.strokeRect(30, 30, W - 60, H - 60);
+    g.strokeStyle = 'rgba(255,107,131,.28)'; g.lineWidth = 1;
+    g.strokeRect(44, 44, W - 88, H - 88);
+    g.textAlign = 'center';
+    g.direction = 'rtl';
+    g.fillStyle = '#ff8fa1'; g.font = '600 24px Cairo, Tahoma, sans-serif';
+    g.fillText(lang === 'en' ? 'Mohab El Joker' : 'مهاب الجوكࢪ', W / 2, 108);
+    g.fillStyle = '#fff'; g.font = '700 40px Cairo, Tahoma, sans-serif';
+    g.fillText(t('stageCertOnCard'), W / 2, 186);
+    var nm = stageNames()[idx] || { ar: 'مرحلة', en: 'Stage' };
+    var label = (lang === 'en' ? 'Stage ' + (idx + 1) + ': ' : 'مرحلة ' + digits(idx + 1) + ': ') + (nm[lang] || nm.ar);
+    g.fillStyle = '#ffe3e8'; g.font = '600 30px Cairo, Tahoma, sans-serif';
+    g.fillText(label, W / 2, 250);
+    g.strokeStyle = 'rgba(255,43,77,.45)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(W / 2 - 280, 286); g.lineTo(W / 2 + 280, 286); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.62)'; g.font = '400 20px Cairo, Tahoma, sans-serif';
+    g.fillText(t('stageCertLine', { s: nm[lang] || nm.ar }), W / 2, 326);
+    g.fillStyle = '#ffe3e8';
+    var nSize = 60;
+    do { g.font = '700 ' + nSize + 'px Cairo, Tahoma, sans-serif'; nSize -= 3; }
+    while (g.measureText(name).width > W - 240 && nSize > 24);
+    g.fillText(name, W / 2, 410);
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '600 22px Cairo, Tahoma, sans-serif';
+    var score = readScores()[id] || 0;
+    g.fillText(t('stageCertScore', { n: digits(score) }), W / 2, 462);
+    var bt = bestTime(id);
+    g.fillStyle = 'rgba(255,255,255,.68)'; g.font = '400 20px Cairo, Tahoma, sans-serif';
+    var extra = t('certAwarded') + ' ' + prettyDate(todayISO());
+    if (bt != null) {
+      extra = t('stageCertTime', { t: fmtTime(bt) }) + ' · ' + extra;
+      var rk = rankOf(bt);
+      if (rk) extra += ' · ' + t('rankLabel') + ' ' + (lang === 'en' ? rk.en : rk.ar);
+    }
+    g.fillText(extra, W / 2, 502);
+    var payload = { v: 1, k: 'sc', s: id, n: name, d: todayISO(), q: score, t: 10, tm: bt || 0 };
+    var code = encodeCode(payload);
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '400 20px Cairo, Tahoma, sans-serif';
+    g.fillText(t('bigCertCodeLabel') + ': ' + shortId(code), W / 2, 576);
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.font = '400 18px Cairo, Tahoma, sans-serif';
+    g.direction = 'ltr';
+    g.fillText('mhab19742-web.github.io/mohab-tools-bot/learn/verify', W / 2, 612);
+    var wrap = box.querySelector('.sc-wrap');
+    wrap.hidden = false;
+    box.querySelector('.sc-dl').href = cv.toDataURL('image/png');
+    box.querySelector('.sc-code').textContent = t('bigCertCodeLabel') + ': ' + shortId(code) + ' · ' + verifyUrl(code);
+  }
+
+  /* ===== سماع الدرس ===== */
+  var speaking = { id: null };
+  function stopSpeak() {
+    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    document.querySelectorAll('.audio-btn.on').forEach(function (b) {
+      b.classList.remove('on');
+      b.textContent = t('audioBtn');
+    });
+    speaking.id = null;
+  }
+  function stageSpeakText(stage) {
+    var parts = [];
+    var h = stage.querySelector('.stage-head h2');
+    if (h) parts.push(h.textContent.trim());
+    var why = stage.querySelector('.why');
+    if (why) parts.push(why.textContent.trim());
+    stage.querySelectorAll('.cols .col').forEach(function (col) {
+      var hh = col.querySelector('h3');
+      if (hh) parts.push(hh.textContent.trim());
+      col.querySelectorAll('li').forEach(function (li) { parts.push(li.textContent.trim()); });
+    });
+    return parts.join('. ');
+  }
+  function speakStage(id, btn) {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { say(t('audioUnsupported')); return; }
+    if (speaking.id === id) { stopSpeak(); return; }
+    stopSpeak();
+    var stage = document.getElementById(id);
+    if (!stage) return;
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+    var ar = voices.filter(function (v) { return String(v.lang || '').toLowerCase().indexOf('ar') === 0; });
+    if (!ar.length) { say(t('audioNoVoice')); return; }
+    var u = new SpeechSynthesisUtterance(stageSpeakText(stage));
+    u.lang = ar[0].lang || 'ar-EG';
+    u.voice = ar[0];
+    u.rate = 0.95;
+    u.onend = function () { stopSpeak(); };
+    u.onerror = function () { stopSpeak(); };
+    speaking.id = id;
+    btn.classList.add('on');
+    btn.textContent = t('audioStop');
+    say(t('audioReading'));
+    try { window.speechSynthesis.speak(u); } catch (e) { stopSpeak(); }
+  }
+  function renderAudio() {
+    STAGES.forEach(function (id) {
+      var stage = document.getElementById(id);
+      if (!stage) return;
+      var head = stage.querySelector('.stage-head > div');
+      if (!head) return;
+      var btn = head.querySelector('.audio-btn');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'audio-btn';
+        (function (sid, b) {
+          b.addEventListener('click', function () { speakStage(sid, b); });
+        })(id, btn);
+        head.appendChild(btn);
+      }
+      if (speaking.id !== id) btn.textContent = t('audioBtn');
+    });
+  }
+
+  /* ===== البادجات ===== */
+  function badgeDefs() {
+    var defs = [];
+    var scores = readScores();
+    var done = readDone();
+    var perfect = Object.keys(scores).some(function (k) { return scores[k] >= 10; });
+    defs.push({ id: 'first', icon: '★', ar: 'نجحت من أول مرة', en: 'Passed first try', got: readFirst().length > 0 });
+    defs.push({ id: 'perfect', icon: '✸', ar: '١٠ من ١٠', en: '10 of 10', got: perfect });
+    defs.push({ id: 'path', icon: '✦', ar: 'خلصت المسار كله', en: 'Whole path done', got: done.length >= STAGES.length });
+    defs.push({ id: 'final', icon: '✪', ar: 'نجحت في الاختبار النهائي', en: 'Passed the final exam', got: finalPassed() });
+    defs.push({ id: 'review', icon: '✓', ar: 'خلصت مراجعة الأخطاء', en: 'Cleared the error review', got: readJSON(REVIEW_OK_KEY, false) === true });
+    var names = stageNames();
+    STAGES.forEach(function (id, i) {
+      var nm = names[i] || { ar: 'مرحلة', en: 'Stage' };
+      defs.push({
+        id: 'stg-' + id, icon: digits(i + 1),
+        ar: 'مرحلة ' + digits(i + 1) + ': ' + nm.ar,
+        en: 'Stage ' + (i + 1) + ': ' + nm.en,
+        got: done.indexOf(id) >= 0
+      });
+    });
+    return defs;
+  }
+  function renderBadges() {
+    var grid = document.getElementById('badgeGrid');
+    if (!grid) return;
+    var defs = badgeDefs();
+    grid.innerHTML = '';
+    defs.forEach(function (b) {
+      var el = document.createElement('div');
+      el.className = 'badge-chip' + (b.got ? ' on' : '');
+      var ico = document.createElement('span');
+      ico.className = 'b-ico';
+      ico.textContent = b.icon;
+      var txt = document.createElement('span');
+      txt.className = 'b-txt';
+      txt.textContent = lang === 'en' ? b.en : b.ar;
+      var st = document.createElement('span');
+      st.className = 'b-state';
+      st.textContent = b.got ? t('badgeEarned') : t('badgeLocked');
+      el.appendChild(ico); el.appendChild(txt); el.appendChild(st);
+      grid.appendChild(el);
+    });
+  }
+  function drawBadgesOnCert(g, W, y) {
+    var got = badgeDefs().filter(function (b) { return b.got; });
+    if (!got.length) return;
+    var special = got.filter(function (b) { return b.id.indexOf('stg-') !== 0; });
+    var stages = got.filter(function (b) { return b.id.indexOf('stg-') === 0; });
+    var shown = special.concat(stages).slice(0, 9);
+    var gap = 128;
+    var startX = W / 2 - (shown.length - 1) * gap / 2;
+    g.textAlign = 'center';
+    shown.forEach(function (b, i) {
+      var x = startX + i * gap;
+      g.fillStyle = 'rgba(255,43,77,.16)';
+      g.beginPath(); g.arc(x, y, 32, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(255,107,131,.6)'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#ffd9df';
+      g.font = '600 24px Cairo, Tahoma, sans-serif';
+      g.fillText(b.icon, x, y + 8);
+    });
+  }
+  function wireBadgeShare() {
+    var btn = document.getElementById('badgeShare');
+    if (!btn || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', function () {
+      var n = readDone().length;
+      var txt = t('badgeShareText', { n: digits(n), t: digits(STAGES.length) }) + ' ' + CHANNEL_URL;
+      if (navigator.share) {
+        navigator.share({ text: txt, url: CHANNEL_URL }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { say(t('badgeShareCopied')); }, function () { say(t('selectManual')); });
+      } else { say(t('selectManual')); }
+    });
+  }
+
+  /* ===== مراجعة الأخطاء ===== */
+  var reviewState = { answers: {} };
+  function reviewItems() {
+    var out = [];
+    readWrong().forEach(function (x) {
+      if (!x) return;
+      var q = null;
+      if (x.s === 'final') q = (window.LEARN_FINAL || [])[x.i];
+      else q = (QUIZ[x.s] || [])[x.i];
+      if (q) out.push({ s: x.s, i: x.i, q: q });
+    });
+    return out;
+  }
+  function errLabel(s) {
+    if (s === 'final') return t('errFinal');
+    var idx = STAGES.indexOf(s);
+    var nm = stageNames()[idx];
+    return t('errFrom') + ' ' + digits(idx + 1) + (nm ? ' — ' + (nm[lang] || nm.ar) : '');
+  }
+  function renderErrors() {
+    var box = document.getElementById('errBox');
+    var cnt = document.getElementById('errCount');
+    if (!box || !cnt) return;
+    var items = reviewItems();
+    cnt.textContent = items.length ? t('errCount', { n: digits(items.length) }) : '';
+    if (!items.length) {
+      box.innerHTML = '';
+      var p = document.createElement('p');
+      p.className = 'err-empty';
+      p.textContent = readJSON(REVIEW_OK_KEY, false) === true ? t('errCleared') : t('errEmpty');
+      box.appendChild(p);
+      return;
+    }
+    box.innerHTML = '';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiz-submit';
+    btn.textContent = t('errStart');
+    btn.addEventListener('click', function () { openReview(); });
+    box.appendChild(btn);
+  }
+  function openReview() {
+    var box = document.getElementById('errBox');
+    var items = reviewItems();
+    if (!box || !items.length) return;
+    reviewState = { answers: {} };
+    box.innerHTML = '';
+    var wrap = document.createElement('div');
+    wrap.className = 'quiz err-quiz';
+    items.forEach(function (it, qi) {
+      var q = it.q;
+      var div = document.createElement('div');
+      div.className = 'q';
+      var h = document.createElement('p');
+      h.className = 'q-text';
+      h.textContent = digits(qi + 1) + '. ' + q.q[lang];
+      div.appendChild(h);
+      var tag = document.createElement('p');
+      tag.className = 'err-tag';
+      tag.textContent = errLabel(it.s);
+      div.appendChild(tag);
+      var opts = document.createElement('div');
+      opts.className = 'q-opts';
+      q.o.forEach(function (o, oi) {
+        var lab = document.createElement('label');
+        lab.className = 'q-opt';
+        var input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'err-q' + qi;
+        input.value = oi;
+        input.addEventListener('change', function () { reviewState.answers[qi] = oi; });
+        var sp = document.createElement('span');
+        sp.textContent = o[lang];
+        lab.appendChild(input); lab.appendChild(sp); opts.appendChild(lab);
+      });
+      div.appendChild(opts);
+      wrap.appendChild(div);
+    });
+    var actions = document.createElement('div');
+    actions.className = 'quiz-actions';
+    var sub = document.createElement('button');
+    sub.type = 'button';
+    sub.className = 'quiz-submit';
+    sub.textContent = t('quizSubmit');
+    actions.appendChild(sub);
+    wrap.appendChild(actions);
+    var res = document.createElement('div');
+    res.className = 'quiz-result';
+    res.setAttribute('role', 'status');
+    wrap.appendChild(res);
+    box.appendChild(wrap);
+    sub.addEventListener('click', function () { gradeReview(items, res, wrap); });
+  }
+  function gradeReview(items, res, wrap) {
+    if (Object.keys(reviewState.answers).length < items.length) { say(t('pickFirst')); return; }
+    var stillWrong = [];
+    items.forEach(function (it, qi) {
+      if (reviewState.answers[qi] === it.q.c) removeWrong(it.s, it.i);
+      else stillWrong.push(qi);
+    });
+    if (!readWrong().length) writeJSON(REVIEW_OK_KEY, true);
+    var html = '';
+    if (!stillWrong.length) {
+      html = '<p class="err-ok">' + t('errDone') + '</p>';
+    } else {
+      html = '<p>' + t('errStill', { n: digits(stillWrong.length) }) + '</p><ul class="wrong">';
+      stillWrong.forEach(function (qi) {
+        var it = items[qi];
+        var q = it.q;
+        var ai = reviewState.answers[qi];
+        html += '<li><p class="w-q">' + q.q[lang] + '</p>';
+        html += '<p class="w-line w-bad">✗ ' + t('yourPick') + ' <b>' + q.o[ai][lang] + '</b>';
+        if (q.x && q.x[ai]) html += '<br><span class="w-why">' + t('whyWrong') + ' ' + q.x[ai][lang] + '</span>';
+        html += '</p>';
+        html += '<p class="w-line w-ok">✓ ' + t('correct') + ' <b>' + q.o[q.c][lang] + '</b>';
+        if (q.e) html += '<br><span class="w-why">' + t('whyRight') + ' ' + q.e[lang] + '</span>';
+        html += '</p></li>';
+      });
+      html += '</ul>';
+    }
+    res.className = 'quiz-result ' + (stillWrong.length ? 'bad' : 'ok');
+    res.innerHTML = html;
+    var remaining = readWrong().length;
+    var cnt = document.getElementById('errCount');
+    if (cnt) cnt.textContent = remaining ? t('errCount', { n: digits(remaining) }) : '';
+    if (stillWrong.length) {
+      var again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'quiz-retry';
+      again.textContent = t('quizRetry');
+      again.addEventListener('click', function () { openReview(); });
+      res.appendChild(again);
+    }
+    renderBadges();
   }
 
   buildQuizzes();
