@@ -95,6 +95,8 @@ const EN = {
   outroText: 'If you finish all six you have a real foundation. Next: pick one direction (web, networks, or mobile), keep doing labs and reports in that direction, and join a CTF every month.',
   linkHacker: 'hacker/ app: stories, attacks and defense',
   linkCheck: 'check/ toolbox: phone, email and domain checks',
+  navTermux: 'Termux commands',
+  linkTermux: 'Termux commands page: 40 commands, explained, with copy buttons',
   linkLinks: 'Links page: Telegram channel, WhatsApp channel and room',
   footLinks: 'All links',
   updated: 'Last update: 22 December 2026',
