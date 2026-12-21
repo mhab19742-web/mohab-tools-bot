@@ -1,10 +1,10 @@
-/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v18 */
-var CACHE = 'mohab-joker-learn-v18';
+/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v19 */
+var CACHE = 'mohab-joker-learn-v19';
 var ASSETS = [
   './',
   './index.html',
   './styles.css?v=14',
-  './app.js?v=10',
+  './app.js?v=11',
   './quiz-data.js?v=2',
   './glossary-data.js?v=1',
   './extra-data.js?v=1',
@@ -34,6 +34,7 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf('/audio/') !== -1) return; /* الملفات الصوتية تتسيب للمتصفح */
   if (req.mode === 'navigate') {
     event.respondWith(fetch(req).then(function (res) {
       var copy = res.clone();

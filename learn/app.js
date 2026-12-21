@@ -97,7 +97,7 @@ const EN = {
   linkCheck: 'check/ toolbox: phone, email and domain checks',
   linkLinks: 'Links page: Telegram channel, WhatsApp channel and room',
   footLinks: 'All links',
-  updated: 'Last update: 21 December 2026',
+  updated: 'Last update: 22 December 2026',
   installBtn: 'Install page',
   indep: 'This page is independent, under the name Mohab El Joker, and has no relation to any company or platform mentioned above. All links go to well known learning sites, and the whole path is learning and defense: no attacking tools and no exploit code.'
 };
@@ -1533,7 +1533,13 @@ Object.assign(EN, {
 
   /* ===== سماع الدرس ===== */
   var speaking = { id: null };
+  var audioEl = null;
+  var AUDIO_BASE = './audio/';
   function stopSpeak() {
+    if (audioEl) {
+      try { audioEl.pause(); } catch (e) {}
+      audioEl = null;
+    }
     if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     document.querySelectorAll('.audio-btn.on').forEach(function (b) {
       b.classList.remove('on');
@@ -1554,27 +1560,60 @@ Object.assign(EN, {
     });
     return parts.join('. ');
   }
-  function speakStage(id, btn) {
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { say(t('audioUnsupported')); return; }
-    if (speaking.id === id) { stopSpeak(); return; }
-    stopSpeak();
-    var stage = document.getElementById(id);
-    if (!stage) return;
-    var voices = [];
-    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
-    var ar = voices.filter(function (v) { return String(v.lang || '').toLowerCase().indexOf('ar') === 0; });
-    if (!ar.length) { say(t('audioNoVoice')); return; }
-    var u = new SpeechSynthesisUtterance(stageSpeakText(stage));
-    u.lang = ar[0].lang || 'ar-EG';
-    u.voice = ar[0];
-    u.rate = 0.95;
-    u.onend = function () { stopSpeak(); };
-    u.onerror = function () { stopSpeak(); };
+  function markSpeaking(id, btn) {
     speaking.id = id;
     btn.classList.add('on');
     btn.textContent = t('audioStop');
     say(t('audioReading'));
+  }
+  /* الملف الصوتي الجاهز: لو مش موجود أو المتصفح رفض التشغيل، نرجع لصوت الجهاز */
+  function playStageFile(id, btn) {
+    var a = new Audio();
+    a.preload = 'auto';
+    var fell = false;
+    function fallback() {
+      if (fell) return;
+      fell = true;
+      if (audioEl === a) { try { a.pause(); } catch (e) {} audioEl = null; }
+      if (speaking.id === id) { speaking.id = null; btn.classList.remove('on'); btn.textContent = t('audioBtn'); }
+      speakStageDevice(id, btn);
+    }
+    a.addEventListener('error', fallback);
+    a.addEventListener('ended', function () { if (speaking.id === id) stopSpeak(); });
+    a.src = AUDIO_BASE + id + '-ar.mp3';
+    audioEl = a;
+    markSpeaking(id, btn);
+    var p = null;
+    try { p = a.play(); } catch (e) { fallback(); return; }
+    if (p && p.catch) p.catch(function () { fallback(); });
+  }
+  /* صوت الجهاز: الخطة البديلة لو الملف مش موجود، وللإنجليزي */
+  function speakStageDevice(id, btn) {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { say(t('audioUnsupported')); return; }
+    var stage = document.getElementById(id);
+    if (!stage) return;
+    var want = lang === 'en' ? 'en' : 'ar';
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+    var match = voices.filter(function (v) { return String(v.lang || '').toLowerCase().indexOf(want) === 0; });
+    if (!match.length) match = voices.filter(function (v) { return String(v.lang || '').toLowerCase().indexOf('ar') === 0; });
+    if (!match.length) { say(t('audioNoVoice')); return; }
+    var u = new SpeechSynthesisUtterance(stageSpeakText(stage));
+    u.lang = match[0].lang || (want === 'en' ? 'en-US' : 'ar-EG');
+    u.voice = match[0];
+    u.rate = 0.95;
+    u.onend = function () { stopSpeak(); };
+    u.onerror = function () { stopSpeak(); };
+    markSpeaking(id, btn);
     try { window.speechSynthesis.speak(u); } catch (e) { stopSpeak(); }
+  }
+  function speakStage(id, btn) {
+    if (speaking.id === id) { stopSpeak(); return; }
+    stopSpeak();
+    var stage = document.getElementById(id);
+    if (!stage) return;
+    if (lang === 'ar' && typeof window.Audio === 'function') { playStageFile(id, btn); return; }
+    speakStageDevice(id, btn);
   }
   function renderAudio() {
     STAGES.forEach(function (id) {
