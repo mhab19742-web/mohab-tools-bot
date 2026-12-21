@@ -26,7 +26,7 @@
 <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="./icons/icon-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="./styles.css?v=14">
+<link rel="stylesheet" href="./styles.css?v=15">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow"></div><div class="bg-scan"></div></div>
@@ -72,7 +72,7 @@
       <a class="hero-chip" href="#final" id="navFinal">الاختبار النهائي</a>
       <a class="hero-chip" href="#badges" data-i18n="navBadges">البادجات</a>
       <a class="hero-chip" href="#review" data-i18n="navReview">مراجعة الأخطاء</a>
-      <a class="chip chip-btn links-chip" href="../termux/" data-i18n="navTermux">أوامر تريمكس</a>
+      <a class="hero-chip" href="#termux" data-i18n="navTermux">أوامر تريمكس</a>
       <a class="chip chip-btn links-chip" href="./links/">مهاب الجوكر</a>
     </div>
   </section>
@@ -621,7 +621,7 @@
     <div class="outro-links">
       <a href="../hacker/" data-i18n="linkHacker">تطبيق hacker/ — قصص وهجمات وحماية</a>
       <a href="../check/" data-i18n="linkCheck">صندوق الأدوات check/ — فحص رقم وإيميل ودومين</a>
-      <a href="../termux/" data-i18n="linkTermux">صفحة أوامر تريمكس — ٤٠ أمر بالشرح وزرار نسخ</a>
+      <a href="#termux" data-i18n="linkTermux">صفحة أوامر تريمكس — ٤٠ أمر بالشرح وزرار نسخ</a>
       <a href="./links/" data-i18n="linkLinks">صفحة اللينكات — قناة تيليجرام وقناة وروم واتساب</a>
     </div>
   </section>
@@ -679,6 +679,9 @@
       <a id="certDownload" class="cert-dl" download="mohab-security-certificate.png" data-i18n="certDownload">نزّل الشهادة</a>
     </div>
   </section>
+  <section class="termux-section" id="termux" aria-label="أوامر تريمكس">
+    <iframe id="termuxFrame" src="../termux/?embed=learn" title="أوامر تريمكس" loading="lazy" height="1800"></iframe>
+  </section>
 </main>
 
 <footer class="foot">
@@ -697,6 +700,6 @@
 <script src="./glossary-data.js?v=1"></script>
 <script src="./extra-data.js?v=1"></script>
 <script src="./more-data.js?v=1"></script>
-<script src="./app.js?v=12"></script>
+<script src="./app.js?v=13"></script>
 </body>
 </html>
