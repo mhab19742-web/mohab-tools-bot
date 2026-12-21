@@ -136,6 +136,9 @@ body[dir="rtl"] .toast.show{transform:translateX(50%) translateY(0)}
   color:#a8f5c9;background:rgba(53,224,138,.07);border:1px solid rgba(53,224,138,.25)}
 .hero-chip:active{transform:scale(.97)}
 
+.termux-section{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:rgba(8,4,9,.55);scroll-margin-top:12px}
+.termux-section iframe{display:block;width:100%;min-height:1800px;border:0;background:transparent}
+
 /* ===== اختبار المرحلة ===== */
 .quiz{margin:14px 16px 16px;border:1px solid rgba(255,45,80,.2);border-radius:14px;background:rgba(0,0,0,.3);padding:12px}
 .quiz-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
