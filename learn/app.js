@@ -210,6 +210,32 @@ Object.assign(EN, {
   const EN_META = 'An Arabic security learning path in 10 stages: networking, Linux, web security, legal practice, protecting yourself, writing a vulnerability report, packet analysis, cryptography, identity, and incident response. Free, no signup.';
 
   let lang = localStorage.getItem('learn-lang') === 'en' ? 'en' : 'ar';
+  const termuxFrame = document.getElementById('termuxFrame');
+
+  function syncTermuxLanguage() {
+    if (!termuxFrame) return;
+    termuxFrame.title = lang === 'en' ? 'Termux commands' : 'أوامر تريمكس';
+    const section = document.getElementById('termux');
+    if (section) section.setAttribute('aria-label', termuxFrame.title);
+    if (termuxFrame.contentWindow) {
+      termuxFrame.contentWindow.postMessage({ type: 'learn-language', language: lang }, window.location.origin);
+    }
+  }
+
+  if (termuxFrame) {
+    termuxFrame.addEventListener('load', syncTermuxLanguage);
+    window.addEventListener('message', function (event) {
+      if (event.origin !== window.location.origin || event.source !== termuxFrame.contentWindow || !event.data) return;
+      if (event.data.type === 'termux-embed-toast') {
+        if (typeof say === 'function' && typeof event.data.message === 'string') say(event.data.message.slice(0, 160));
+        return;
+      }
+      if (event.data.type !== 'termux-embed-height') return;
+      const height = Number(event.data.height);
+      if (!Number.isFinite(height) || height < 400) return;
+      termuxFrame.style.height = Math.min(height, 14000) + 'px';
+    });
+  }
 
   function applyLang(next) {
     lang = next === 'en' ? 'en' : 'ar';
@@ -230,6 +256,7 @@ Object.assign(EN, {
     paintProgress();
     if (typeof stopSpeak === 'function') stopSpeak();
     if (typeof renderDynamic === 'function') renderDynamic();
+    syncTermuxLanguage();
   }
 
   /* ===== التقدّم ===== */
