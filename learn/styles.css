@@ -76,6 +76,9 @@ main{max-width:620px;margin:0 auto;display:grid;gap:14px}
 .stage-head.has-bg h2{text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 26px rgba(0,0,0,.8)}
 .stage-head.has-bg .why{color:#f2dbe1;text-shadow:0 1px 9px rgba(0,0,0,.95)}
 @media(min-width:520px){.stage-head.has-bg{min-height:320px}}
+#s1 .stage-head.has-bg .head-bg{object-position:50% 42%}
+#s2 .stage-head.has-bg .head-bg{object-position:50% 38%}
+#s3 .stage-head.has-bg .head-bg{object-position:50% 28%}
 .cols{display:grid;gap:12px;padding:12px 16px 0}
 @media(min-width:520px){.cols{grid-template-columns:1fr 1fr}}
 .col h3{margin:0 0 6px;font-size:.82rem;color:var(--red-soft);letter-spacing:.2px}
