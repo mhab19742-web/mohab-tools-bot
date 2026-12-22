@@ -1,14 +1,12 @@
-/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v28 */
-var CACHE = 'mohab-joker-learn-v28';
+/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v29 */
+var CACHE = 'mohab-joker-learn-v29';
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=15',
-  './app.js?v=16',
-  '../termux/?embed=learn&v=4',
-  '../termux/styles.css?v=3',
-  '../termux/app.js?v=3',
-  '../termux/img/termux-head.webp',
+  './styles.css?v=16',
+  './app.js?v=17',
+  './termux-data.js?v=1',
+  './termux-commands.js?v=1',
   './quiz-data.js?v=2',
   './glossary-data.js?v=1',
   './extra-data.js?v=1',

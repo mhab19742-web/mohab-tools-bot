@@ -26,7 +26,7 @@
 <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="./icons/icon-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="./styles.css?v=15">
+<link rel="stylesheet" href="./styles.css?v=16">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow"></div><div class="bg-scan"></div></div>
@@ -621,7 +621,7 @@
     <div class="outro-links">
       <a href="../hacker/" data-i18n="linkHacker">تطبيق hacker/ — قصص وهجمات وحماية</a>
       <a href="../check/" data-i18n="linkCheck">صندوق الأدوات check/ — فحص رقم وإيميل ودومين</a>
-      <a href="#termux" data-i18n="linkTermux">صفحة أوامر تريمكس — ٤٠ أمر بالشرح وزرار نسخ</a>
+      <a href="#termux" data-i18n="linkTermux">أوامر تريمكس — ٤٠ أمر بالشرح وزرار نسخ</a>
       <a href="./links/" data-i18n="linkLinks">صفحة اللينكات — قناة تيليجرام وقناة وروم واتساب</a>
     </div>
   </section>
@@ -679,8 +679,40 @@
       <a id="certDownload" class="cert-dl" download="mohab-security-certificate.png" data-i18n="certDownload">نزّل الشهادة</a>
     </div>
   </section>
-  <section class="termux-section" id="termux" aria-label="أوامر تريمكس">
-    <iframe id="termuxFrame" src="../termux/?embed=learn&amp;v=4" title="أوامر تريمكس" loading="lazy" height="1800"></iframe>
+  <section class="card termux" id="termux" aria-label="أوامر تريمكس">
+    <p class="tm-kicker" data-i18n="tmKicker">صفحة الأدوات</p>
+    <h2 class="tm-title" data-i18n="tmTitle">أوامر تريمكس</h2>
+    <p class="tm-lead" data-i18n="tmLead">٤٠ أمر بيغطّي اللي المبتدئ محتاجه فعلًا: من أول تحديث الحزم لحد الشبكة والصلاحيات. كل أمر في كارت، وجنبه زرار نسخ.</p>
+    <div class="stats">
+      <div class="stat"><b data-i18n="tmStN1">٤٠</b><span data-i18n="tmSt1">أمر</span></div>
+      <div class="stat"><b data-i18n="tmStN2">٦</b><span data-i18n="tmSt2">أقسام</span></div>
+      <div class="stat"><b aria-hidden="true">✓</b><span data-i18n="tmSt3">نسخ بضغطة</span></div>
+    </div>
+    <div class="tm-video">
+      <h3 class="tm-sub" data-i18n="tmVideoTitle">فيديو الشرح</h3>
+      <div class="tm-video-wrap">
+        <iframe id="ytFrame" src="https://www.youtube.com/embed/gegIN6BKHZk?rel=0&amp;modestbranding=1"
+          title="شرح تريمكس بالعربي" loading="lazy" allowfullscreen
+          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <p class="tm-note" data-i18n="tmVideoNote">شرح عربي لتثبيت تريمكس والأوامر الأساسية من أول مرة. الفيديو مش بتاعي.</p>
+      <p class="tm-note"><a href="https://www.youtube.com/watch?v=gegIN6BKHZk" target="_blank" rel="noopener noreferrer" data-i18n="tmVideoLink">اتفرّج عليه على يوتيوب</a></p>
+    </div>
+    <div class="tm-warn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.6 20h18.8L12 3z"/><path d="M12 9.5v5"/><path d="M12 17.2v.2"/></svg>
+      <p data-i18n="tmWarn">الأوامر دي للجهاز بتاعك، أو جهاز مسموح لك تستخدمه. أي شبكة أو حساب مش بتاعك ومن غير إذن مكتوب = جريمة، مش اختبار.</p>
+    </div>
+    <div class="tm-tools">
+      <div class="tm-search">
+        <span aria-hidden="true">🔎</span>
+        <input id="termuxQ" type="search" placeholder="دوّر على أمر… (ملفات، شبكة، صلاحيات)" aria-label="بحث في أوامر تريمكس" autocomplete="off">
+      </div>
+      <div class="tm-chips" id="termuxChips" role="group" aria-label="أقسام أوامر تريمكس"></div>
+      <p class="tm-count" id="termuxCount" role="status"></p>
+    </div>
+    <div class="tm-list" id="termuxCmds"></div>
+    <p class="tm-outro" data-i18n="tmOutro">دي أوامر الأساس. بعدها كمّل على مسار الأمان فوق، وكل أمر هنا ليه شرح عربي وإنجليزي.</p>
   </section>
 </main>
 
@@ -696,10 +728,12 @@
   <p class="foot-dim" data-i18n="indep">الصفحة دي مستقلة باسم «مهاب الجوكࢪ» ومالهاش أي علاقة بأي شركة أو منصة مذكورة فوق. كل اللينكات لمواقع تعليمية معروفة، والمسار كله تعليم وحماية — مفيش أدوات هجوم ولا أكواد استغلال.</p>
 </footer>
 
+<script src="./termux-data.js?v=1"></script>
+<script src="./termux-commands.js?v=1"></script>
 <script src="./quiz-data.js?v=2"></script>
 <script src="./glossary-data.js?v=1"></script>
 <script src="./extra-data.js?v=1"></script>
 <script src="./more-data.js?v=1"></script>
-<script src="./app.js?v=16"></script>
+<script src="./app.js?v=17"></script>
 </body>
 </html>

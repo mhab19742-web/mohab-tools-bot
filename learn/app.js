@@ -96,8 +96,17 @@ const EN = {
   linkHacker: 'hacker/ app: stories, attacks and defense',
   linkCheck: 'check/ toolbox: phone, email and domain checks',
   navTermux: 'Termux commands',
-  linkTermux: 'Termux commands page: 40 commands, explained, with copy buttons',
+  linkTermux: 'Termux commands: 40 commands, explained, with copy buttons',
   linkLinks: 'Links page: Telegram channel, WhatsApp channel and room',
+  tmKicker: 'Tools page',
+  tmTitle: 'Termux commands',
+  tmLead: '40 commands that cover what a beginner actually needs, from the first package update to network and permissions. Every command gets a card and a copy button.',
+  tmStN1: '40', tmSt1: 'commands', tmStN2: '6', tmSt2: 'sections', tmSt3: 'one-tap copy',
+  tmVideoTitle: 'Walkthrough video',
+  tmVideoNote: 'An Arabic walkthrough of installing Termux and the core commands. The video is not mine.',
+  tmVideoLink: 'Watch it on YouTube',
+  tmWarn: 'These commands are for your own device, or one you are allowed to use. Any network or account that is not yours, without written permission, is a crime, not a test.',
+  tmOutro: 'These are the basics. Then continue up the security path; every command here is explained in Arabic and English.',
   footLinks: 'All links',
   updated: 'Last update: 22 December 2026',
   installBtn: 'Install page',
@@ -210,93 +219,6 @@ Object.assign(EN, {
   const EN_META = 'An Arabic security learning path in 10 stages: networking, Linux, web security, legal practice, protecting yourself, writing a vulnerability report, packet analysis, cryptography, identity, and incident response. Free, no signup.';
 
   let lang = localStorage.getItem('learn-lang') === 'en' ? 'en' : 'ar';
-  const termuxFrame = document.getElementById('termuxFrame');
-  let termuxJumpPending = window.location.hash === '#termux';
-  let termuxJumpFinalizeTimer = null;
-
-  function scheduleTermuxJumpFinalize() {
-    if (termuxJumpFinalizeTimer) window.clearTimeout(termuxJumpFinalizeTimer);
-    termuxJumpFinalizeTimer = window.setTimeout(function () {
-      termuxJumpFinalizeTimer = null;
-      if (scrollToTermuxCommands()) termuxJumpPending = false;
-    }, 500);
-  }
-
-  function scrollToTermuxCommands() {
-    if (!termuxJumpPending || !termuxFrame) return false;
-    let firstCommand;
-    try {
-      firstCommand = termuxFrame.contentDocument && termuxFrame.contentDocument.querySelector('#cmds .cmd');
-    } catch (e) {
-      return false;
-    }
-    if (!firstCommand) return false;
-    window.requestAnimationFrame(function () {
-      const frameRect = termuxFrame.getBoundingClientRect();
-      const commandRect = firstCommand.getBoundingClientRect();
-      const targetTop = window.scrollY + frameRect.top + commandRect.top - 12;
-      window.scrollTo(0, Math.max(0, targetTop));
-    });
-    return true;
-  }
-
-  function scrollToTermuxSection() {
-    const section = document.getElementById('termux');
-    if (!section) return;
-    const sectionTop = window.scrollY + section.getBoundingClientRect().top - 12;
-    window.scrollTo(0, Math.max(0, sectionTop));
-  }
-
-  function jumpToTermuxCommands(event) {
-    event.preventDefault();
-    termuxJumpPending = true;
-    if (window.location.hash !== '#termux') window.history.pushState(null, '', '#termux');
-    if (!scrollToTermuxCommands()) scrollToTermuxSection();
-    else scheduleTermuxJumpFinalize();
-  }
-
-  document.querySelectorAll('a[href="#termux"]').forEach(function (link) {
-    link.addEventListener('click', jumpToTermuxCommands);
-  });
-  window.addEventListener('hashchange', function () {
-    if (window.location.hash !== '#termux') return;
-    termuxJumpPending = true;
-    if (!scrollToTermuxCommands()) scrollToTermuxSection();
-    else scheduleTermuxJumpFinalize();
-  });
-
-  function syncTermuxLanguage() {
-    if (!termuxFrame) return;
-    termuxFrame.title = lang === 'en' ? 'Termux commands' : 'أوامر تريمكس';
-    const section = document.getElementById('termux');
-    if (section) section.setAttribute('aria-label', termuxFrame.title);
-    if (termuxFrame.contentWindow) {
-      termuxFrame.contentWindow.postMessage({ type: 'learn-language', language: lang }, window.location.origin);
-    }
-  }
-
-  if (termuxFrame) {
-    termuxFrame.addEventListener('load', function () {
-      syncTermuxLanguage();
-      if (termuxJumpPending) window.setTimeout(function () {
-        if (scrollToTermuxCommands()) scheduleTermuxJumpFinalize();
-      }, 180);
-    });
-    window.addEventListener('message', function (event) {
-      if (event.origin !== window.location.origin || event.source !== termuxFrame.contentWindow || !event.data) return;
-      if (event.data.type === 'termux-embed-toast') {
-        if (typeof say === 'function' && typeof event.data.message === 'string') say(event.data.message.slice(0, 160));
-        return;
-      }
-      if (event.data.type !== 'termux-embed-height') return;
-      const height = Number(event.data.height);
-      if (!Number.isFinite(height) || height < 400) return;
-      termuxFrame.style.height = Math.min(height, 14000) + 'px';
-      if (termuxJumpPending) window.requestAnimationFrame(function () {
-        if (scrollToTermuxCommands()) scheduleTermuxJumpFinalize();
-      });
-    });
-  }
 
   function applyLang(next) {
     lang = next === 'en' ? 'en' : 'ar';
@@ -317,7 +239,7 @@ Object.assign(EN, {
     paintProgress();
     if (typeof stopSpeak === 'function') stopSpeak();
     if (typeof renderDynamic === 'function') renderDynamic();
-    syncTermuxLanguage();
+    if (window.TERMUX_NATIVE && typeof window.TERMUX_NATIVE.setLang === 'function') window.TERMUX_NATIVE.setLang(lang);
   }
 
   /* ===== التقدّم ===== */
@@ -375,6 +297,7 @@ Object.assign(EN, {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
   }
+  window.learnSay = say;
 
   /* ===== نسخ القالب ===== */
   const copyBtn = document.getElementById('copyTpl');
