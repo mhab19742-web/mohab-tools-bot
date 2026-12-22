@@ -38,7 +38,7 @@ const WEEKLY_DAYS = 7;
 const STATE_KEY = "state";
 // صورة شاشة المطور (من GitHub Pages بتاع نفس الريبو)
 const OWNER_IMAGE = "https://mhab19742-web.github.io/mohab-tools-bot/assets/owner-start.jpg";
-const CARD_IMAGE = "https://mhab19742-web.github.io/mohab-tools-bot/ranking-card.jpg";
+const CARD_IMAGE = "https://mhab19742-web.github.io/mohab-tools-bot/ranking-card-v2.jpg";
 const DEFAULT_CHANNEL = "@mohab_jokr";
 const DEFAULT_OWNER = "MOHAB_EL_JOKER";
 
