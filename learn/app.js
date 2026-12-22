@@ -212,6 +212,15 @@ Object.assign(EN, {
   let lang = localStorage.getItem('learn-lang') === 'en' ? 'en' : 'ar';
   const termuxFrame = document.getElementById('termuxFrame');
   let termuxJumpPending = window.location.hash === '#termux';
+  let termuxJumpFinalizeTimer = null;
+
+  function scheduleTermuxJumpFinalize() {
+    if (termuxJumpFinalizeTimer) window.clearTimeout(termuxJumpFinalizeTimer);
+    termuxJumpFinalizeTimer = window.setTimeout(function () {
+      termuxJumpFinalizeTimer = null;
+      if (scrollToTermuxCommands()) termuxJumpPending = false;
+    }, 500);
+  }
 
   function scrollToTermuxCommands() {
     if (!termuxJumpPending || !termuxFrame) return false;
@@ -222,7 +231,6 @@ Object.assign(EN, {
       return false;
     }
     if (!firstCommand) return false;
-    termuxJumpPending = false;
     window.requestAnimationFrame(function () {
       const frameRect = termuxFrame.getBoundingClientRect();
       const commandRect = firstCommand.getBoundingClientRect();
@@ -244,6 +252,7 @@ Object.assign(EN, {
     termuxJumpPending = true;
     if (window.location.hash !== '#termux') window.history.pushState(null, '', '#termux');
     if (!scrollToTermuxCommands()) scrollToTermuxSection();
+    else scheduleTermuxJumpFinalize();
   }
 
   document.querySelectorAll('a[href="#termux"]').forEach(function (link) {
@@ -253,6 +262,7 @@ Object.assign(EN, {
     if (window.location.hash !== '#termux') return;
     termuxJumpPending = true;
     if (!scrollToTermuxCommands()) scrollToTermuxSection();
+    else scheduleTermuxJumpFinalize();
   });
 
   function syncTermuxLanguage() {
@@ -268,7 +278,9 @@ Object.assign(EN, {
   if (termuxFrame) {
     termuxFrame.addEventListener('load', function () {
       syncTermuxLanguage();
-      if (termuxJumpPending) window.setTimeout(scrollToTermuxCommands, 180);
+      if (termuxJumpPending) window.setTimeout(function () {
+        if (scrollToTermuxCommands()) scheduleTermuxJumpFinalize();
+      }, 180);
     });
     window.addEventListener('message', function (event) {
       if (event.origin !== window.location.origin || event.source !== termuxFrame.contentWindow || !event.data) return;
@@ -280,7 +292,9 @@ Object.assign(EN, {
       const height = Number(event.data.height);
       if (!Number.isFinite(height) || height < 400) return;
       termuxFrame.style.height = Math.min(height, 14000) + 'px';
-      if (termuxJumpPending) window.requestAnimationFrame(scrollToTermuxCommands);
+      if (termuxJumpPending) window.requestAnimationFrame(function () {
+        if (scrollToTermuxCommands()) scheduleTermuxJumpFinalize();
+      });
     });
   }
 
