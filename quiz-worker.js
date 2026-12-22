@@ -329,6 +329,7 @@ let CHANNEL_CACHE = DEFAULT_CHANNEL;
 
 
 // ------------------------------------------------------------------ المطور
+// كل حاجة هنا متقفلة على owner id: مفيش زرار بيظهر لغيره، ومفيش فعل بيتنفذ لغيره.
 
 function isOwner(st, userId) {
   return Boolean(st.owner_id) && String(userId) === String(st.owner_id);
@@ -342,30 +343,41 @@ function isClosed(st, dateStr) {
   return Boolean(st.closed && st.closed[dateStr]);
 }
 
-function ownerPanel(st, now) {
+function backRow() {
+  return [{ text: "🔙 رجوع", callback_data: "m:menu" }];
+}
+
+function confirmRows(label, action) {
+  return [
+    [{ text: label, callback_data: "y:" + action }],
+    [{ text: "✖️ إلغاء", callback_data: "x:cancel" }, { text: "🔙 رجوع", callback_data: "m:menu" }],
+  ];
+}
+
+function menuText() {
+  return "🎛️ <b>لوحة التحكم</b>\n<i>الزرار دي بتظهرلك إنت بس.</i>";
+}
+
+function menuKeyboard(st, now) {
   const closed = isClosed(st, cairo(now).dateStr);
-  return {
-    text: "🎛️ <b>لوحة التحكم</b>\n<i>الزرار دي بتظهرلك إنت بس.</i>",
-    keyboard: [
-      [{ text: "📣 نزّل السؤال دلوقتي", callback_data: "o:post" },
-       { text: "🔁 إعادة نشر السؤال", callback_data: "o:repost" }],
-      [{ text: "🏆 ترتيب الأسبوع", callback_data: "o:weekly" },
-       { text: "📊 إحصائيات", callback_data: "o:stats" }],
-      [{ text: "👥 المشاركين", callback_data: "o:people" },
-       { text: closed ? "🔓 افتح السؤال" : "⏱️ اقفل السؤال", callback_data: "o:close" }],
-      [{ text: "🧪 معاينة رسايل النهاردة", callback_data: "o:preview" }],
-    ],
-  };
+  return [
+    [{ text: "📣 نزّل السؤال دلوقتي", callback_data: "o:post" },
+     { text: "🔁 إعادة نشر السؤال", callback_data: "o:repost" }],
+    [{ text: "🏆 ترتيب الأسبوع", callback_data: "o:weekly" },
+     { text: "📊 إحصائيات", callback_data: "o:stats" }],
+    [{ text: "👥 المشاركين", callback_data: "o:people" },
+     { text: closed ? "🔓 افتح السؤال" : "⏱️ اقفل السؤال", callback_data: "o:close" }],
+    [{ text: "📥 نسخة احتياطية", callback_data: "o:backup" }],
+  ];
 }
 
 async function sendOwnerPanel(env, st, chatId, now) {
-  const panel = ownerPanel(st, now);
   const res = await tg(env, "sendPhoto", {
     chat_id: chatId,
     photo: OWNER_IMAGE,
-    caption: panel.text,
+    caption: menuText(),
     parse_mode: "HTML",
-    reply_markup: { inline_keyboard: panel.keyboard },
+    reply_markup: { inline_keyboard: menuKeyboard(st, now) },
   });
   st.last_panel = {
     ok: Boolean(res.ok),
@@ -374,8 +386,30 @@ async function sendOwnerPanel(env, st, chatId, now) {
   };
   if (!res.ok) {
     console.log("sendPhoto للوحة فشلت (" + res.description + ") — هبعت نص");
-    await reply(env, chatId, panel.text, panel.keyboard);
+    await reply(env, chatId, menuText(), menuKeyboard(st, now));
   }
+}
+
+// بتعدّل الرسالة اللي جواه الزرار، ولو كانت صورة بتشيلها وتبعت رسالة نص
+async function ownerScreen(env, chatId, messageId, isPhoto, text, keyboard) {
+  if (messageId && isPhoto) {
+    await tg(env, "deleteMessage", { chat_id: chatId, message_id: messageId });
+    await reply(env, chatId, text, keyboard);
+    return;
+  }
+  if (messageId) {
+    const res = await tg(env, "editMessageText", {
+      chat_id: chatId,
+      message_id: messageId,
+      text,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      reply_markup: { inline_keyboard: keyboard },
+    });
+    if (res.ok) return;
+    if (String(res.description || "").includes("not modified")) return;
+  }
+  await reply(env, chatId, text, keyboard);
 }
 
 function todayStats(st, now) {
@@ -416,6 +450,143 @@ function peopleList(st) {
   });
   if (rows.length > 30) lines.push("… و" + arNum(rows.length - 30) + " كمان");
   return lines.join("\n");
+}
+
+async function sendBackup(env, st, chatId, now) {
+  if (!env.BOT_TOKEN) return null;
+  const form = new FormData();
+  form.append("chat_id", String(chatId));
+  form.append("caption", "📥 نسخة احتياطية من نقاط المسابقة — " + arDate(cairo(now).dateStr));
+  form.append("document",
+    new Blob([JSON.stringify(st, null, 1)], { type: "application/json" }),
+    "quiz-state-" + cairo(now).dateStr + ".json");
+  try {
+    const res = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendDocument", { method: "POST", body: form });
+    return await res.json();
+  } catch (err) {
+    return { ok: false, description: String(err) };
+  }
+}
+
+async function doPost(env, st, now) {
+  const posted = await postQuestion(env, st, now, true);
+  return posted
+    ? "✅ السؤال نزل في القناة دلوقتي."
+    : "السؤال نازل خلاص النهاردة — مش هينزل تاني.";
+}
+
+async function doRepost(env, st, now) {
+  const open = openQuestion(st, now);
+  if (!open.date) return "مفيش سؤال مفتوح أعيده دلوقتي.";
+  const item = itemFor(open.date);
+  const username = await botUsername(env, st);
+  const text = buildQuestionText(item, open.date, previousQuestion(st, open.date), username, open.closes);
+  const res = await sendMessage(env, channel(env), text);
+  if (!res.ok) return "فشل النشر: " + res.description;
+  const info = st.posts["q:" + open.date] || {};
+  info.msg_id = res.result && res.result.message_id;
+  info.reposts = (info.reposts || 0) + 1;
+  st.posts["q:" + open.date] = info;
+  return "🔁 السؤال اتنشر تاني في القناة — مفتوح لحد " + arClock(open.closes) + ".";
+}
+
+async function doWeekly(env, st, now) {
+  const posted = await postWeekly(env, st, now, true);
+  return posted
+    ? "✅ ترتيب الأسبوع نزل في القناة، والفايزين اتبعتلهم."
+    : "الترتيب نازل خلاص — مش هينزل تاني.";
+}
+
+async function ownerAction(env, st, action, user, now, ctx) {
+  if (!isOwner(st, user.id)) return; // أي حد تاني: مفيش أي معلومة ولا فعل
+  const chatId = user.id;
+  const c = cairo(now);
+  const show = (text, keyboard) => ownerScreen(env, chatId, ctx.messageId, ctx.isPhoto, text, keyboard);
+
+  if (action === "menu") {
+    await show(menuText(), menuKeyboard(st, now));
+    return;
+  }
+  if (action === "stats") {
+    await show(todayStats(st, now), [backRow()]);
+    return;
+  }
+  if (action === "people") {
+    await show(peopleList(st), [backRow()]);
+    return;
+  }
+  if (action === "close") {
+    st.closed = st.closed || {};
+    if (st.closed[c.dateStr]) {
+      delete st.closed[c.dateStr];
+      await show("🔓 السؤال اتفتح تاني — الإجابات شغالة.", [backRow()]);
+    } else {
+      st.closed[c.dateStr] = true;
+      await show("⏱️ السؤال اتقفل — مفيش إجابات جديدة النهاردة.", [backRow()]);
+    }
+    return;
+  }
+  if (action === "backup") {
+    const res = await sendBackup(env, st, chatId, now);
+    await show(res && res.ok ? "📥 بعتلك نسخة احتياطية من الحالة فوق." : "مقدرتش أبعت النسخة الاحتياطية.", [backRow()]);
+    return;
+  }
+  if (action === "post") {
+    if (st.posts["q:" + c.dateStr]) {
+      await show("📣 سؤال النهاردة نازل خلاص — مش هينزل تاني.\nلو عايز نسخة تانية في القناة استخدم «إعادة نشر».",
+        [[{ text: "🔁 إعادة نشر السؤال المفتوح", callback_data: "o:repost" }], backRow()]);
+      return;
+    }
+    const username = await botUsername(env, st);
+    const preview = buildQuestionText(itemFor(c.dateStr), c.dateStr, postedQuestion(st), username,
+      new Date(now.getTime() + OPEN_HOURS * 3600000));
+    await show("👀 <b>دي الرسالة اللي هتنزل في القناة:</b>\n\n" + preview + "\n\nتحب أنشرها؟",
+      confirmRows("✅ انشر في القناة", "post"));
+    return;
+  }
+  if (action === "repost") {
+    const open = openQuestion(st, now);
+    if (!open.date) {
+      await show("مفيش سؤال مفتوح أعيده دلوقتي.", [backRow()]);
+      return;
+    }
+    const username = await botUsername(env, st);
+    const preview = buildQuestionText(itemFor(open.date), open.date, previousQuestion(st, open.date), username, open.closes);
+    await show("👀 <b>دي الرسالة اللي هتنشر تاني في القناة:</b>\n\n" + preview + "\n\nتحب أنشرها؟",
+      confirmRows("✅ انشر في القناة", "repost"));
+    return;
+  }
+  if (action === "weekly") {
+    const boundary = weeklyBoundary(now);
+    const key = "w:" + cairo(boundary).dateStr;
+    if (st.posts[key]) {
+      await show("🏆 ترتيب الأسبوع نزل خلاص — مش هينزل تاني.", [backRow()]);
+      return;
+    }
+    const ranking = weeklyRanking(st, boundary);
+    const startDate = cairo(new Date(boundary.getTime() - WEEKLY_DAYS * 86400000)).dateStr;
+    const endDate = cairo(boundary).dateStr;
+    const preview = buildWeeklyText(ranking, st.users, startDate, endDate);
+    await show("👀 <b>دي رسالة الترتيب اللي هتنزل في القناة:</b>\n\n" + preview + "\n\nتحب أنشرها؟",
+      confirmRows("✅ انشر في القناة", "weekly"));
+    return;
+  }
+}
+
+// تأكيد النشر: y:<action> أو إلغاء x:cancel
+async function ownerConfirm(env, st, action, user, now, ctx) {
+  if (!isOwner(st, user.id)) return;
+  const chatId = user.id;
+  const show = (text, keyboard) => ownerScreen(env, chatId, ctx.messageId, ctx.isPhoto, text, keyboard);
+  if (action === "cancel") {
+    await show("✖️ اتلغى — مفيش حاجة اتنشرت.", [backRow()]);
+    return;
+  }
+  let text = "تم.";
+  if (action === "post") text = await doPost(env, st, now);
+  else if (action === "repost") text = await doRepost(env, st, now);
+  else if (action === "weekly") text = await doWeekly(env, st, now);
+  await show(text, [backRow()]);
 }
 
 // ------------------------------------------------------------------- النشر
@@ -695,73 +866,6 @@ async function grade(env, st, dateStr, option, user, now) {
   console.log("إجابة " + uid + ": " + (ok ? "صح" : "غلط") + " على " + dateStr);
 }
 
-async function ownerAction(env, st, action, user, now) {
-  if (!isOwner(st, user.id)) return; // أي حد تاني: مفيش أي معلومة ولا فعل
-  const chatId = user.id;
-  if (action === "post") {
-    const posted = await postQuestion(env, st, now, true);
-    await reply(env, chatId, posted
-      ? "✅ السؤال نزل في القناة دلوقتي."
-      : "السؤال نازل خلاص النهاردة — مش هينزل تاني.");
-    return;
-  }
-  if (action === "weekly") {
-    const posted = await postWeekly(env, st, now, true);
-    await reply(env, chatId, posted
-      ? "✅ ترتيب الأسبوع نزل في القناة، والفايزين اتبعتلهم."
-      : "الترتيب نازل خلاص — مش هينزل تاني.");
-    return;
-  }
-  if (action === "repost") {
-    const open = openQuestion(st, now);
-    if (!open.date) {
-      await reply(env, chatId, "مفيش سؤال مفتوح أعيده دلوقتي.");
-      return;
-    }
-    const item = itemFor(open.date);
-    const username = await botUsername(env, st);
-    const text = buildQuestionText(item, open.date, previousQuestion(st, open.date), username, open.closes);
-    const res = await sendMessage(env, channel(env), text);
-    if (!res.ok) {
-      await reply(env, chatId, "فشل النشر: " + res.description);
-      return;
-    }
-    const info = st.posts["q:" + open.date] || {};
-    info.msg_id = res.result && res.result.message_id;
-    info.reposts = (info.reposts || 0) + 1;
-    st.posts["q:" + open.date] = info;
-    await reply(env, chatId, "🔁 السؤال اتنشر تاني في القناة — مفتوح لحد " + arClock(open.closes) + ".");
-    return;
-  }
-  if (action === "close") {
-    const c = cairo(now);
-    st.closed = st.closed || {};
-    if (st.closed[c.dateStr]) {
-      delete st.closed[c.dateStr];
-      await reply(env, chatId, "🔓 السؤال اتفتح تاني — الإجابات شغالة.");
-    } else {
-      st.closed[c.dateStr] = true;
-      await reply(env, chatId, "⏱️ السؤال اتقفل — مفيش إجابات جديدة النهاردة.");
-    }
-    return;
-  }
-  if (action === "preview") {
-    const c = cairo(now);
-    const username = await botUsername(env, st);
-    const item = itemFor(c.dateStr);
-    const text = buildQuestionText(item, c.dateStr, previousQuestion(st, c.dateStr), username,
-      new Date(now.getTime() + OPEN_HOURS * 3600000));
-    await reply(env, chatId, "🧪 <b>دي رسالة القناة زي ما هتنزل:</b>\n\n" + text);
-    return;
-  }
-  if (action === "stats") {
-    await reply(env, chatId, todayStats(st, now));
-    return;
-  }
-  if (action === "people") {
-    await reply(env, chatId, peopleList(st));
-  }
-}
 
 async function handleUpdate(env, st, update, now) {
   if (update.callback_query) {
@@ -769,8 +873,15 @@ async function handleUpdate(env, st, update, now) {
     const user = query.from || {};
     const data = query.data || "";
     await tg(env, "answerCallbackQuery", { callback_query_id: query.id });
-    if (data.startsWith("o:")) {
-      await ownerAction(env, st, data.slice(2), user, now);
+    if (data.startsWith("o:") || data.startsWith("y:") || data.startsWith("x:") || data.startsWith("m:")) {
+      const qmsg = query.message || {};
+      const ctx = { messageId: qmsg.message_id, isPhoto: Boolean(qmsg.photo) };
+      const action = data.slice(2);
+      if (data.startsWith("y:") || data.startsWith("x:")) {
+        await ownerConfirm(env, st, action, user, now, ctx);
+      } else {
+        await ownerAction(env, st, action, user, now, ctx);
+      }
       return;
     }
     if (data.startsWith("a:")) {
