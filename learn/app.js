@@ -227,19 +227,23 @@ Object.assign(EN, {
       const frameRect = termuxFrame.getBoundingClientRect();
       const commandRect = firstCommand.getBoundingClientRect();
       const targetTop = window.scrollY + frameRect.top + commandRect.top - 12;
-      window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+      window.scrollTo(0, Math.max(0, targetTop));
     });
     return true;
+  }
+
+  function scrollToTermuxSection() {
+    const section = document.getElementById('termux');
+    if (!section) return;
+    const sectionTop = window.scrollY + section.getBoundingClientRect().top - 12;
+    window.scrollTo(0, Math.max(0, sectionTop));
   }
 
   function jumpToTermuxCommands(event) {
     event.preventDefault();
     termuxJumpPending = true;
     if (window.location.hash !== '#termux') window.history.pushState(null, '', '#termux');
-    if (!scrollToTermuxCommands()) {
-      const section = document.getElementById('termux');
-      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (!scrollToTermuxCommands()) scrollToTermuxSection();
   }
 
   document.querySelectorAll('a[href="#termux"]').forEach(function (link) {
@@ -248,10 +252,7 @@ Object.assign(EN, {
   window.addEventListener('hashchange', function () {
     if (window.location.hash !== '#termux') return;
     termuxJumpPending = true;
-    if (!scrollToTermuxCommands()) {
-      const section = document.getElementById('termux');
-      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (!scrollToTermuxCommands()) scrollToTermuxSection();
   });
 
   function syncTermuxLanguage() {
