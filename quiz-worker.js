@@ -31,6 +31,8 @@ const WEEKLY_WEEKDAY = 4; // 0 = الاتنين، 4 = الجمعة
 const WEEKLY_HOUR = 22; // الترتيب ١٠ بالليل
 const WEEKLY_DAYS = 7;
 const STATE_KEY = "state";
+// صورة شاشة المطور (من GitHub Pages بتاع نفس الريبو)
+const OWNER_IMAGE = "https://mhab19742-web.github.io/mohab-tools-bot/assets/owner-start.jpg";
 const DEFAULT_CHANNEL = "@mohab_jokr";
 const DEFAULT_OWNER = "MOHAB_EL_JOKER";
 
@@ -229,6 +231,7 @@ function openQuestion(st, now) {
   if (!opened || isNaN(opened.getTime())) return { date: null, closes: null };
   const closes = new Date(opened.getTime() + OPEN_HOURS * 3600000);
   if (now.getTime() >= closes.getTime()) return { date: null, closes: null };
+  if (st.closed && st.closed[dateStr]) return { date: null, closes: null };
   return { date: dateStr, closes };
 }
 
@@ -335,16 +338,44 @@ function nextQuestionLine() {
   return "⏳ إجابتك خلصت النهاردة — سؤال تاني بكرة " + arNum(POST_HOUR % 12 || 12) + " بالليل في القناة.";
 }
 
-function ownerPanel() {
+function isClosed(st, dateStr) {
+  return Boolean(st.closed && st.closed[dateStr]);
+}
+
+function ownerPanel(st, now) {
+  const closed = isClosed(st, cairo(now).dateStr);
   return {
     text: "🎛️ <b>لوحة التحكم</b>\n<i>الزرار دي بتظهرلك إنت بس.</i>",
     keyboard: [
       [{ text: "📣 نزّل السؤال دلوقتي", callback_data: "o:post" },
-       { text: "🏆 نزّل الترتيب", callback_data: "o:weekly" }],
-      [{ text: "📊 إحصائيات", callback_data: "o:stats" },
-       { text: "👥 المشاركين", callback_data: "o:people" }],
+       { text: "🔁 إعادة نشر السؤال", callback_data: "o:repost" }],
+      [{ text: "🏆 ترتيب الأسبوع", callback_data: "o:weekly" },
+       { text: "📊 إحصائيات", callback_data: "o:stats" }],
+      [{ text: "👥 المشاركين", callback_data: "o:people" },
+       { text: closed ? "🔓 افتح السؤال" : "⏱️ اقفل السؤال", callback_data: "o:close" }],
+      [{ text: "🧪 معاينة رسايل النهاردة", callback_data: "o:preview" }],
     ],
   };
+}
+
+async function sendOwnerPanel(env, st, chatId, now) {
+  const panel = ownerPanel(st, now);
+  const res = await tg(env, "sendPhoto", {
+    chat_id: chatId,
+    photo: OWNER_IMAGE,
+    caption: panel.text,
+    parse_mode: "HTML",
+    reply_markup: { inline_keyboard: panel.keyboard },
+  });
+  st.last_panel = {
+    ok: Boolean(res.ok),
+    at: now.toISOString(),
+    err: res.ok ? null : String(res.description || "").slice(0, 120),
+  };
+  if (!res.ok) {
+    console.log("sendPhoto للوحة فشلت (" + res.description + ") — هبعت نص");
+    await reply(env, chatId, panel.text, panel.keyboard);
+  }
 }
 
 function todayStats(st, now) {
@@ -681,6 +712,48 @@ async function ownerAction(env, st, action, user, now) {
       : "الترتيب نازل خلاص — مش هينزل تاني.");
     return;
   }
+  if (action === "repost") {
+    const open = openQuestion(st, now);
+    if (!open.date) {
+      await reply(env, chatId, "مفيش سؤال مفتوح أعيده دلوقتي.");
+      return;
+    }
+    const item = itemFor(open.date);
+    const username = await botUsername(env, st);
+    const text = buildQuestionText(item, open.date, previousQuestion(st, open.date), username, open.closes);
+    const res = await sendMessage(env, channel(env), text);
+    if (!res.ok) {
+      await reply(env, chatId, "فشل النشر: " + res.description);
+      return;
+    }
+    const info = st.posts["q:" + open.date] || {};
+    info.msg_id = res.result && res.result.message_id;
+    info.reposts = (info.reposts || 0) + 1;
+    st.posts["q:" + open.date] = info;
+    await reply(env, chatId, "🔁 السؤال اتنشر تاني في القناة — مفتوح لحد " + arClock(open.closes) + ".");
+    return;
+  }
+  if (action === "close") {
+    const c = cairo(now);
+    st.closed = st.closed || {};
+    if (st.closed[c.dateStr]) {
+      delete st.closed[c.dateStr];
+      await reply(env, chatId, "🔓 السؤال اتفتح تاني — الإجابات شغالة.");
+    } else {
+      st.closed[c.dateStr] = true;
+      await reply(env, chatId, "⏱️ السؤال اتقفل — مفيش إجابات جديدة النهاردة.");
+    }
+    return;
+  }
+  if (action === "preview") {
+    const c = cairo(now);
+    const username = await botUsername(env, st);
+    const item = itemFor(c.dateStr);
+    const text = buildQuestionText(item, c.dateStr, previousQuestion(st, c.dateStr), username,
+      new Date(now.getTime() + OPEN_HOURS * 3600000));
+    await reply(env, chatId, "🧪 <b>دي رسالة القناة زي ما هتنزل:</b>\n\n" + text);
+    return;
+  }
   if (action === "stats") {
     await reply(env, chatId, todayStats(st, now));
     return;
@@ -719,8 +792,7 @@ async function handleUpdate(env, st, update, now) {
   if (["/start", "/help", "/سؤال", "/سوال"].includes(command)) {
     await showQuestion(env, st, chat.id, user, now);
     if (isOwner(st, user.id)) {
-      const panel = ownerPanel();
-      await reply(env, chat.id, panel.text, panel.keyboard);
+      await sendOwnerPanel(env, st, chat.id, now);
     }
     return;
   }
