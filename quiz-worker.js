@@ -684,10 +684,26 @@ async function handleUpdate(env, st, update, now) {
 
 // ------------------------------------------------------------------ التشغيل
 
+// بيرجّع الـ webhook لو حاجة شالته (البوت القديم على GitHub كان بيمسحه كل ٥ دقايق)
+async function ensureWebhook(env, st) {
+  if (!st.hook_url || !env.BOT_TOKEN) return;
+  const info = await tg(env, "getWebhookInfo");
+  const current = info && info.ok && info.result && info.result.url;
+  if (current === st.hook_url) return;
+  const res = await tg(env, "setWebhook", {
+    url: st.hook_url,
+    secret_token: await sha256hex(env.BOT_TOKEN),
+    allowed_updates: ["message", "callback_query"],
+    drop_pending_updates: false,
+  });
+  console.log("رجّعت الـ webhook: " + (res.ok ? "تم" : res.description));
+}
+
 async function runCron(env) {
   await serial(async () => {
     const st = await loadState(env);
     const now = new Date();
+    await ensureWebhook(env, st);
     let changed = false;
     if (await postQuestion(env, st, now, false)) changed = true;
     if (await postWeekly(env, st, now, false)) changed = true;
@@ -728,6 +744,7 @@ async function setup(env, url) {
   const admins = await tg(env, "getChatAdministrators", { chat_id: channel(env) });
   const st = await loadState(env);
   if (me.ok && me.result) st.bot_username = me.result.username;
+  if (set.ok) st.hook_url = hookUrl;
   const owner = await ownerId(env, st);
   await saveState(env, st);
 
