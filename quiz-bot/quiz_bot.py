@@ -372,10 +372,11 @@ def repost_question(state, bank, now, bot_username, dry=False):
 def weekly_ranking(state, now):
     """ترتيب آخر 7 أيام بالنقط (بوقت الإجابة، مش تاريخ السؤال)."""
     start = now - dt.timedelta(days=WEEKLY_DAYS)
+    skip = owner_ids(state)
     scores = {}
     for day in state["days"].values():
         for uid, answer in (day.get("answers") or {}).items():
-            if not answer.get("ok"):
+            if not answer.get("ok") or uid in skip:
                 continue
             try:
                 ts = dt.datetime.fromisoformat(answer.get("ts", ""))
@@ -468,6 +469,12 @@ def owner_chat_id(state):
     return found
 
 
+def owner_ids(state):
+    """ID المطور — بيتشال من الترتيب والهدية، وإشعاراته لنفسه بتتجاهل."""
+    found = owner_chat_id(state)
+    return {str(found)} if found else set()
+
+
 def build_owner_notify(profile, item, uid):
     name = esc(profile.get("name") or "مشترك")
     handle = ""
@@ -500,6 +507,9 @@ def notify_owner(state, profile, item, uid, now, dry=False):
     chat_id = owner_chat_id(state)
     if not chat_id:
         log("مفيش owner id — مش هبعت إشعار للمطور.")
+        return None
+    if str(uid) == str(chat_id):
+        log("الإجابة دي من المطور نفسه — مش هبعتله إشعار عن نفسه.")
         return None
     text = build_owner_notify(profile, item, uid)
     photo = profile_photo(uid)
@@ -663,8 +673,9 @@ def handle_update(state, bank, update, now, dry=False):
                  ar_num(user_rank(state, uid) or "-")), dry=dry)
         return
     if command in ("/ترتيب", "/top", "/الترتيب"):
+        skip = owner_ids(state)
         ranking = sorted(((k, v.get("points", 0)) for k, v in state["users"].items()
-                          if v.get("points", 0) > 0),
+                          if v.get("points", 0) > 0 and k not in skip),
                          key=lambda kv: (-kv[1], kv[0]))[:10]
         if not ranking:
             reply(chat["id"], "الترتيب فاضي لسه 😅 خد السبق وابدأ إنت.", dry=dry)
