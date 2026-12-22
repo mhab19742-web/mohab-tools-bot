@@ -25,7 +25,12 @@ const BANK = [{"stage":1,"stage_name":"أساسيات الشبكة","idx":0,"q":
 const TZ = "Africa/Cairo";
 const EPOCH_UTC = Date.UTC(2026, 0, 1); // 2026-01-01
 const POINTS = 10;
-const POST_HOUR = 20; // سؤال اليوم ٨ بالليل
+const POST_HOUR = 20; // سؤال اليوم ٨ بالليل (افتراضي، وينفع يتغير من لوحة المطور)
+
+function hourOf(st) {
+  const h = Number(st && st.post_hour);
+  return Number.isFinite(h) && h >= 0 && h <= 23 ? Math.trunc(h) : POST_HOUR;
+}
 const OPEN_HOURS = 10; // مدة السؤال من لحظة نشره
 const WEEKLY_WEEKDAY = 4; // 0 = الاتنين، 4 = الجمعة
 const WEEKLY_HOUR = 22; // الترتيب ١٠ بالليل
@@ -104,6 +109,23 @@ function dayIndex(dateStr) {
 function itemFor(dateStr) {
   const idx = ((dayIndex(dateStr) % BANK.length) + BANK.length) % BANK.length;
   return BANK[idx];
+}
+
+// السؤال اللي نزل فعلًا في يوم معيّن (سؤال مطور مخصص أو من البنك)
+function questionFor(st, dateStr) {
+  const info = (st.posts || {})["q:" + dateStr] || {};
+  if (info.qid) {
+    const custom = (st.custom || []).find((q) => q.id === info.qid);
+    if (custom) return custom;
+  }
+  return itemFor(dateStr);
+}
+
+// أول سؤال في طابور أسئلة المطور (لو فيه)
+function nextQueued(st) {
+  const ids = st.queue || [];
+  if (!ids.length) return null;
+  return (st.custom || []).find((q) => q.id === ids[0]) || null;
 }
 
 function arDayMonth(dateStr) {
@@ -263,12 +285,13 @@ function buildQuestionKeyboard(dateStr, item) {
   }]);
 }
 
-function buildWeeklyText(ranking, users, startDate, endDate) {
+function buildWeeklyText(ranking, users, startDate, endDate, hour) {
+  const h = hour == null ? POST_HOUR : hour;
   const lines = ["🏆 <b>ترتيب الأسبوع</b>", "من " + arDayMonth(startDate) + " لـ " + arDayMonth(endDate), ""];
   if (!ranking.length) {
     lines.push("الأسبوع ده محدش جاوب لسه 😅");
     lines.push("");
-    lines.push("سؤال النهاردة بينزل كل يوم " + arNum(POST_HOUR % 12 || 12) +
+    lines.push("سؤال النهاردة بينزل كل يوم " + arNum(h % 12 || 12) +
       " بالليل — جاوب في الخاص وخد الـ" + arNum(POINTS) + " نقط بتوعك.");
     return lines.join("\n");
   }
@@ -296,7 +319,7 @@ function buildWeeklyText(ranking, users, startDate, endDate) {
   }
   lines.push("");
   lines.push("👏 شكرًا لكل اللي جاوب — الأسبوع الجديد بدأ، وسؤال النهاردة مستنيكم " +
-    arNum(POST_HOUR % 12 || 12) + " بالليل.");
+    arNum(h % 12 || 12) + " بالليل.");
   return lines.join("\n");
 }
 
@@ -335,8 +358,8 @@ function isOwner(st, userId) {
   return Boolean(st.owner_id) && String(userId) === String(st.owner_id);
 }
 
-function nextQuestionLine() {
-  return "⏳ إجابتك خلصت النهاردة — سؤال تاني بكرة " + arNum(POST_HOUR % 12 || 12) + " بالليل في القناة.";
+function nextQuestionLine(st) {
+  return "⏳ إجابتك خلصت النهاردة — سؤال تاني بكرة " + arNum(hourOf(st) % 12 || 12) + " بالليل في القناة.";
 }
 
 function isClosed(st, dateStr) {
@@ -364,10 +387,15 @@ function menuKeyboard(st, now) {
     [{ text: "📣 نزّل السؤال دلوقتي", callback_data: "o:post" },
      { text: "🔁 إعادة نشر السؤال", callback_data: "o:repost" }],
     [{ text: "🏆 ترتيب الأسبوع", callback_data: "o:weekly" },
-     { text: "📊 إحصائيات", callback_data: "o:stats" }],
-    [{ text: "👥 المشاركين", callback_data: "o:people" },
-     { text: closed ? "🔓 افتح السؤال" : "⏱️ اقفل السؤال", callback_data: "o:close" }],
-    [{ text: "📥 نسخة احتياطية", callback_data: "o:backup" }],
+     { text: "🎁 حدد الفايز", callback_data: "o:winner" }],
+    [{ text: "📊 إحصائيات", callback_data: "o:stats" },
+     { text: "👥 المشاركين", callback_data: "o:people" }],
+    [{ text: "➕ ضيف سؤال", callback_data: "o:addq" },
+     { text: "📨 رسالة للقناة", callback_data: "o:broadcast" }],
+    [{ text: "🗓️ مواعيد النشر", callback_data: "o:hours" },
+     { text: "🧹 عضو (تصفير/شيل)", callback_data: "o:member" }],
+    [{ text: closed ? "🔓 افتح السؤال" : "⏱️ اقفل السؤال", callback_data: "o:close" },
+     { text: "📥 نسخة احتياطية", callback_data: "o:backup" }],
   ];
 }
 
@@ -497,8 +525,70 @@ async function doWeekly(env, st, now) {
     : "الترتيب نازل خلاص — مش هينزل تاني.";
 }
 
+
+// ---------- أدوات لوحة المطور الإضافية ----------
+
+function toLatinDigit(ch) {
+  const i = AR_DIGITS.indexOf(ch);
+  return i >= 0 ? i : Number(ch);
+}
+
+// بيقرا سؤال مكتوب بالشكل: السؤال / ١) اختيار ... / الصح: ٢ / الشرح: ...
+function parseNewQuestion(text) {
+  const lines = String(text || "").split("\n").map((l) => l.trim()).filter(Boolean);
+  const options = [];
+  let correct = null;
+  let explanation = "";
+  const questionParts = [];
+  for (const line of lines) {
+    const cor = line.match(/^(?:الصح|الإجابة|الاجابة|صح)\s*[:：]\s*([١٢٣٤1-4])/);
+    if (cor) { correct = toLatinDigit(cor[1]); continue; }
+    const exp = line.match(/^(?:الشرح|شرح)\s*[:：]\s*(.+)$/);
+    if (exp) { explanation = exp[1].trim(); continue; }
+    const opt = line.match(/^([١٢٣٤1-4])\s*[).\-:]\s*(.+)$/);
+    if (opt && options.length < 6) { options.push(opt[2].trim()); continue; }
+    questionParts.push(line);
+  }
+  const question = questionParts.join(" ").trim();
+  if (!question || options.length < 2 || !correct || correct < 1 || correct > options.length) return null;
+  return { q: question, options, c: correct - 1, e: explanation };
+}
+
+function findMember(st, query) {
+  const q = String(query || "").trim().replace(/^@/, "").toLowerCase();
+  if (!q) return null;
+  const entries = Object.entries(st.users);
+  return entries.find(([uid]) => uid === q)
+    || entries.find(([, u]) => String(u.username || "").toLowerCase() === q)
+    || entries.find(([, u]) => String(u.name || "").toLowerCase() === q)
+    || null;
+}
+
+function memberScreen(uid, profile) {
+  return [
+    "👤 <b>" + esc(profile.name || "مشترك") + "</b>",
+    profile.username ? "@" + esc(profile.username) : "مفيش يوزرنيم",
+    "id: <code>" + esc(uid) + "</code>",
+    "",
+    "📊 النقاط: <b>" + arNum(profile.points || 0) + "</b>",
+    "✅ صح: " + arNum(profile.correct || 0) + " من " + arNum(profile.answered || 0),
+  ].join("\n");
+}
+
+function winnerText(profile, points) {
+  return "🎉 <b>الفايز الأسبوع ده</b>\n\n🥇 <b>" + esc(profile.name || "مشترك") + "</b> — " +
+    arNum(points) + " نقطة\n\nمبروك! 🎁 الهدية من المطور: @" + OWNER_USERNAME_CACHE;
+}
+
+function hoursScreen(st) {
+  const h = hourOf(st);
+  return "🗓️ <b>ميعاد نشر السؤال</b>\n\nالحالي: <b>" + arNum(h % 12 || 12) + " بالليل</b>\n\n" +
+    "اختار ميعاد تاني، أو اكتب رقم الساعة (٠-٢٣) في رسالة.";
+}
+
 async function ownerAction(env, st, action, user, now, ctx) {
   if (!isOwner(st, user.id)) return; // أي حد تاني: مفيش أي معلومة ولا فعل
+  delete st.owner_mode; // أي زرار جديد بيلغي أي إدخال كان مفتوح
   const chatId = user.id;
   const c = cairo(now);
   const show = (text, keyboard) => ownerScreen(env, chatId, ctx.messageId, ctx.isPhoto, text, keyboard);
@@ -538,7 +628,7 @@ async function ownerAction(env, st, action, user, now, ctx) {
       return;
     }
     const username = await botUsername(env, st);
-    const preview = buildQuestionText(itemFor(c.dateStr), c.dateStr, postedQuestion(st), username,
+    const preview = buildQuestionText(nextQueued(st) || itemFor(c.dateStr), c.dateStr, postedQuestion(st), username,
       new Date(now.getTime() + OPEN_HOURS * 3600000));
     await show("👀 <b>دي الرسالة اللي هتنزل في القناة:</b>\n\n" + preview + "\n\nتحب أنشرها؟",
       confirmRows("✅ انشر في القناة", "post"));
@@ -551,7 +641,7 @@ async function ownerAction(env, st, action, user, now, ctx) {
       return;
     }
     const username = await botUsername(env, st);
-    const preview = buildQuestionText(itemFor(open.date), open.date, previousQuestion(st, open.date), username, open.closes);
+    const preview = buildQuestionText(questionFor(st, open.date), open.date, previousQuestion(st, open.date), username, open.closes);
     await show("👀 <b>دي الرسالة اللي هتنشر تاني في القناة:</b>\n\n" + preview + "\n\nتحب أنشرها؟",
       confirmRows("✅ انشر في القناة", "repost"));
     return;
@@ -566,9 +656,176 @@ async function ownerAction(env, st, action, user, now, ctx) {
     const ranking = weeklyRanking(st, boundary);
     const startDate = cairo(new Date(boundary.getTime() - WEEKLY_DAYS * 86400000)).dateStr;
     const endDate = cairo(boundary).dateStr;
-    const preview = buildWeeklyText(ranking, st.users, startDate, endDate);
+    const preview = buildWeeklyText(ranking, st.users, startDate, endDate, hourOf(st));
     await show("👀 <b>دي رسالة الترتيب اللي هتنزل في القناة:</b>\n\n" + preview + "\n\nتحب أنشرها؟",
       confirmRows("✅ انشر في القناة", "weekly"));
+    return;
+  }
+  if (action === "addq") {
+    st.owner_mode = { mode: "addq", at: now.toISOString() };
+    await show("➕ <b>سؤال جديد</b>\n\nابعت السؤال في رسالة واحدة بالشكل ده:\n\n" +
+      "<code>السؤال هنا\n١) اختيار\n٢) اختيار\n٣) اختيار\n٤) اختيار\nالصح: ٢\nالشرح: ...</code>\n\n" +
+      "«الصح» رقم الاختيار الصح، والشرح اختياري. هيتحفظ في الطابور وينزل كسؤال النهاردة الجاي.",
+      [backRow()]);
+    return;
+  }
+  if (action === "broadcast") {
+    st.owner_mode = { mode: "broadcast", at: now.toISOString() };
+    await show("📨 <b>رسالة للقناة</b>\n\nابعت النص اللي عايز تنشره، وأنا هوريك معاينة الأول.",
+      [backRow()]);
+    return;
+  }
+  if (action === "hours") {
+    await show(hoursScreen(st), [
+      [{ text: "٧ م", callback_data: "o:h19" }, { text: "٨ م", callback_data: "o:h20" },
+       { text: "٩ م", callback_data: "o:h21" }, { text: "١٠ م", callback_data: "o:h22" }],
+      [{ text: "✍️ وقت تاني", callback_data: "o:hcustom" }],
+      backRow(),
+    ]);
+    return;
+  }
+  if (action === "hcustom" || /^h\d{1,2}$/.test(action)) {
+    if (action === "hcustom") {
+      st.owner_mode = { mode: "hour", at: now.toISOString() };
+      await show("🗓️ اكتب الساعة اللي عايز السؤال ينزل فيها (٠-٢٣).\nمثال: 20 يعني ٨ بالليل.", [backRow()]);
+      return;
+    }
+    const picked = Number(action.slice(1));
+    if (!(picked >= 0 && picked <= 23)) {
+      await show("الساعة لازم تكون من ٠ لـ ٢٣.", [backRow()]);
+      return;
+    }
+    st.post_hour = picked;
+    await show("✅ ميعاد النشر بقى <b>" + arNum(st.post_hour % 12 || 12) + " بالليل</b>.\n" +
+      "(السؤال بيفضل مفتوح " + arNum(OPEN_HOURS) + " ساعات بعده)", [backRow()]);
+    return;
+  }
+  if (action === "member") {
+    st.owner_mode = { mode: "member", at: now.toISOString() };
+    await show("🧹 <b>عضو معيّن</b>\n\nابعت الـ id أو اليوزرنيم (@name) أو الاسم، وأنا أعرضلك نقاطه.",
+      [backRow()]);
+    return;
+  }
+  if (action.startsWith("setmember:")) {
+    const uid = action.slice(10);
+    const profile = st.users[uid];
+    if (!profile) { await show("مش لاقي العضو ده.", [backRow()]); return; }
+    await show(memberScreen(uid, profile), [
+      [{ text: "♻️ صفّر نقاطه", callback_data: "o:zero:" + uid },
+       { text: "🗑️ شيله", callback_data: "o:del:" + uid }],
+      backRow(),
+    ]);
+    return;
+  }
+  if (action.startsWith("zero:") || action.startsWith("del:")) {
+    const kind = action.slice(0, action.indexOf(":"));
+    const uid = action.slice(action.indexOf(":") + 1);
+    const profile = st.users[uid];
+    if (!profile) { await show("مش لاقي العضو ده.", [backRow()]); return; }
+    const question = kind === "zero"
+      ? "متأكد إنك عايز تصفّر نقاط <b>" + esc(profile.name || "مشترك") + "</b> (كان معاه " + arNum(profile.points || 0) + " نقطة)؟"
+      : "متأكد إنك عايز تشيل <b>" + esc(profile.name || "مشترك") + "</b> من المسابقة خالص؟";
+    await show(question, [
+      [{ text: kind === "zero" ? "✅ أيوه صفّر النقاط" : "✅ أيوه شيله", callback_data: "y:" + kind + ":" + uid }],
+      [{ text: "✖️ إلغاء", callback_data: "x:cancel" }, { text: "🔙 رجوع", callback_data: "m:menu" }],
+    ]);
+    return;
+  }
+  if (action === "winner") {
+    const boundary = weeklyBoundary(now);
+    const ranking = weeklyRanking(st, boundary);
+    if (!ranking.length) {
+      await show("🎁 مفيش حد في ترتيب الأسبوع لسه.", [backRow()]);
+      return;
+    }
+    const lines = ["🎁 <b>اختار الفايز</b>", ""];
+    ranking.slice(0, 10).forEach(([uid, points], i) => {
+      lines.push(arNum(i + 1) + ". " + esc((st.users[uid] && st.users[uid].name) || "مشترك") + " — " + arNum(points) + " نقطة");
+    });
+    lines.push("", "ابعت رقم الفايز من القائمة (١-" + arNum(Math.min(10, ranking.length)) + ") في رسالة.");
+    st.owner_mode = { mode: "winner", at: now.toISOString() };
+    await show(lines.join("\n"), [backRow()]);
+    return;
+  }
+}
+
+
+async function ownerInput(env, st, mode, text, user, now) {
+  const chatId = user.id;
+  delete st.owner_mode;
+  if (mode === "addq") {
+    const parsed = parseNewQuestion(text);
+    if (!parsed) {
+      await reply(env, chatId, "مقدرتش أفهم السؤال 😅 لازم اختيارين على الأقل وسطر «الصح: رقم».\nجرّب تاني من الزرار.",
+        menuKeyboard(st, now));
+      return;
+    }
+    const item = {
+      id: "c" + now.getTime().toString(36),
+      q: parsed.q, options: parsed.options, c: parsed.c, e: parsed.e,
+      stage: "?", stage_name: "سؤال من المطور", idx: 0,
+      created: now.toISOString(),
+    };
+    st.custom = st.custom || [];
+    st.custom.push(item);
+    st.queue = st.queue || [];
+    st.queue.push(item.id);
+    const lines = ["✅ <b>اتحفظ</b> — هينزل كسؤال النهاردة الجاي.", "", "<b>" + esc(item.q) + "</b>"];
+    item.options.forEach((o, i) => lines.push(arNum(i + 1) + ") " + esc(o) + (i === item.c ? "  ✅" : "")));
+    if (item.e) lines.push("", "<i>" + esc(item.e) + "</i>");
+    lines.push("", "في الطابور: " + arNum((st.queue || []).length) + " سؤال.");
+    await reply(env, chatId, lines.join("\n"), menuKeyboard(st, now));
+    return;
+  }
+  if (mode === "broadcast") {
+    const body = String(text || "").trim();
+    if (!body) { await reply(env, chatId, "النص فاضي."); return; }
+    st.pending = { type: "broadcast", text: body, at: now.toISOString() };
+    await reply(env, chatId, "👀 <b>دي الرسالة اللي هتنزل في القناة:</b>\n\n" + esc(body) + "\n\nتحب أنشرها؟",
+      confirmRows("✅ انشر في القناة", "broadcast"));
+    return;
+  }
+  if (mode === "member") {
+    const hit = findMember(st, text);
+    if (!hit) {
+      st.owner_mode = { mode: "member", at: now.toISOString() };
+      await reply(env, chatId, "مش لاقي عضو بالـ id أو اليوزرنيم ده. جرّب تاني أو ابعت /الغاء.", [backRow()]);
+      return;
+    }
+    const [uid, profile] = hit;
+    await reply(env, chatId, memberScreen(uid, profile), [
+      [{ text: "♻️ صفّر نقاطه", callback_data: "o:zero:" + uid },
+       { text: "🗑️ شيله", callback_data: "o:del:" + uid }],
+      backRow(),
+    ]);
+    return;
+  }
+  if (mode === "winner") {
+    const boundary = weeklyBoundary(now);
+    const ranking = weeklyRanking(st, boundary);
+    const max = Math.min(10, ranking.length);
+    const n = Number(String(text).replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d))).trim());
+    if (!max || !Number.isFinite(n) || n < 1 || n > max) {
+      st.owner_mode = { mode: "winner", at: now.toISOString() };
+      await reply(env, chatId, "محتاج رقم من ١ لـ " + arNum(max || 0) + ". جرّب تاني أو ابعت /الغاء.", [backRow()]);
+      return;
+    }
+    const [uid, points] = ranking[n - 1];
+    st.pending = { type: "winner", uid, points, at: now.toISOString() };
+    await reply(env, chatId, "👀 <b>دي رسالة الفايز اللي هتنزل في القناة:</b>\n\n" +
+      winnerText(st.users[uid] || {}, points) + "\n\nتحب أنشرها؟",
+      confirmRows("✅ انشر في القناة", "winner"));
+    return;
+  }
+  if (mode === "hour") {
+    const h = Number(String(text).replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d))).trim());
+    if (!Number.isFinite(h) || h < 0 || h > 23) {
+      st.owner_mode = { mode: "hour", at: now.toISOString() };
+      await reply(env, chatId, "الساعة لازم تكون من ٠ لـ ٢٣. مثال: 20", [backRow()]);
+      return;
+    }
+    st.post_hour = h;
+    await reply(env, chatId, "✅ ميعاد النشر بقى <b>" + arNum(h % 12 || 12) + " بالليل</b>.", menuKeyboard(st, now));
     return;
   }
 }
@@ -576,10 +833,44 @@ async function ownerAction(env, st, action, user, now, ctx) {
 // تأكيد النشر: y:<action> أو إلغاء x:cancel
 async function ownerConfirm(env, st, action, user, now, ctx) {
   if (!isOwner(st, user.id)) return;
+  delete st.owner_mode;
   const chatId = user.id;
   const show = (text, keyboard) => ownerScreen(env, chatId, ctx.messageId, ctx.isPhoto, text, keyboard);
   if (action === "cancel") {
     await show("✖️ اتلغى — مفيش حاجة اتنشرت.", [backRow()]);
+    return;
+  }
+  if (action.startsWith("zero:")) {
+    const uid = action.slice(5);
+    const profile = st.users[uid];
+    if (profile) { profile.points = 0; profile.correct = 0; }
+    await show("♻️ نقاط <b>" + esc((profile && profile.name) || "العضو") + "</b> اتصفّرت.", [backRow()]);
+    return;
+  }
+  if (action.startsWith("del:")) {
+    const uid = action.slice(4);
+    const name = (st.users[uid] && st.users[uid].name) || "العضو";
+    delete st.users[uid];
+    for (const day of Object.values(st.days)) {
+      if (day && day.answers) delete day.answers[uid];
+    }
+    await show("🗑️ <b>" + esc(name) + "</b> اتشال من المسابقة.", [backRow()]);
+    return;
+  }
+  if (action === "broadcast") {
+    const pending = st.pending && st.pending.type === "broadcast" ? st.pending : null;
+    if (!pending) { await show("مفيش رسالة معلقة.", [backRow()]); return; }
+    const res = await sendMessage(env, channel(env), pending.text);
+    delete st.pending;
+    await show(res.ok ? "✅ الرسالة نزلت في القناة." : "فشل النشر: " + res.description, [backRow()]);
+    return;
+  }
+  if (action === "winner") {
+    const pending = st.pending && st.pending.type === "winner" ? st.pending : null;
+    if (!pending) { await show("مفيش فايز معلق.", [backRow()]); return; }
+    const res = await sendMessage(env, channel(env), winnerText(st.users[pending.uid] || {}, pending.points));
+    delete st.pending;
+    await show(res.ok ? "✅ إعلان الفايز نزل في القناة." : "فشل النشر: " + res.description, [backRow()]);
     return;
   }
   let text = "تم.";
@@ -623,8 +914,9 @@ async function postQuestion(env, st, now, force) {
   const c = cairo(now);
   const key = "q:" + c.dateStr;
   if (st.posts[key]) return false;
-  if (!force && c.hour < POST_HOUR) return false;
-  const item = itemFor(c.dateStr);
+  if (!force && c.hour < hourOf(st)) return false;
+  const queued = nextQueued(st);
+  const item = queued || itemFor(c.dateStr);
   const prev = postedQuestion(st);
   const closes = new Date(now.getTime() + OPEN_HOURS * 3600000);
   const username = await botUsername(env, st);
@@ -634,7 +926,8 @@ async function postQuestion(env, st, now, force) {
     console.log("فشل نشر السؤال: " + res.description);
     return false;
   }
-  st.posts[key] = { msg_id: res.result && res.result.message_id, at: now.toISOString() };
+  st.posts[key] = { msg_id: res.result && res.result.message_id, at: now.toISOString(), qid: queued ? queued.id : null };
+  if (queued) st.queue = (st.queue || []).filter((id) => id !== queued.id);
   console.log("نزل سؤال " + c.dateStr + " في القناة");
   return true;
 }
@@ -675,7 +968,7 @@ async function postWeekly(env, st, now, force) {
   const key = "w:" + endDate;
   if (st.posts[key]) return false;
   const ranking = weeklyRanking(st, boundary);
-  const text = buildWeeklyText(ranking, st.users, startDate, endDate);
+  const text = buildWeeklyText(ranking, st.users, startDate, endDate, hourOf(st));
   const res = await sendMessage(env, channel(env), text);
   if (!res.ok) {
     console.log("فشل نشر الترتيب: " + res.description);
@@ -790,16 +1083,16 @@ async function showQuestion(env, st, chatId, user, now) {
   const open = openQuestion(st, now);
   if (!open.date) {
     await reply(env, chatId, "مفيش سؤال مفتوح دلوقتي 🤍 سؤال النهاردة بينزل " +
-      arNum(POST_HOUR % 12 || 12) + " بالليل في القناة، ويفضل مفتوح " +
+      arNum(hourOf(st) % 12 || 12) + " بالليل في القناة، ويفضل مفتوح " +
       arNum(OPEN_HOURS) + " ساعات.");
     return;
   }
-  const item = itemFor(open.date);
+  const item = questionFor(st, open.date);
   const uid = String(user.id);
   const day = st.days[open.date] || {};
   const answered = (day.answers || {})[uid];
   if (answered) {
-    await reply(env, chatId, (answered.ok ? "✅ جاوبت صح النهاردة.\n\n" : "❌ جاوبت النهاردة.\n\n") + nextQuestionLine());
+    await reply(env, chatId, (answered.ok ? "✅ جاوبت صح النهاردة.\n\n" : "❌ جاوبت النهاردة.\n\n") + nextQuestionLine(st));
     return;
   }
   let text = "🧠 <b>سؤال " + arDate(open.date) + "</b>\n\n<b>" + esc(item.q) + "</b>\n\n";
@@ -815,11 +1108,11 @@ async function grade(env, st, dateStr, option, user, now) {
   const chatId = user.id;
   const uid = String(chatId);
   const name = String(user.first_name || "").trim() || "صاحبي";
-  const item = itemFor(dateStr);
+  const item = questionFor(st, dateStr);
   const open = openQuestion(st, now);
   if (!open.date) {
     await reply(env, chatId, "السؤال ده اتقفل خلاص 🙈 سؤال النهاردة بينزل " +
-      arNum(POST_HOUR % 12 || 12) + " بالليل في القناة.");
+      arNum(hourOf(st) % 12 || 12) + " بالليل في القناة.");
     return;
   }
   if (dateStr !== open.date) {
@@ -832,7 +1125,7 @@ async function grade(env, st, dateStr, option, user, now) {
   if (!day.answers) day.answers = {};
   if (day.answers[uid]) {
     const old = day.answers[uid];
-    await reply(env, chatId, nextQuestionLine());
+    await reply(env, chatId, nextQuestionLine(st));
     return;
   }
   const ok = option === item.c;
@@ -856,12 +1149,12 @@ async function grade(env, st, dateStr, option, user, now) {
     const rank = userRank(st, uid);
     await reply(env, chatId, "✅ <b>صح يا " + esc(name) + "!</b> +" + arNum(POINTS) +
       " نقط\n\nمجموعك بقى <b>" + arNum(total) + "</b> نقطة — إنت في المركز " +
-      arNum(rank || 1) + " 🔥\n\n" + nextQuestionLine());
+      arNum(rank || 1) + " 🔥\n\n" + nextQuestionLine(st));
     await notifyOwner(env, st, profile, item, uid, now);
   } else {
     await reply(env, chatId, "❌ مش المرة دي يا " + esc(name) + ".\n\nالإجابة الصح: <b>" +
       esc(item.options[item.c]) + "</b>\n<i>" + esc(short(item.e, 260)) +
-      "</i>\n\n" + nextQuestionLine());
+      "</i>\n\n" + nextQuestionLine(st));
   }
   console.log("إجابة " + uid + ": " + (ok ? "صح" : "غلط") + " على " + dateStr);
 }
@@ -899,6 +1192,21 @@ async function handleUpdate(env, st, update, now) {
   const text = String(message.text || "").trim();
   if (!text) return;
   const command = text.split(/\s+/)[0].split("@")[0].toLowerCase();
+
+  // المطور في نص إدخال (سؤال جديد، رسالة، عضو، فايز، وقت)
+  if (isOwner(st, user.id) && st.owner_mode) {
+    const started = new Date(st.owner_mode.at || 0).getTime();
+    if (Number.isFinite(started) && now.getTime() - started < 20 * 60000) {
+      if (["/cancel", "/الغاء", "/إلغاء"].includes(command) || text === "الغاء" || text === "إلغاء") {
+        delete st.owner_mode;
+        await reply(env, chat.id, "اتلغى.", menuKeyboard(st, now));
+        return;
+      }
+      await ownerInput(env, st, st.owner_mode.mode, text, user, now);
+      return;
+    }
+    delete st.owner_mode;
+  }
 
   if (["/start", "/help", "/سؤال", "/سوال"].includes(command)) {
     await showQuestion(env, st, chat.id, user, now);
@@ -1068,7 +1376,7 @@ async function preview(env, url) {
       new Date(now.getTime() + OPEN_HOURS * 3600000)),
     "",
     "=== رسالة ترتيب الأسبوع ===",
-    buildWeeklyText(ranking, st.users, startDate, endDate),
+    buildWeeklyText(ranking, st.users, startDate, endDate, hourOf(st)),
     "",
     "=== إشعار المطور (نموذج) ===",
     buildOwnerNotify({ name: "محمد", points: 40, username: "mohamed" }, itemFor(today), "123456789"),
