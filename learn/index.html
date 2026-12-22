@@ -26,7 +26,7 @@
 <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="./icons/icon-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="./styles.css?v=17">
+<link rel="stylesheet" href="./styles.css?v=18">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow"></div><div class="bg-scan"></div></div>
@@ -775,14 +775,23 @@
     </div>
     <div class="tm-video">
       <h3 class="tm-sub" data-i18n="tmVideoTitle">فيديو الشرح</h3>
-      <div class="tm-video-wrap">
-        <iframe id="ytFrame" src="https://www.youtube.com/embed/gegIN6BKHZk?rel=0&amp;modestbranding=1"
-          title="شرح تريمكس بالعربي" loading="lazy" allowfullscreen
-          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-          referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="tm-video-wrap" id="tmVideoWrap">
+        <button class="tm-poster" id="tmPoster" type="button">
+          <span class="tm-poster-badge" aria-hidden="true">&#9654;</span>
+          <span class="tm-poster-title" id="tmPosterTitle">شرح تريمكس بالعربي</span>
+          <span class="tm-poster-sub" id="tmPosterSub">دوس يتشغّل جوه الصفحة</span>
+        </button>
       </div>
       <p class="tm-note" data-i18n="tmVideoNote">شرح عربي لتثبيت تريمكس والأوامر الأساسية من أول مرة. الفيديو مش بتاعي.</p>
-      <p class="tm-note"><a href="https://www.youtube.com/watch?v=gegIN6BKHZk" target="_blank" rel="noopener noreferrer" data-i18n="tmVideoLink">اتفرّج عليه على يوتيوب</a></p>
+      <p class="tm-note" id="tmVideoAlt"><a href="https://www.youtube.com/watch?v=gegIN6BKHZk" target="_blank" rel="noopener noreferrer" data-i18n="tmVideoLink">اتفرّج عليه على يوتيوب</a></p>
+    </div>
+    <div class="tm-audio">
+      <h3 class="tm-sub" data-i18n="tmAudioTitle">اسمع الشرح من غير نت</h3>
+      <button class="tm-audio-btn" id="tmSpeak" type="button">
+        <span class="tm-audio-ico" aria-hidden="true">&#127911;</span>
+        <span id="tmSpeakLabel">اسمع الشرح أوفلاين</span>
+      </button>
+      <p class="tm-note" id="tmAudioNote">بيشتغل من غير نت خالص: بيقرا الأوامر وشرحها بصوت الموبايل. لو مفيش صوت عربي على الجهاز، نزّل صوت عربي من إعدادات النظام.</p>
     </div>
     <div class="tm-warn">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.6 20h18.8L12 3z"/><path d="M12 9.5v5"/><path d="M12 17.2v.2"/></svg>
@@ -821,5 +830,140 @@
 <script src="./more-data.js?v=1"></script>
 <script src="./achievement.js?v=1"></script>
 <script src="./app.js?v=18"></script>
+
+<script>
+/* ===== فيديو تريمكس: بوستر الأول، والفيديو يتشغّل جوه الصفحة + نسخة صوتية أوفلاين ===== */
+(function () {
+  "use strict";
+  var YT = "gegIN6BKHZk";
+  var TXT = {
+    ar: {
+      title: "شرح تريمكس بالعربي",
+      sub: "دوس يتشغّل جوه الصفحة",
+      subOff: "محتاج نت — اسمع الشرح الصوتي تحت",
+      off: "مفيش نت دلوقتي. الفيديو على يوتيوب ومحتاج نت، لكن الشرح الصوتي تحت شغال أوفلاين.",
+      play: "اسمع الشرح أوفلاين",
+      stop: "وقف الصوت",
+      nosup: "المتصفح ده مش بيدعم القراءة الصوتية. افتح الصفحة في كروم.",
+      novoice: "مفيش صوت عربي على الجهاز ده. نزّل صوت عربي من إعدادات النظام.",
+      reading: "بيقرا الشرح..."
+    },
+    en: {
+      title: "Arabic Termux walkthrough",
+      sub: "Tap to play inside the page",
+      subOff: "Needs a connection — use the audio below",
+      off: "You are offline. The video lives on YouTube and needs a connection, but the audio walkthrough below works offline.",
+      play: "Listen offline",
+      stop: "Stop audio",
+      nosup: "This browser cannot read text aloud. Open the page in Chrome.",
+      novoice: "No Arabic voice on this device. Install one in your system settings.",
+      reading: "Reading the walkthrough..."
+    }
+  };
+  function lang() { return document.documentElement.lang === "en" ? "en" : "ar"; }
+  function t(k) { return TXT[lang()][k]; }
+
+  var wrap = document.getElementById("tmVideoWrap");
+  var poster = document.getElementById("tmPoster");
+  var pTitle = document.getElementById("tmPosterTitle");
+  var pSub = document.getElementById("tmPosterSub");
+  var speakBtn = document.getElementById("tmSpeak");
+  var speakLabel = document.getElementById("tmSpeakLabel");
+  var audioNote = document.getElementById("tmAudioNote");
+  var say = function (m) { if (typeof window.learnSay === "function") window.learnSay(m); };
+
+  function paint() {
+    if (pTitle) pTitle.textContent = t("title");
+    if (pSub) pSub.textContent = navigator.onLine === false ? t("subOff") : t("sub");
+    if (speakBtn && !speaking) speakLabel.textContent = t("play");
+    if (poster) poster.setAttribute("aria-label", t("title") + " — " + t("sub"));
+  }
+
+  if (poster) {
+    poster.addEventListener("click", function () {
+      if (navigator.onLine === false) {
+        say(t("off"));
+        paint();
+        return;
+      }
+      var f = document.createElement("iframe");
+      f.id = "ytFrame";
+      f.src = "https://www.youtube.com/embed/" + YT + "?rel=0&modestbranding=1&playsinline=1&autoplay=1";
+      f.title = t("title");
+      f.allowFullscreen = true;
+      f.setAttribute("allow", "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen");
+      f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      wrap.innerHTML = "";
+      wrap.appendChild(f);
+    });
+  }
+
+  /* ===== الشرح الصوتي: بيشتغل من غير نت (صوت الجهاز) ===== */
+  var speaking = false, queue = [], qi = 0, utter = null;
+  function cleanCmd(c) {
+    return String(c).replace(/&&/g, " و ").replace(/[|><]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function buildQueue() {
+    var secs = window.TERMUX_SECTIONS || [];
+    var out = [];
+    secs.forEach(function (sec) {
+      var parts = [sec[lang()] || sec.ar];
+      (sec.items || []).forEach(function (it) {
+        parts.push(cleanCmd(it.cmd));
+        parts.push(it[lang()] || it.ar);
+      });
+      out.push(parts.join(". "));
+    });
+    return out;
+  }
+  function pickVoice() {
+    var v = [];
+    try { v = window.speechSynthesis.getVoices() || []; } catch (e) { v = []; }
+    var want = lang() === "en" ? "en" : "ar";
+    var hit = v.filter(function (x) { return String(x.lang || "").toLowerCase().indexOf(want) === 0; });
+    if (!hit.length && want === "ar") hit = v.filter(function (x) { return String(x.lang || "").toLowerCase().indexOf("ar") === 0; });
+    return hit[0] || null;
+  }
+  function stopSpeak() {
+    speaking = false; queue = []; qi = 0; utter = null;
+    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    if (speakBtn) { speakBtn.classList.remove("on"); speakLabel.textContent = t("play"); }
+  }
+  function speakNext() {
+    if (!speaking) return;
+    if (qi >= queue.length) { stopSpeak(); return; }
+    utter = new SpeechSynthesisUtterance(queue[qi++]);
+    var voice = pickVoice();
+    if (voice) utter.voice = voice;
+    utter.lang = voice && voice.lang ? voice.lang : (lang() === "en" ? "en-US" : "ar-EG");
+    utter.rate = 0.97;
+    utter.onend = speakNext;
+    utter.onerror = function () { stopSpeak(); };
+    try { window.speechSynthesis.speak(utter); } catch (e) { stopSpeak(); }
+  }
+  if (speakBtn) {
+    speakBtn.addEventListener("click", function () {
+      if (speaking) { stopSpeak(); return; }
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { say(t("nosup")); return; }
+      if (lang() === "ar" && !pickVoice()) { say(t("novoice")); return; }
+      queue = buildQueue();
+      if (!queue.length) return;
+      qi = 0; speaking = true;
+      speakBtn.classList.add("on");
+      speakLabel.textContent = t("stop");
+      speakNext();
+    });
+  }
+
+  window.addEventListener("online", paint);
+  window.addEventListener("offline", paint);
+  if (window.MutationObserver) {
+    new MutationObserver(function () { if (!speaking) paint(); else { speakLabel.textContent = t("stop"); } })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }
+  paint();
+})();
+</script>
+
 </body>
 </html>

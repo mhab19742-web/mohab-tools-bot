@@ -1,9 +1,9 @@
 /* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v30 */
-var CACHE = 'mohab-joker-learn-v30';
+var CACHE = 'mohab-joker-learn-v31';
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=17',
+  './styles.css?v=18',
   './app.js?v=18',
   './achievement.js?v=1',
   './termux-data.js?v=1',
@@ -47,7 +47,20 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.indexOf('/audio/') !== -1) return; /* الملفات الصوتية تتسيب للمتصفح */
+  /* الصوت: الكاش الأول، وبعد أول تشغيل يشتغل أوفلاين */
+  if (url.pathname.indexOf('/audio/') !== -1) {
+    event.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      if (hit) return hit;
+      return fetch(req).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      });
+    }));
+    return;
+  }
 
   /* التنقّل: الأول الشبكة، ولو مفيش نت نرجّع نفس الصفحة من الكاش، وبعدها الصفحة الرئيسية */
   if (req.mode === 'navigate') {
