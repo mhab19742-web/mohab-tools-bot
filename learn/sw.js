@@ -1,16 +1,18 @@
-/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v29 */
-var CACHE = 'mohab-joker-learn-v29';
+/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v30 */
+var CACHE = 'mohab-joker-learn-v30';
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=16',
-  './app.js?v=17',
+  './styles.css?v=17',
+  './app.js?v=18',
+  './achievement.js?v=1',
   './termux-data.js?v=1',
   './termux-commands.js?v=1',
   './quiz-data.js?v=2',
   './glossary-data.js?v=1',
   './extra-data.js?v=1',
   './more-data.js?v=1',
+  './start/index.html',
   './verify/index.html',
   './links/index.html',
   './manifest.webmanifest',
@@ -21,7 +23,12 @@ var ASSETS = [
 ];
 
 self.addEventListener('install', function (event) {
-  event.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+  event.waitUntil(caches.open(CACHE).then(function (c) {
+    /* كل ملف لوحده: لو واحد فشل، الباقي يتكاش برضه */
+    return Promise.all(ASSETS.map(function (url) {
+      return c.add(url).catch(function () { return null; });
+    }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (event) {
@@ -31,24 +38,40 @@ self.addEventListener('activate', function (event) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+function cacheKey(url) {
+  return self.location.origin + url.pathname;
+}
+
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.indexOf('/audio/') !== -1) return; /* الملفات الصوتية تتسيب للمتصفح */
+
+  /* التنقّل: الأول الشبكة، ولو مفيش نت نرجّع نفس الصفحة من الكاش، وبعدها الصفحة الرئيسية */
   if (req.mode === 'navigate') {
     event.respondWith(fetch(req, { cache: 'no-store' }).then(function (res) {
       var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+      caches.open(CACHE).then(function (c) { c.put(cacheKey(url), copy); });
       return res;
-    }).catch(function () { return caches.match('./index.html'); }));
+    }).catch(function () {
+      return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+        return hit || caches.match(cacheKey(url), { ignoreSearch: true });
+      }).then(function (hit) {
+        return hit || caches.match('./index.html');
+      });
+    }));
     return;
   }
+
+  /* الملفات: الكاش الأول وبعدين الشبكة في الخلفية */
   event.respondWith(caches.match(req).then(function (hit) {
     var net = fetch(req).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      if (res && res.ok) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      }
       return res;
     }).catch(function () { return hit; });
     return hit || net;

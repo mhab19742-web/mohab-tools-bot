@@ -110,6 +110,12 @@ const EN = {
   footLinks: 'All links',
   updated: 'Last update: 22 December 2026',
   installBtn: 'Install page',
+  navInvite: 'Invite code', navAbout: 'About the path',
+  vidH: 'Explainer video', vidFrom: 'Arabic explainer from', vidOpen: 'Video not loading? Open it on YouTube',
+  achTitle: 'Achievement file (PDF)', achLead: 'One file with your certificates, badges and progress - download it in one tap, print it, or send it to anyone.',
+  achBtn: 'Download achievement file (PDF)', achNote: 'The file is built on your device; nothing leaves the browser.',
+  inviteTitle: 'Invite code', inviteLead: 'When you finish all ten stages you get your own code. Send it to friends and the link will show you invited them.',
+  inviteCopy: 'Copy code', inviteShare: 'Share invite',
   indep: 'This page is independent, under the name Mohab El Joker, and has no relation to any company or platform mentioned above. All links go to well known learning sites, and the whole path is learning and defense: no attacking tools and no exploit code.'
 };
 Object.assign(EN, {
@@ -330,21 +336,28 @@ Object.assign(EN, {
 
   /* ===== تثبيت ===== */
   let deferred = null;
-  const installBtn = document.getElementById('installBtn');
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
   });
-  if (installBtn) {
-    installBtn.addEventListener('click', function () {
+  function installHint() {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) {
+      say(lang === 'en' ? 'On iPhone: Share button, then Add to Home Screen' : 'على الآيفون: زرار المشاركة، وبعدها «إضافة إلى الشاشة الرئيسية»');
+    } else {
+      say(lang === 'en' ? 'From the browser menu choose Install app / Add to Home screen' : 'من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»');
+    }
+  }
+  Array.prototype.slice.call(document.querySelectorAll('#installBtn, #installBtn2')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
       if (deferred) {
         deferred.prompt();
         deferred = null;
       } else {
-        say(lang === 'en' ? 'From the browser menu choose Add to Home screen' : 'من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»');
+        installHint();
       }
     });
-  }
+  });
 
   /* ===== قاموس النصوص الجديدة ===== */
   const QUIZ = window.LEARN_QUIZ || {};
@@ -457,6 +470,22 @@ Object.assign(EN, {
     badgeEarned: { ar: 'اتكسبت', en: 'Earned' },
     badgeLocked: { ar: 'لسه', en: 'Locked' },
     badgeShareText: { ar: 'خلصت {n} من {t} مراحل في مسار تعليم الأمان — مهاب الجوكر', en: 'I finished {n} of {t} stages in the Security Learning Path by Mohab El Joker' },
+
+    inviteLocked: { ar: 'الكود بيفتح لما تخلص العشر مراحل — إنت خلصت {n} من {t}.', en: 'The code unlocks when you finish all ten stages - you are at {n} of {t}.' },
+    inviteReady: { ar: 'ده كودك — ابعته لأصحابك أو شارك اللينك.', en: 'This is your code - send it to friends or share the link.' },
+    inviteCopied: { ar: 'الكود اتنسخ ✓', en: 'Code copied' },
+    inviteShareText: { ar: 'أنا خلصت مسار تعليم الأمان بتاع مهاب الجوكر — ابدأ من هنا: {u}', en: 'I finished the Security Learning Path by Mohab El Joker - start here: {u}' },
+    inviteShareCopied: { ar: 'لينك الدعوة اتنسخ ✓ ابعته لأصحابك', en: 'Invite link copied - send it to your friends' },
+    inviteSomebody: { ar: 'صاحبك', en: 'a friend' },
+    inviteBannerPre: { ar: 'دعوة من', en: 'An invite from' },
+    inviteBannerPost: { ar: '— يلا نبدأ المسار من أوله.', en: '- let us start the path from the beginning.' },
+    inviteBannerClose: { ar: 'تمام', en: 'OK' },
+    achLocked: { ar: 'ابدأ أول مرحلة عشان الملف يتفتح.', en: 'Finish your first stage to unlock the file.' },
+    achReady: { ar: 'جاهز: {n} من {t} مراحل، و{b} بادجة. الملف بيطلع شهادات المراحل اللي خلصتها + الشهادة الكاملة لو نجحت في الاختبار النهائي.', en: 'Ready: {n} of {t} stages, {b} badges. The file includes the stages you finished plus the full certificate if you passed the final exam.' },
+    achBuilding: { ar: 'بجهّز الملف…', en: 'Building the file...' },
+    achDone: { ar: 'الملف نزل ✓ ({p} صفحة)', en: 'File downloaded ({p} pages)' },
+    achFail: { ar: 'الملف مش اتعمل. جرّب تاني، ولو فضل مش شغال قوللي.', en: 'The file could not be built. Try again, and tell me if it keeps failing.' },
+    achNeedOne: { ar: 'خلص مرحلة واحدة على الأقل الأول.', en: 'Finish at least one stage first.' },
     badgeShareCopied: { ar: 'نص المشاركة اتنسخ — الصقه في القناة', en: 'Share text copied. Paste it in the channel.' },
     errEmpty: { ar: 'مفيش أخطاء مسجلة. أي سؤال تغلط فيه بيتجمع هنا تلقائيًا.', en: 'No mistakes recorded. Any question you get wrong collects here automatically.' },
     errCount: { ar: '{n} سؤال مستني مراجعة', en: '{n} questions waiting for review' },
@@ -1343,6 +1372,8 @@ Object.assign(EN, {
     renderBadges();
     renderErrors();
     wireBadgeShare();
+    refreshInvite();
+    refreshAchievement();
     STAGES.forEach(function (id) { ensureTimer(id); });
     ensureTimer('final');
   }
@@ -1867,14 +1898,241 @@ Object.assign(EN, {
   wireGloss();
   wireRestore();
   wireBigCert();
+  wireVideos();
+  wireInvite();
+  wireInviteBanner();
+  wireAchievement();
   var finalSubmit = document.querySelector('#finalQuiz .quiz-submit');
   if (finalSubmit) finalSubmit.addEventListener('click', gradeFinal);
   renderDynamic();
 
+
+  /* ===== فيديو الشرح لكل مرحلة ===== */
+  function wireVideos() {
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('.vid'));
+    boxes.forEach(function (box) {
+      var frame = box.querySelector('.vid-frame');
+      if (!frame || frame.dataset.bound) return;
+      frame.dataset.bound = '1';
+      var id = box.dataset.yt;
+      var title = box.dataset.ytTitle || '';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vid-play';
+      btn.setAttribute('aria-label', (lang === 'en' ? 'Play video: ' : 'شغّل الفيديو: ') + title);
+      var ico = document.createElement('span');
+      ico.className = 'vid-play-ico';
+      ico.setAttribute('aria-hidden', 'true');
+      ico.textContent = '▶';
+      var cap = document.createElement('span');
+      cap.className = 'vid-play-t';
+      cap.textContent = title;
+      btn.appendChild(ico); btn.appendChild(cap);
+      btn.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&modestbranding=1&playsinline=1&autoplay=1';
+        f.title = title;
+        f.loading = 'lazy';
+        f.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        f.setAttribute('allowfullscreen', '');
+        frame.innerHTML = '';
+        frame.appendChild(f);
+      }, { once: true });
+      frame.appendChild(btn);
+    });
+  }
+
+  /* ===== كود الدعوة ===== */
+  function learnerName() {
+    var n = '';
+    try { n = localStorage.getItem(BIGCERT_KEY) || localStorage.getItem(CERT_KEY) || ''; } catch (e) {}
+    return n;
+  }
+  function inviteCode() {
+    return encodeCode({ v: 1, k: 'inv', n: learnerName(), d: todayISO(), c: readDone().length });
+  }
+  function inviteShort() {
+    return 'MJ-' + shortId(inviteCode());
+  }
+  function inviteLink() {
+    return location.href.split('#')[0] + '#inv=' + encodeURIComponent(inviteCode());
+  }
+  function refreshInvite() {
+    var lock = document.getElementById('inviteLock');
+    var box = document.getElementById('inviteBox');
+    var codeEl = document.getElementById('inviteCode');
+    if (!lock || !box || !codeEl) return;
+    var done = readDone().length;
+    if (done < STAGES.length) {
+      box.hidden = true;
+      lock.className = 'invite-lock';
+      lock.textContent = t('inviteLocked', { n: digits(done), t: digits(STAGES.length) });
+      return;
+    }
+    box.hidden = false;
+    lock.className = 'invite-lock ok';
+    lock.textContent = t('inviteReady');
+    codeEl.textContent = inviteShort();
+  }
+  function wireInvite() {
+    var copy = document.getElementById('inviteCopy');
+    var share = document.getElementById('inviteShare');
+    var note = document.getElementById('inviteNote');
+    if (copy && !copy.dataset.bound) {
+      copy.dataset.bound = '1';
+      copy.addEventListener('click', function () {
+        if (readDone().length < STAGES.length) { say(t('inviteLocked', { n: digits(readDone().length), t: digits(STAGES.length) })); return; }
+        copyText(inviteShort(), t('inviteCopied'));
+        if (note) note.textContent = t('inviteCopied');
+      });
+    }
+    if (share && !share.dataset.bound) {
+      share.dataset.bound = '1';
+      share.addEventListener('click', function () {
+        if (readDone().length < STAGES.length) { say(t('inviteLocked', { n: digits(readDone().length), t: digits(STAGES.length) })); return; }
+        var url = inviteLink();
+        var text = t('inviteShareText', { u: url });
+        if (navigator.share) {
+          navigator.share({ text: text, url: url }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            if (note) note.textContent = t('inviteShareCopied');
+            say(t('inviteShareCopied'));
+          }, function () { say(t('selectManual')); });
+        } else { say(t('selectManual')); }
+      });
+    }
+  }
+  function wireInviteBanner() {
+    var m = /(?:^|[#&])inv=([^&]+)/.exec(location.hash || '');
+    if (!m) return;
+    var data = null;
+    try { data = decodeCode(decodeURIComponent(m[1])); } catch (e) { data = null; }
+    if (!data || data.k !== 'inv') return;
+    var main = document.querySelector('main');
+    if (!main) return;
+    var el = document.createElement('div');
+    el.className = 'inv-banner';
+    el.setAttribute('role', 'status');
+    var p = document.createElement('p');
+    p.style.margin = '0';
+    p.appendChild(document.createTextNode(t('inviteBannerPre') + ' '));
+    var b = document.createElement('b');
+    b.textContent = data.n ? data.n : t('inviteSomebody');
+    p.appendChild(b);
+    p.appendChild(document.createTextNode(' ' + t('inviteBannerPost')));
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = t('inviteBannerClose');
+    close.addEventListener('click', function () { el.remove(); });
+    el.appendChild(p); el.appendChild(close);
+    main.insertBefore(el, main.firstChild);
+  }
+
+  /* ===== ملف الإنجاز PDF ===== */
+  function achievementData() {
+    var names = stageNames();
+    var scores = readScores();
+    var done = readDone();
+    var f = readFinal();
+    var name = learnerName();
+    var code = encodeCode(progressPayload());
+    var badges = badgeDefs().map(function (b) {
+      return { icon: b.icon, label: lang === 'en' ? b.en : b.ar, got: !!b.got };
+    });
+    var stages = STAGES.map(function (id, i) {
+      var nm = names[i] || { ar: 'مرحلة', en: 'Stage' };
+      var bt = bestTime(id);
+      var payload = { v: 1, k: 'sc', s: id, n: name, d: todayISO(), q: scores[id] || 0, t: 10, tm: bt || 0 };
+      return {
+        id: id,
+        num: digits(i + 1),
+        name: nm[lang] || nm.ar,
+        short: nm[lang] || nm.ar,
+        score: digits(scores[id] || 0),
+        total: digits(10),
+        time: bt != null ? fmtTime(bt) : '',
+        shortId: shortId(encodeCode(payload)),
+        done: done.indexOf(id) >= 0
+      };
+    });
+    var got = badges.filter(function (b) { return b.got; }).length;
+    return {
+      name: name || (lang === 'en' ? 'Path student' : 'طالب المسار'),
+      date: prettyDate(todayISO()),
+      stages: stages,
+      stagesDone: done.length,
+      stagesTotal: STAGES.length,
+      badges: badges,
+      badgesGot: got,
+      badgesTotal: badges.length,
+      finalPassed: !!f.passed,
+      finalScore: f.score || 0,
+      finalTotal: (window.LEARN_FINAL || []).length,
+      code: shortId(code),
+      shortId: shortId(code),
+      verifyUrl: 'mhab19742-web.github.io/mohab-tools-bot/learn/verify/',
+      site: 'mhab19742-web.github.io/mohab-tools-bot/learn',
+      stageCertPages: stages.filter(function (s) { return s.done; }),
+      filename: 'mohab-achievement.pdf'
+    };
+  }
+  function refreshAchievement() {
+    var status = document.getElementById('achStatus');
+    var btn = document.getElementById('achBtn');
+    if (!status || !btn) return;
+    var done = readDone().length;
+    if (!done) {
+      btn.disabled = true;
+      status.className = 'ach-status';
+      status.textContent = t('achLocked');
+      return;
+    }
+    btn.disabled = false;
+    status.className = 'ach-status';
+    status.textContent = t('achReady', {
+      n: digits(done), t: digits(STAGES.length),
+      b: digits(badgeDefs().filter(function (b) { return b.got; }).length)
+    });
+  }
+  function wireAchievement() {
+    var btn = document.getElementById('achBtn');
+    if (!btn || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', function () {
+      var status = document.getElementById('achStatus');
+      if (!readDone().length) { say(t('achNeedOne')); return; }
+      if (!window.LEARN_ACHIEVEMENT) { say(t('achFail')); return; }
+      btn.disabled = true;
+      if (status) { status.className = 'ach-status'; status.textContent = t('achBuilding'); }
+      setTimeout(function () {
+        try {
+          var data = achievementData();
+          var res = window.LEARN_ACHIEVEMENT.build(data);
+          var url = URL.createObjectURL(res.blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = data.filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
+          if (status) { status.className = 'ach-status ok'; status.textContent = t('achDone', { p: digits(res.pages) }); }
+        } catch (e) {
+          if (status) { status.className = 'ach-status'; status.textContent = t('achFail'); }
+        }
+        btn.disabled = false;
+      }, 60);
+    });
+  }
+
   /* ===== service worker ===== */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        if (reg && reg.update) reg.update().catch(function () {});
+      }).catch(function () {});
     });
   }
 

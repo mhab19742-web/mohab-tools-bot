@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07040a">
+<title>مسار تعليم الأمان — ابدأ من هنا · مهاب الجوكࢪ</title>
+<meta name="description" content="مسار تعليم أمان بالعربي في ١٠ مراحل: شبكات، لينكس، أمن ويب، تدريب قانوني، حماية نفسك، تقرير ضعف، تحليل حزم، تشفير، صلاحيات، واستجابة. ١٠٠ سؤال وشهادة باسمك — كله ببلاش.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://mhab19742-web.github.io/mohab-tools-bot/learn/start.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مهاب الجوكࢪ">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="مسار تعليم الأمان — ابدأ من هنا">
+<meta property="og:description" content="١٠ مراحل من الصفر، ١٠٠ سؤال، شهادة باسمك، وكود دعوة لأصحابك. ببلاش وبدون تسجيل.">
+<meta property="og:url" content="https://mhab19742-web.github.io/mohab-tools-bot/learn/start.html">
+<meta property="og:image" content="https://mhab19742-web.github.io/mohab-tools-bot/learn/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180">
+<style>
+:root{
+  --bg:#07040a;--card:rgba(20,8,13,.82);--line:rgba(255,45,80,.22);
+  --red:#ff2b4d;--red-soft:#ff6b83;--txt:#f6e9ec;--muted:#a98f97;--ok:#35e08a;--ok-soft:#a8f5c9;--r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100dvh;color:var(--txt);font-size:16px;line-height:1.7;
+  background:radial-gradient(120% 80% at 50% -10%,#2a0309 0%,var(--bg) 55%,#050306 100%);
+  font-family:"Cairo","Tajawal","Segoe UI","Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
+  padding:0 14px calc(30px + env(safe-area-inset-bottom));overflow-x:hidden;
+}
+a{color:var(--red-soft)}
+.wrap{max-width:620px;margin:0 auto;display:grid;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 2px 6px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:48px;height:48px;flex:0 0 48px;filter:drop-shadow(0 0 12px rgba(255,43,77,.55))}
+.logo svg{width:100%;height:100%;display:block}
+.brand h1{margin:0;font-size:clamp(.95rem,4.4vw,1.15rem);line-height:1.35;
+  background:linear-gradient(180deg,#fff 10%,var(--red-soft) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:2px 0 0;font-size:.74rem;color:var(--muted)}
+.top-link{flex:0 0 auto;font-size:.78rem;text-decoration:none;border:1px solid var(--line);
+  background:rgba(255,43,77,.1);color:var(--red-soft);padding:8px 12px;border-radius:10px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.03)}
+h2{margin:0 0 10px;font-size:1.02rem;color:#ffe3e8}
+.hero{padding:22px 18px}
+.kicker{margin:0 0 8px;font-size:.72rem;letter-spacing:1.5px;color:var(--red-soft);font-weight:700}
+.hero h2{margin:0;font-size:clamp(1.5rem,7.4vw,2.1rem);line-height:1.3;
+  background:linear-gradient(180deg,#fff,#ff8fa1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{margin:10px 0 0;font-size:.92rem;color:#e6cfd5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0}
+.stat{background:rgba(255,43,77,.07);border:1px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center}
+.stat b{display:block;font-size:1.08rem;color:#fff}
+.stat span{font-size:.68rem;color:var(--muted)}
+.cta{display:grid;gap:8px;margin:16px 0 0}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:.95rem;
+  padding:14px 16px;border-radius:14px;border:1px solid transparent;
+  background:linear-gradient(160deg,#ff3b5c,#8a0016);color:#fff;
+  box-shadow:0 12px 26px rgba(255,43,77,.28)}
+.btn:active{transform:scale(.99)}
+.btn.ghost{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--red-soft);box-shadow:none;font-weight:700}
+.hero-note{margin:10px 0 0;font-size:.74rem;color:var(--muted);text-align:center}
+ul.list{margin:0;padding-inline-start:18px;display:grid;gap:7px}
+ul.list li{font-size:.86rem;color:#e3d2d7}
+.stages{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.stages li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,45,80,.14);border-radius:12px;padding:9px 12px;font-size:.85rem}
+.stages .n{flex:0 0 26px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  font-size:.78rem;font-weight:700;color:#fff;background:linear-gradient(160deg,#ff3b5c,#8a0016)}
+.stages .t{min-width:0}
+.stages .t small{display:block;font-size:.7rem;color:var(--muted)}
+.steps{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{position:relative;padding-inline-start:42px;font-size:.86rem;color:#e3d2d7}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;inset-inline-start:0;top:2px;
+  width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:.82rem;
+  color:#fff;background:linear-gradient(160deg,#ff3b5c,#8a0016)}
+.steps b{color:#fff;display:block;font-size:.9rem}
+.soon{border-style:dashed}
+.soon .tag{display:inline-block;font-size:.68rem;font-weight:700;color:#ffd9df;background:rgba(255,43,77,.18);
+  border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin-inline-start:8px;vertical-align:middle}
+.soon .btn.disabled{background:rgba(255,255,255,.05);color:var(--muted);box-shadow:none;border:1px dashed var(--line);cursor:not-allowed}
+.soon p{margin:8px 0 0;font-size:.8rem;color:var(--muted)}
+.cert-badge{display:flex;gap:12px;align-items:flex-start}
+.cert-badge .seal{flex:0 0 54px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 30%,rgba(53,224,138,.25),rgba(53,224,138,.06));
+  border:1px solid rgba(53,224,138,.45);color:var(--ok-soft);font-weight:800;font-size:1.2rem}
+.cert-badge p{margin:0;font-size:.85rem;color:#e3d2d7}
+.cert-badge p+p{margin-top:6px;color:var(--muted);font-size:.78rem}
+.foot{text-align:center;color:var(--muted);font-size:.74rem;padding:6px 4px 0;display:grid;gap:8px}
+.foot a{display:inline-flex;align-items:center;gap:6px;justify-content:center;text-decoration:none}
+.foot svg{width:16px;height:16px;fill:currentColor}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" role="img">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b5c"/><stop offset="1" stop-color="#8a0016"/></linearGradient></defs>
+          <rect x="9" y="3" width="46" height="58" rx="8" fill="#120408" stroke="url(#lg)" stroke-width="2.5"/>
+          <path d="M32 13l4.2 8.6 9.3 1.2-6.8 6.6 1.7 9.3L32 34.3 23.6 38.7l1.7-9.3-6.8-6.6 9.3-1.2z" fill="#ff2b4d" opacity=".9"/>
+          <text x="32" y="55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700" fill="#ffd9df">MJ</text>
+        </svg>
+      </div>
+      <div>
+        <h1>مهاب الجوكࢪ</h1>
+        <p>مسار تعليم الأمان · ١٠ مراحل من الصفر</p>
+      </div>
+    </div>
+    <a class="top-link" href="./">المسار</a>
+  </header>
+
+  <section class="card hero">
+    <p class="kicker">تعليم أمان بالعربي</p>
+    <h2>من أول طلب في المتصفح لحد تقرير ضعف محترم</h2>
+    <p class="lead">مسار واحد مرتب: ١٠ مراحل، كل مرحلة شرح عربي + موارد مجانية + ١٠ أسئلة تختبر نفسك بيها. تخلص المسار تطلع شهادة باسمك، وكود دعوة تبعته لأصحابك.</p>
+    <div class="stats">
+      <div class="stat"><b>١٠</b><span>مراحل</span></div>
+      <div class="stat"><b>١٠٠</b><span>سؤال</span></div>
+      <div class="stat"><b>٠</b><span>جنيه</span></div>
+    </div>
+    <div class="cta">
+      <a class="btn" href="./">ابدأ المسار دلوقتي</a>
+      <a class="btn ghost" href="#learn">شوف هتتعلم إيه</a>
+    </div>
+    <p class="hero-note">من غير تسجيل، ومن غير ما تدّي أي بيانات. تقدمك محفوظ على جهازك.</p>
+  </section>
+
+  <section class="card">
+    <h2>الوعد</h2>
+    <ul class="list">
+      <li><b>من الصفر خالص.</b> مش محتاج خبرة ولا شهادة قبل كده — لو بتعرف تفتح المتصفح، تبدأ.</li>
+      <li><b>ببلاش من أوله لآخره.</b> الموارد كلها مواقع تعليمية معروفة ومجانية، ولو حاجة بقت بفلوس فيه بديل مجاني في نفس المرحلة.</li>
+      <li><b>تدريب قانوني بس.</b> كل التمارين على جهازك، أو على منصة تدريب، أو على حاجة بإذن مكتوب. مفيش أي أداة تتستخدم ضد حد.</li>
+      <li><b>بمعدّل إنت تحدده.</b> مرحلة كل يوم أو مرحلة كل أسبوع — المسار بيستنى في مكانه.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="learn">
+    <h2>هتتعلم إيه</h2>
+    <ol class="stages">
+      <li><span class="n">١</span><span class="t">أساسيات الشبكة <small>IP · DNS · HTTP · HTTPS</small></span></li>
+      <li><span class="n">٢</span><span class="t">لينكس والأوامر <small>الطرفية · الصلاحيات · الملفات</small></span></li>
+      <li><span class="n">٣</span><span class="t">أمن الويب <small>OWASP · الوصول · منطق العمل</small></span></li>
+      <li><span class="n">٤</span><span class="t">تدريب قانوني <small>الإذن · النطاق · الحدود</small></span></li>
+      <li><span class="n">٥</span><span class="t">تحمي نفسك <small>2FA · مدير باسورد · الخصوصية</small></span></li>
+      <li><span class="n">٦</span><span class="t">تقرير الضعف <small>إعادة إنتاج · تأثير · إصلاح</small></span></li>
+      <li><span class="n">٧</span><span class="t">تحليل الحزم <small>Wireshark · فلاتر · قراءة التدفق</small></span></li>
+      <li><span class="n">٨</span><span class="t">التشفير <small>متماثل · غير متماثل · تجزئة</small></span></li>
+      <li><span class="n">٩</span><span class="t">الهوية والصلاحيات <small>MFA · أقل صلاحية · إدارة الجلسات</small></span></li>
+      <li><span class="n">١٠</span><span class="t">المراقبة والاستجابة <small>تنبيهات · تحليل حادث · تعافي</small></span></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>الطريق</h2>
+    <ol class="steps">
+      <li><b>امشي بالترتيب</b> كل مرحلة بتفتح اللي بعدها. المرحلة فيها شرح، تمارين، وموارد مجانية.</li>
+      <li><b>اختبر نفسك</b> ١٠ أسئلة لكل مرحلة، والنجاح من ٨. الغلط بيرجعلك في «مراجعة الأخطاء» لحد ما تظبطه.</li>
+      <li><b>اختبار نهائي وشهادة</b> ٢٠ سؤال من كل المراحل، وبعدها شهادة باسمك فيها كود تحقق.</li>
+      <li><b>كود الدعوة</b> لما تخلص، بيطلعلك كود تبعته لأصحابك يدخلوا المسار من عندك.</li>
+    </ol>
+    <div class="cta">
+      <a class="btn" href="./">يلا نبدأ</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>الشهادة</h2>
+    <div class="cert-badge">
+      <div class="seal" aria-hidden="true">✓</div>
+      <div>
+        <p>شهادة باسمك بعد الاختبار النهائي، فيها المراحل اللي خلصتها والباجت اللي جمعتها والنتيجة.</p>
+        <p>ومعاها صفحة تحقق: أي حد يفتحها بالكود يتأكد إن الشهادة حقيقية ومن إمتى. <a href="./verify/">صفحة التحقق</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- الخطوة اللي جاية: مكانها هنا. لما يبقى فيه صفحة دفع، بدّل href بتاع الزرار ده بلينك الدفع
+       وشيل كلاس disabled وشارة «قريبًا»، وحدّث رقم الكاش في sw.js لو الصفحة دي اتضافت لكاشه. -->
+  <section class="card soon" id="next">
+    <h2>الخطوة اللي جاية <span class="tag">قريبًا</span></h2>
+    <p style="margin:0 0 12px;font-size:.85rem;color:#e3d2d7">بعد المسار المجاني، فيه مسار متقدم شغال عليه: لابات عملية مصححة، وتقارير بتتقيّم، ومتابعة لأسئلة إنت عايز تسألها. هيتفتح بالاشتراك، وهتلاقي زرار الدفع هنا أول ما يجهز.</p>
+    <a class="btn disabled" href="#" aria-disabled="true" onclick="return false;">اشترك في المسار المتقدم — قريبًا</a>
+    <p>الدفع مش مفعّل لسه. لو عندك سؤال عن المسار، اسأل في <a href="https://t.me/mohab_jokr" target="_blank" rel="noopener noreferrer">القناة</a>.</p>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <a href="https://t.me/mohab_jokr" target="_blank" rel="noopener noreferrer" aria-label="قناة تليجرام @mohab_jokr">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.04 15.47 8.9 19a.8.8 0 0 0 1.28.62l2.3-1.74 4.7 3.44c.87.48 1.48.23 1.7-.8l3.05-14.3c.28-1.28-.46-1.86-1.3-1.55L1.9 9.9c-1.24.49-1.23 1.19-.22 1.5l4.63 1.45 10.7-6.75c.5-.33.96-.15.58.18z"/></svg>
+        <span dir="ltr">@mohab_jokr</span>
+      </a>
+    </div>
+    <p>الصفحة دي مستقلة باسم «مهاب الجوكࢪ»، والمسار كله تعليم وحماية — مفيش أدوات هجوم ولا أكواد استغلال.</p>
+  </footer>
+
+</div>
+</body>
+</html>
