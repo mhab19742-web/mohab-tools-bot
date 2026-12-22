@@ -40,6 +40,7 @@ EPOCH = dt.date(2026, 1, 1)
 POINTS = 10
 POST_HOUR = 20          # سؤال اليوم 8 بالليل
 POST_HOUR_12 = POST_HOUR % 12 or 12
+OPEN_HOURS = 10          # مدة السؤال من لحظة نشره
 WEEKLY_WEEKDAY = 4      # الجمعة (0 = الاتنين)
 WEEKLY_HOUR = 22        # الترتيب 10 بالليل
 WEEKLY_DAYS = 7
@@ -178,15 +179,50 @@ def item_for(bank, day):
     return bank[(day - EPOCH).days % len(bank)]
 
 
-def open_date(state):
-    """تاريخ آخر سؤال اتنشر — هو السؤال المفتوح لحد ما ينزل اللي بعده."""
+def posted_question(state):
+    """تاريخ آخر سؤال اتنشر في القناة."""
     dates = [k[2:] for k in state["posts"] if k.startswith("q:")]
     return max(dates) if dates else None
 
 
+def open_question(state, now):
+    """السؤال المفتوح = آخر سؤال اتنشر ولسه جوه مدته (10 ساعات من وقت النشر).
+
+    بيرجّع (التاريخ، وقت القفل) أو (None, None).
+    """
+    date_str = posted_question(state)
+    if not date_str:
+        return None, None
+    info = state["posts"].get("q:" + date_str) or {}
+    try:
+        opened = dt.datetime.fromisoformat(info.get("at") or "")
+    except ValueError:
+        return None, None
+    if opened.tzinfo is None:
+        opened = opened.replace(tzinfo=TZ)
+    closes = opened + dt.timedelta(hours=OPEN_HOURS)
+    if now >= closes:
+        return None, None
+    return date_str, closes
+
+
+def ar_clock(moment):
+    hour = moment.hour % 12 or 12
+    if 4 <= moment.hour < 12:
+        part = "الصبح"
+    elif 12 <= moment.hour < 17:
+        part = "بعد الضهر"
+    else:
+        part = "بالليل"
+    text = ar_num(hour)
+    if moment.minute:
+        text += ":" + ar_num("%02d" % moment.minute)
+    return "%s %s" % (text, part)
+
+
 # ------------------------------------------------------------------ الرسايل
 
-def build_question_text(item, day, prev_date, bank, bot_username):
+def build_question_text(item, day, prev_date, bank, bot_username, close_at=None):
     lines = ["🧠 <b>سؤال النهاردة</b> — %s" % ar_date(day), "", "<b>%s</b>" % esc(item["q"]), ""]
     for i, option in enumerate(item["options"]):
         lines.append("%s) %s" % (ar_num(i + 1), esc(option)))
@@ -194,7 +230,8 @@ def build_question_text(item, day, prev_date, bank, bot_username):
     lines.append("🎯 كل إجابة صح = <b>%s نقط</b>" % ar_num(POINTS))
     lines.append("📩 الإجابة في الخاص معايا: https://t.me/%s" % bot_username)
     lines.append("افتحه وهتلاقي السؤال بأربع أزرار — دوس على إجابتك أو اكتب رقمها.")
-    lines.append("⏳ السؤال مفتوح لحد %s بالليل بكرة" % ar_num(POST_HOUR_12))
+    if close_at is not None:
+        lines.append("⏳ السؤال مفتوح لحد %s" % ar_clock(close_at))
     if prev_date:
         prev_item = item_for(bank, dt.date.fromisoformat(prev_date))
         lines.append("")
@@ -277,8 +314,9 @@ def post_question(state, bank, now, bot_username, force=False, dry=False):
     if not force and now.hour < POST_HOUR:
         return False
     item = item_for(bank, today)
-    prev = open_date(state)
-    text = build_question_text(item, today, prev, bank, bot_username)
+    prev = posted_question(state)
+    closes = now + dt.timedelta(hours=OPEN_HOURS)
+    text = build_question_text(item, today, prev, bank, bot_username, closes)
     if dry:
         log("--- رسالة القناة (سؤال %s) ---\n%s\n---" % (today, text))
         return False
@@ -415,10 +453,10 @@ def reply(chat_id, text, keyboard=None, dry=False):
 
 
 def show_question(state, bank, chat_id, user, now, dry=False):
-    date_str = open_date(state)
+    date_str, closes = open_question(state, now)
     if not date_str:
-        reply(chat_id, "لسه مفيش سؤال نزل 🤍 سؤال النهاردة بينزل %s بالليل في القناة."
-              % ar_num(POST_HOUR_12), dry=dry)
+        reply(chat_id, "مفيش سؤال مفتوح دلوقتي 🤍 سؤال النهاردة بينزل %s بالليل في القناة، "
+                       "ويفضل مفتوح %s ساعات." % (ar_num(POST_HOUR_12), ar_num(OPEN_HOURS)), dry=dry)
         return
     item = item_for(bank, dt.date.fromisoformat(date_str))
     uid = str(user.get("id"))
@@ -432,7 +470,7 @@ def show_question(state, bank, chat_id, user, now, dry=False):
     text = "🧠 <b>سؤال %s</b>\n\n<b>%s</b>\n\n" % (ar_date(dt.date.fromisoformat(date_str)), esc(item["q"]))
     for i, option in enumerate(item["options"]):
         text += "%s) %s\n" % (ar_num(i + 1), esc(option))
-    text += "\n🎯 إجابة صح = <b>%s نقط</b>\nاختار إجابتك:" % ar_num(POINTS)
+    text += "\n🎯 إجابة صح = <b>%s نقط</b>\n⏳ معاك لحد %s\nاختار إجابتك:" % (ar_num(POINTS), ar_clock(closes))
     reply(chat_id, text, build_question_keyboard(date_str, item), dry=dry)
 
 
@@ -441,9 +479,10 @@ def grade(state, bank, date_str, option, user, now, dry=False):
     uid = str(chat_id)
     name = (user.get("first_name") or "").strip() or "صاحبي"
     item = item_for(bank, dt.date.fromisoformat(date_str))
-    current = open_date(state)
+    current, _closes = open_question(state, now)
     if current is None:
-        reply(chat_id, "لسه مفيش سؤال مفتوح 🤍 استنى سؤال النهاردة %s بالليل." % ar_num(POST_HOUR_12), dry=dry)
+        reply(chat_id, "السؤال ده اتقفل خلاص 🙈 سؤال النهاردة بينزل %s بالليل في القناة."
+              % ar_num(POST_HOUR_12), dry=dry)
         return
     if date_str != current:
         reply(chat_id, "السؤال ده اتقفل خلاص 🙈 سؤال %s هو المفتوح دلوقتي — اكتب /سؤال وأنا أبعتهولك."
@@ -532,7 +571,7 @@ def handle_update(state, bank, update, now, dry=False):
         reply(chat["id"], "\n".join(lines), dry=dry)
         return
     # أي نص تاني = محاولة إجابة على السؤال المفتوح
-    date_str = open_date(state)
+    date_str, _closes = open_question(state, now)
     if not date_str:
         show_question(state, bank, chat["id"], user, now, dry=dry)
         return
@@ -630,7 +669,8 @@ def main(argv=None):
         item = item_for(bank, now.date())
         prev_day = (now.date() - dt.timedelta(days=1)).isoformat()
         print("=== رسالة سؤال اليوم في القناة ===")
-        print(build_question_text(item, now.date(), prev_day, bank, "QUIZ_BOT_USERNAME"))
+        print(build_question_text(item, now.date(), prev_day, bank, "QUIZ_BOT_USERNAME",
+                                  now + dt.timedelta(hours=OPEN_HOURS)))
         print()
         ranking, start, end = weekly_ranking(demo, now)
         print("=== رسالة ترتيب الأسبوع ===")
