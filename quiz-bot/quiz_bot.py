@@ -484,23 +484,43 @@ def build_owner_notify(profile, item, uid):
     ])
 
 
+def profile_photo(user_id):
+    """أكبر نسخة من صورة بروفايل المستخدم (file_id) أو None لو مفيش صورة."""
+    res = api("getUserProfilePhotos", {"user_id": user_id, "limit": 1})
+    if not res.get("ok"):
+        return None
+    photos = (res.get("result") or {}).get("photos") or []
+    if not photos or not photos[0]:
+        return None
+    return (photos[0][-1] or {}).get("file_id")
+
+
 def notify_owner(state, profile, item, uid, now, dry=False):
-    """إشعار المطور في الخاص مع كل إجابة صح."""
+    """إشعار المطور في الخاص مع كل إجابة صح — بصورة بروفايل اللي جاوب لو موجودة."""
     chat_id = owner_chat_id(state)
     if not chat_id:
         log("مفيش owner id — مش هبعت إشعار للمطور.")
         return None
     text = build_owner_notify(profile, item, uid)
+    photo = profile_photo(uid)
     if dry:
-        log("--- إشعار المطور ---\n%s\n---" % text)
+        log("--- إشعار المطور (صورة: %s) ---\n%s\n---" % ("أيوه" if photo else "لأ", text))
         return None
-    res = send_message(chat_id, text)
+    if photo:
+        res = api("sendPhoto", {"chat_id": chat_id, "photo": photo, "caption": text,
+                                "parse_mode": "HTML"})
+        if not res.get("ok"):
+            log("sendPhoto فشلت (%s) — هبعت نص بس." % res.get("description"))
+            res = send_message(chat_id, text)
+    else:
+        res = send_message(chat_id, text)
     if not res.get("ok"):
         log("فشل إشعار المطور: %s" % res.get("description"))
         return None
     msg_id = (res.get("result") or {}).get("message_id")
-    state["last_notify"] = {"msg_id": msg_id, "uid": str(uid), "at": now.isoformat(timespec="seconds")}
-    log("اتبعت إشعار للمطور ✅ message_id=%s" % msg_id)
+    state["last_notify"] = {"msg_id": msg_id, "uid": str(uid), "photo": bool(photo),
+                            "at": now.isoformat(timespec="seconds")}
+    log("اتبعت إشعار للمطور ✅ message_id=%s (صورة: %s)" % (msg_id, "أيوه" if photo else "لأ"))
     return msg_id
 
 
