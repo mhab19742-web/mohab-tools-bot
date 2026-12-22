@@ -457,6 +457,53 @@ def owner_id():
 
 # ------------------------------------------------------------ الإجابات
 
+def owner_chat_id(state):
+    """صاحب القناة — بنجيبه مرة وبنحفظه في ملف الحالة."""
+    cached = state.get("owner_id")
+    if cached:
+        return cached
+    found = owner_id()
+    if found:
+        state["owner_id"] = found
+    return found
+
+
+def build_owner_notify(profile, item, uid):
+    name = esc(profile.get("name") or "مشترك")
+    handle = ""
+    if profile.get("username"):
+        handle = " (@%s)" % esc(profile["username"])
+    return "\n".join([
+        "✅ <b>إجابة صح</b> — مسابقة سؤال النهاردة",
+        "",
+        "👤 <b>%s</b>%s — <code>%s</code>" % (name, handle, esc(uid)),
+        "📚 المرحلة %s · %s · سؤال #%s" % (ar_num(item.get("stage", "?")),
+                                           esc(item.get("stage_name") or ""),
+                                           ar_num(int(item.get("idx", 0)) + 1)),
+        "📊 النقاط: <b>%s</b>" % ar_num(profile.get("points", 0)),
+    ])
+
+
+def notify_owner(state, profile, item, uid, now, dry=False):
+    """إشعار المطور في الخاص مع كل إجابة صح."""
+    chat_id = owner_chat_id(state)
+    if not chat_id:
+        log("مفيش owner id — مش هبعت إشعار للمطور.")
+        return None
+    text = build_owner_notify(profile, item, uid)
+    if dry:
+        log("--- إشعار المطور ---\n%s\n---" % text)
+        return None
+    res = send_message(chat_id, text)
+    if not res.get("ok"):
+        log("فشل إشعار المطور: %s" % res.get("description"))
+        return None
+    msg_id = (res.get("result") or {}).get("message_id")
+    state["last_notify"] = {"msg_id": msg_id, "uid": str(uid), "at": now.isoformat(timespec="seconds")}
+    log("اتبعت إشعار للمطور ✅ message_id=%s" % msg_id)
+    return msg_id
+
+
 def user_rank(state, uid):
     points = {k: v.get("points", 0) for k, v in state["users"].items()}
     mine = points.get(uid, 0)
@@ -539,6 +586,8 @@ def grade(state, bank, date_str, option, user, now, dry=False):
         "name": name, "points": 0, "correct": 0, "answered": 0, "since": now.date().isoformat(),
     })
     profile["name"] = name
+    if user.get("username"):
+        profile["username"] = user["username"]
     profile["answered"] = profile.get("answered", 0) + 1
     if ok:
         profile["points"] = profile.get("points", 0) + POINTS
@@ -549,6 +598,7 @@ def grade(state, bank, date_str, option, user, now, dry=False):
         reply(chat_id,
               "✅ <b>صح يا %s!</b> +%s نقط\n\nمجموعك بقى <b>%s</b> نقطة — إنت في المركز %s 🔥"
               % (esc(name), ar_num(POINTS), ar_num(total), ar_num(rank or 1)), dry=dry)
+        notify_owner(state, profile, item, uid, now, dry=dry)
     else:
         reply(chat_id,
               "❌ مش المرة دي يا %s.\n\nالإجابة الصح: <b>%s</b>\n<i>%s</i>\n\nلسه معاك فرصة بكرة 💪"
@@ -666,6 +716,7 @@ def main(argv=None):
     parser.add_argument("--force-weekly", action="store_true", help="نزّل ترتيب الأسبوع فورًا")
     parser.add_argument("--no-post", action="store_true", help="معالجة الإجابات من غير نشر")
     parser.add_argument("--repost", action="store_true", help="انشر نفس السؤال المفتوح تاني")
+    parser.add_argument("--notify-test", action="store_true", help="ابعت إشعار تجربة للمطور")
     args = parser.parse_args(argv)
 
     now = now_cairo()
@@ -736,6 +787,23 @@ def main(argv=None):
         log("شلت webhook قديم عشان getUpdates يشتغل.")
 
     mode = (os.environ.get("MODE") or "").strip().lower()
+    if args.notify_test or mode in ("test-notify", "notify-test"):
+        date_str = posted_question(state)
+        item = item_for(bank, dt.date.fromisoformat(date_str)) if date_str else item_for(bank, now.date())
+        last = None
+        for day in state["days"].values():
+            for uid, answer in (day.get("answers") or {}).items():
+                if answer.get("ok"):
+                    last = uid
+        uid = last or str(owner_id() or "")
+        profile = state["users"].get(uid) or {"name": "محمد تجربة", "points": POINTS,
+                                              "answered": 1, "correct": 1}
+        msg_id = notify_owner(state, profile, item, uid, now)
+        if msg_id:
+            save_state(state)
+        print("notify message_id: %s" % msg_id)
+        return 0 if msg_id else 1
+
     if args.repost or mode == "repost":
         posted = repost_question(state, bank, now, bot_username)
         if posted:
