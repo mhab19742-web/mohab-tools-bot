@@ -1,0 +1,14 @@
+# إعداد الـ Worker لو حبيت تنشره بـ wrangler بدل لوحة Cloudflare.
+# الاستخدام: npx wrangler deploy
+name = "quiz-bot"
+main = "quiz-worker.js"
+compatibility_date = "2026-12-22"
+
+# الـ KV namespace: اعمل واحد الأول (npx wrangler kv namespace create QUIZ_KV)
+# وبعدين شيل علامة الـ # من السطور اللي تحت وحط الـ id اللي هيطلعلك.
+# [[kv_namespaces]]
+# binding = "QUIZ_KV"
+# id = "ضع-ال-id-هنا"
+
+# التوكن ميتحطش في الملف — ده أمره:
+# npx wrangler secret put BOT_TOKEN
