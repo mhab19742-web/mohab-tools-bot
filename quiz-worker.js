@@ -70,13 +70,15 @@ function sleep(ms) {
 }
 
 // الوقت بتوقيت القاهرة (بيتعامل مع التوقيت الصيفي لوحده)
+// الفورماتر متعمل مرة واحدة — بناء واحد جديد كل مرة بياكل من وقت المعالج المجاني
+const CAIRO_FMT = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hour12: false, weekday: "short",
+});
+
 function cairo(now) {
   const parts = {};
-  const fmt = new Intl.DateTimeFormat("en-GB", {
-    timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", hour12: false, weekday: "short",
-  });
-  for (const p of fmt.formatToParts(now)) parts[p.type] = p.value;
+  for (const p of CAIRO_FMT.formatToParts(now)) parts[p.type] = p.value;
   const map = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
   let hour = Number(parts.hour);
   if (hour === 24) hour = 0;
