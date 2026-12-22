@@ -324,6 +324,69 @@ function buildOwnerDM(ranking, users, startDate, endDate) {
 let OWNER_USERNAME_CACHE = DEFAULT_OWNER;
 let CHANNEL_CACHE = DEFAULT_CHANNEL;
 
+
+// ------------------------------------------------------------------ المطور
+
+function isOwner(st, userId) {
+  return Boolean(st.owner_id) && String(userId) === String(st.owner_id);
+}
+
+function nextQuestionLine() {
+  return "⏳ إجابتك خلصت النهاردة — سؤال تاني بكرة " + arNum(POST_HOUR % 12 || 12) + " بالليل في القناة.";
+}
+
+function ownerPanel() {
+  return {
+    text: "🎛️ <b>لوحة التحكم</b>\n<i>الزرار دي بتظهرلك إنت بس.</i>",
+    keyboard: [
+      [{ text: "📣 نزّل السؤال دلوقتي", callback_data: "o:post" },
+       { text: "🏆 نزّل الترتيب", callback_data: "o:weekly" }],
+      [{ text: "📊 إحصائيات", callback_data: "o:stats" },
+       { text: "👥 المشاركين", callback_data: "o:people" }],
+    ],
+  };
+}
+
+function todayStats(st, now) {
+  const c = cairo(now);
+  const day = st.days[c.dateStr] || {};
+  const answers = Object.entries(day.answers || {});
+  const correct = answers.filter(([, a]) => a && a.ok).length;
+  const open = openQuestion(st, now);
+  const users = Object.values(st.users);
+  const totalCorrect = users.reduce((sum, u) => sum + (u.correct || 0), 0);
+  const last = postedQuestion(st);
+  return [
+    "📊 <b>إحصائيات المسابقة</b>",
+    "",
+    "📅 النهاردة: " + arDate(c.dateStr),
+    "❓ السؤال: " + (open.date ? "مفتوح لحد " + arClock(open.closes) : (last === c.dateStr ? "اتقفل" : "لسه ما نزلش")),
+    "✍️ إجابات النهاردة: <b>" + arNum(answers.length) + "</b> (صح: " + arNum(correct) + ")",
+    "",
+    "👥 المشاركين: <b>" + arNum(users.length) + "</b>",
+    "✅ إجابات صح إجمالي: <b>" + arNum(totalCorrect) + "</b>",
+    "🏆 أعلى مجموع: <b>" + arNum(users.reduce((m, u) => Math.max(m, u.points || 0), 0)) + "</b> نقطة",
+    "⚙️ آخر تشغيل للجدولة: " + (st.last_cron ? arClock(new Date(st.last_cron)) : "لسه"),
+  ].join("\n");
+}
+
+function peopleList(st) {
+  const skip = ownerIds(st);
+  const rows = Object.entries(st.users)
+    .filter(([uid]) => !skip.has(String(uid)))
+    .map(([uid, u]) => [uid, u])
+    .sort((a, b) => ((b[1].points || 0) - (a[1].points || 0)) || (a[0] < b[0] ? -1 : 1));
+  if (!rows.length) return "👥 مفيش مشاركين غيرك لسه.";
+  const lines = ["👥 <b>المشاركين</b> (" + arNum(rows.length) + ")", ""];
+  rows.slice(0, 30).forEach(([uid, u], i) => {
+    lines.push(arNum(i + 1) + ". <b>" + esc(u.name || "مشترك") + "</b> — " +
+      arNum(u.points || 0) + " نقطة · صح " + arNum(u.correct || 0) + " من " +
+      arNum(u.answered || 0) + (u.username ? " · @" + esc(u.username) : ""));
+  });
+  if (rows.length > 30) lines.push("… و" + arNum(rows.length - 30) + " كمان");
+  return lines.join("\n");
+}
+
 // ------------------------------------------------------------------- النشر
 
 async function botUsername(env, st) {
@@ -534,10 +597,7 @@ async function showQuestion(env, st, chatId, user, now) {
   const day = st.days[open.date] || {};
   const answered = (day.answers || {})[uid];
   if (answered) {
-    const status = answered.ok ? "✅ جاوبت صح" : "❌ جاوبت غلط";
-    await reply(env, chatId, status + " على سؤال " + arDate(open.date) +
-      ".\nالإجابة الصح كانت: <b>" + esc(item.options[item.c]) + "</b>\n\nسؤال جديد بينزل " +
-      arNum(POST_HOUR % 12 || 12) + " بالليل.");
+    await reply(env, chatId, (answered.ok ? "✅ جاوبت صح النهاردة.\n\n" : "❌ جاوبت النهاردة.\n\n") + nextQuestionLine());
     return;
   }
   let text = "🧠 <b>سؤال " + arDate(open.date) + "</b>\n\n<b>" + esc(item.q) + "</b>\n\n";
@@ -570,9 +630,7 @@ async function grade(env, st, dateStr, option, user, now) {
   if (!day.answers) day.answers = {};
   if (day.answers[uid]) {
     const old = day.answers[uid];
-    await reply(env, chatId, "سجلت إجابتك خلاص " + (old.ok ? "✅" : "❌") +
-      " — الإجابة مينفعش تتغير 😅\nمجموعك: <b>" +
-      arNum((st.users[uid] && st.users[uid].points) || 0) + "</b> نقطة.");
+    await reply(env, chatId, nextQuestionLine());
     return;
   }
   const ok = option === item.c;
@@ -596,14 +654,40 @@ async function grade(env, st, dateStr, option, user, now) {
     const rank = userRank(st, uid);
     await reply(env, chatId, "✅ <b>صح يا " + esc(name) + "!</b> +" + arNum(POINTS) +
       " نقط\n\nمجموعك بقى <b>" + arNum(total) + "</b> نقطة — إنت في المركز " +
-      arNum(rank || 1) + " 🔥");
+      arNum(rank || 1) + " 🔥\n\n" + nextQuestionLine());
     await notifyOwner(env, st, profile, item, uid, now);
   } else {
     await reply(env, chatId, "❌ مش المرة دي يا " + esc(name) + ".\n\nالإجابة الصح: <b>" +
       esc(item.options[item.c]) + "</b>\n<i>" + esc(short(item.e, 260)) +
-      "</i>\n\nلسه معاك فرصة بكرة 💪");
+      "</i>\n\n" + nextQuestionLine());
   }
   console.log("إجابة " + uid + ": " + (ok ? "صح" : "غلط") + " على " + dateStr);
+}
+
+async function ownerAction(env, st, action, user, now) {
+  if (!isOwner(st, user.id)) return; // أي حد تاني: مفيش أي معلومة ولا فعل
+  const chatId = user.id;
+  if (action === "post") {
+    const posted = await postQuestion(env, st, now, true);
+    await reply(env, chatId, posted
+      ? "✅ السؤال نزل في القناة دلوقتي."
+      : "السؤال نازل خلاص النهاردة — مش هينزل تاني.");
+    return;
+  }
+  if (action === "weekly") {
+    const posted = await postWeekly(env, st, now, true);
+    await reply(env, chatId, posted
+      ? "✅ ترتيب الأسبوع نزل في القناة، والفايزين اتبعتلهم."
+      : "الترتيب نازل خلاص — مش هينزل تاني.");
+    return;
+  }
+  if (action === "stats") {
+    await reply(env, chatId, todayStats(st, now));
+    return;
+  }
+  if (action === "people") {
+    await reply(env, chatId, peopleList(st));
+  }
 }
 
 async function handleUpdate(env, st, update, now) {
@@ -612,6 +696,10 @@ async function handleUpdate(env, st, update, now) {
     const user = query.from || {};
     const data = query.data || "";
     await tg(env, "answerCallbackQuery", { callback_query_id: query.id });
+    if (data.startsWith("o:")) {
+      await ownerAction(env, st, data.slice(2), user, now);
+      return;
+    }
     if (data.startsWith("a:")) {
       const parts = data.split(":");
       if (parts.length === 3 && /^[0-9]+$/.test(parts[2])) {
@@ -630,6 +718,10 @@ async function handleUpdate(env, st, update, now) {
 
   if (["/start", "/help", "/سؤال", "/سوال"].includes(command)) {
     await showQuestion(env, st, chat.id, user, now);
+    if (isOwner(st, user.id)) {
+      const panel = ownerPanel();
+      await reply(env, chat.id, panel.text, panel.keyboard);
+    }
     return;
   }
   if (["/نقاطي", "/نقاطى", "/mypoints", "/نقطي"].includes(command)) {
@@ -707,6 +799,12 @@ async function runCron(env) {
     const now = new Date();
     await ensureWebhook(env, st);
     let changed = false;
+    // نبضة كل ~٤٥ دقيقة: عشان نعرف إن الـ cron شغال فعلًا (من غير كتابة كل ٥ دقايق)
+    const lastCron = st.last_cron ? new Date(st.last_cron).getTime() : 0;
+    if (!lastCron || now.getTime() - lastCron > 45 * 60000) {
+      st.last_cron = now.toISOString();
+      changed = true;
+    }
     if (await postQuestion(env, st, now, false)) changed = true;
     if (await postWeekly(env, st, now, false)) changed = true;
     if (changed) await saveState(env, st);
