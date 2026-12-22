@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>انسخ كود الـ Worker</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --line: #30363d;
+    --text: #e6edf3;
+    --muted: #9aa7b4;
+    --green: #2ea043;
+    --green-dark: #238636;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.8;
+    padding: 20px 16px 48px;
+  }
+  main { max-width: 620px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 8px 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 22px; font-size: 15px; }
+  button#copy {
+    display: block;
+    width: 100%;
+    padding: 20px 16px;
+    font-size: 20px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #fff;
+    background: var(--green);
+    border: 0;
+    border-radius: 14px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button#copy:active { background: var(--green-dark); }
+  button#copy:disabled { background: #2b3138; color: var(--muted); cursor: default; }
+  .status {
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 15px;
+    min-height: 24px;
+  }
+  .status.ok { border-color: var(--green); color: #7ee787; }
+  .status.err { border-color: #f85149; color: #ffa198; }
+  #fallback { margin-top: 18px; }
+  #fallback p { font-size: 15px; color: var(--muted); margin: 0 0 8px; }
+  textarea#code {
+    width: 100%;
+    min-height: 42vh;
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--text);
+    background: #0b0f14;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    direction: ltr;
+    text-align: left;
+    resize: vertical;
+  }
+  .hint { font-size: 14px; color: var(--muted); margin-top: 22px; }
+  .hint a { color: #58a6ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>انسخ كود الـ Worker</h1>
+  <p class="sub">دوس الزرار، وبعدين ارجع لـ Cloudflare والصق في المحرر.</p>
+
+  <button id="copy" disabled>انسخ الكود</button>
+  <p id="status" class="status">بجهّز الكود…</p>
+
+  <div id="fallback" hidden>
+    <p>لو الزرار مش بينسخ: اضغط مطول جوه المربع ده، اختار «تحديد الكل»، وبعدين «نسخ».</p>
+    <textarea id="code" readonly spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+  </div>
+
+  <p class="hint">لو اللينك فتحه تيليجرام من جواه، افتحه في كروم — الكليبورد بيشتغل أحسن.</p>
+  <p class="hint"><a href="../quiz-worker.js" target="_blank" rel="noopener">افتح الكود في تاب لوحده</a></p>
+</main>
+
+<script>
+(function () {
+  var btn = document.getElementById("copy");
+  var statusEl = document.getElementById("status");
+  var fallbackBox = document.getElementById("fallback");
+  var ta = document.getElementById("code");
+  var CODE = "";
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text;
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function revealCode() {
+    fallbackBox.hidden = false;
+    ta.value = CODE;
+  }
+
+  function done() {
+    setStatus("اتنسخ ✅ — ارجع لـ Cloudflare، اضغط مطول جوه المحرر واختار «لصق».", "ok");
+  }
+
+  async function load() {
+    try {
+      var res = await fetch("../quiz-worker.js?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      CODE = await res.text();
+      if (!CODE || CODE.length < 1000) throw new Error("الملف فاضي");
+      btn.disabled = false;
+      setStatus("جاهز — " + CODE.length.toLocaleString("ar-EG") + " حرف. دوس الزرار.");
+    } catch (err) {
+      setStatus("مقدرتش أجيب الكود (" + err.message + "). افتح اللينك اللي تحت.", "err");
+    }
+  }
+
+  async function copyCode() {
+    if (!CODE) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(CODE);
+        done();
+        return;
+      } catch (err) {
+        /* بعض المتصفحات جوه التطبيقات بترفض الكليبورد — بنكمل للخطة اللي بعدها */
+      }
+    }
+    revealCode();
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, CODE.length); } catch (err) {}
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    if (ok) {
+      done();
+      return;
+    }
+    setStatus("المتصفح ده قافل الكليبورد. الكود جوه المربع تحت ومحدد — اضغط مطول واختار «نسخ».", "err");
+  }
+
+  btn.addEventListener("click", copyCode);
+  load();
+})();
+</script>
+</body>
+</html>
