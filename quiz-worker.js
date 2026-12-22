@@ -38,6 +38,7 @@ const WEEKLY_DAYS = 7;
 const STATE_KEY = "state";
 // صورة شاشة المطور (من GitHub Pages بتاع نفس الريبو)
 const OWNER_IMAGE = "https://mhab19742-web.github.io/mohab-tools-bot/assets/owner-start.jpg";
+const CARD_IMAGE = "https://mhab19742-web.github.io/mohab-tools-bot/assets/ranking-card.jpg";
 const DEFAULT_CHANNEL = "@mohab_jokr";
 const DEFAULT_OWNER = "MOHAB_EL_JOKER";
 
@@ -390,13 +391,45 @@ function menuKeyboard(st, now) {
      { text: "🎁 حدد الفايز", callback_data: "o:winner" }],
     [{ text: "📊 إحصائيات", callback_data: "o:stats" },
      { text: "👥 المشاركين", callback_data: "o:people" }],
-    [{ text: "➕ ضيف سؤال", callback_data: "o:addq" },
-     { text: "📨 رسالة للقناة", callback_data: "o:broadcast" }],
-    [{ text: "🗓️ مواعيد النشر", callback_data: "o:hours" },
-     { text: "🧹 عضو (تصفير/شيل)", callback_data: "o:member" }],
     [{ text: closed ? "🔓 افتح السؤال" : "⏱️ اقفل السؤال", callback_data: "o:close" },
      { text: "📥 نسخة احتياطية", callback_data: "o:backup" }],
+    [{ text: "🛠️ إدارة (أسئلة · رسايل · بيانات)", callback_data: "o:admin" }],
   ];
+}
+
+function adminKeyboard(st) {
+  return [
+    [{ text: "➕ ضيف سؤال", callback_data: "o:addq" },
+     { text: "🧠 بنك الأسئلة", callback_data: "o:bank" }],
+    [{ text: "📨 رسالة للقناة", callback_data: "o:broadcast" },
+     { text: "🖼️ كارت الترتيب", callback_data: "o:card" }],
+    [{ text: "🔔 تذكير اللي ما جاوبوش", callback_data: "o:remind" },
+     { text: "📥 تصدير البيانات", callback_data: "o:export" }],
+    [{ text: "🗓️ مواعيد النشر", callback_data: "o:hours" },
+     { text: "💬 ردود تلقائية", callback_data: "o:auto" }],
+    [{ text: "🧹 عضو (تصفير/شيل)", callback_data: "o:member" },
+     { text: "🔙 رجوع", callback_data: "m:menu" }],
+  ];
+}
+
+function adminText(st) {
+  return "🛠️ <b>الإدارة</b>\n<i>كل ده للمطور بس.</i>";
+}
+
+function captionSafe(text, limit) {
+  const t = String(text || "");
+  return t.length <= limit ? t : t.slice(0, limit - 2) + "…";
+}
+
+// كارت الترتيب: صورة تصميم ثابت + الترتيب ككابشن
+async function sendRankingCard(env, chatId, caption, markup) {
+  const cap = captionSafe(caption, 1020);
+  const payload = { chat_id: chatId, photo: CARD_IMAGE, caption: cap, parse_mode: "HTML" };
+  if (markup) payload.reply_markup = { inline_keyboard: markup };
+  const res = await tg(env, "sendPhoto", payload);
+  if (res.ok) return res;
+  console.log("sendPhoto للكارت فشلت (" + res.description + ") — هبعت نص");
+  return await sendMessage(env, chatId, cap, markup);
 }
 
 async function sendOwnerPanel(env, st, chatId, now) {
@@ -586,6 +619,108 @@ function hoursScreen(st) {
     "اختار ميعاد تاني، أو اكتب رقم الساعة (٠-٢٣) في رسالة.";
 }
 
+
+function bankScreen(st) {
+  const custom = st.custom || [];
+  const lines = ["🧠 <b>بنك الأسئلة</b>", "",
+    "• أسئلة الكورس الجاهزة: <b>" + arNum(BANK.length) + "</b>",
+    "• أسئلة المطور: <b>" + arNum(custom.length) + "</b>",
+    "• في الطابور: <b>" + arNum((st.queue || []).length) + "</b>", ""];
+  if (!custom.length) {
+    lines.push("مفيش أسئلة من المطور لسه. استخدم «➕ ضيف سؤال».");
+    return lines.join("\n");
+  }
+  custom.slice(0, 20).forEach((q, i) => {
+    lines.push(arNum(i + 1) + ". " + esc(short(q.q, 60)) + ((st.queue || []).includes(q.id) ? " ⏳" : ""));
+  });
+  lines.push("", "ابعت رقم السؤال عشان تعدله أو تمسحه.");
+  return lines.join("\n");
+}
+
+function questionScreen(q, index) {
+  const lines = ["🧠 <b>سؤال " + arNum(index + 1) + "</b>", "", "<b>" + esc(q.q) + "</b>", ""];
+  q.options.forEach((o, i) => lines.push(arNum(i + 1) + ") " + esc(o) + (i === q.c ? "  ✅" : "")));
+  if (q.e) lines.push("", "<i>" + esc(short(q.e, 200)) + "</i>");
+  return lines.join("\n");
+}
+
+// كارت الترتيب كنص منسّق (Cloudflare Workers مبيقدروش يولّدوا صورة بكلام عربي)
+function rankingCard(ranking, users, startDate, endDate, hour) {
+  const h = hour == null ? POST_HOUR : hour;
+  const lines = ["━━━━━━━━━━━━━━━", "🏆 <b>ترتيب الأسبوع</b>",
+    "من " + arDayMonth(startDate) + " لـ " + arDayMonth(endDate), "━━━━━━━━━━━━━━━"];
+  if (!ranking.length) {
+    lines.push("", "الأسبوع ده محدش جاوب لسه 😅", "", "سؤال النهاردة كل يوم " + arNum(h % 12 || 12) + " بالليل.");
+  } else {
+    const medals = ["🥇", "🥈", "🥉"];
+    ranking.slice(0, 10).forEach(([uid, points], i) => {
+      const name = esc((users[uid] && users[uid].name) || "مشترك");
+      lines.push((i < 3 ? medals[i] : arNum(i + 1) + "·") + " <b>" + name + "</b> · " + arNum(points) + " نقطة");
+    });
+    lines.push("", "━━━━━━━━━━━━━━━", "🎁 الهدية من @" + OWNER_USERNAME_CACHE);
+  }
+  return lines.join("\n");
+}
+
+function reminderText(st, now) {
+  const open = openQuestion(st, now);
+  return "🤍 لسه مستنيك في سؤال النهاردة — جاوب في الخاص وخد " + arNum(POINTS) + " نقط." +
+    (open.date ? "\n⏳ السؤال مفتوح لحد " + arClock(open.closes) : "");
+}
+
+function pendingReminders(st, now) {
+  const c = cairo(now);
+  const day = (st.days || {})[c.dateStr] || {};
+  const answers = day.answers || {};
+  const already = new Set((st.reminded || {})[c.dateStr] || []);
+  const skip = ownerIds(st);
+  return Object.keys(st.users).filter((uid) => !answers[uid] && !already.has(uid) && !skip.has(String(uid)));
+}
+
+function csvEscape(value) {
+  const s = String(value == null ? "" : value);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function exportCsv(st) {
+  const rows = [["id", "name", "username", "points", "correct", "answered", "since"]];
+  for (const [uid, u] of Object.entries(st.users)) {
+    rows.push([uid, u.name || "", u.username || "", u.points || 0, u.correct || 0, u.answered || 0, u.since || ""]);
+  }
+  const days = [];
+  for (const [date, day] of Object.entries(st.days || {})) {
+    for (const [uid, a] of Object.entries((day && day.answers) || {})) {
+      days.push([date, uid, a && a.ok ? "1" : "0", (a && a.ts) || ""]);
+    }
+  }
+  let out = rows.map((r) => r.map(csvEscape).join(",")).join("\n");
+  out += "\n\n# answers\ndate,uid,correct,ts\n" + days.map((r) => r.map(csvEscape).join(",")).join("\n");
+  return out;
+}
+
+async function sendFile(env, chatId, name, content, mime, caption) {
+  if (!env.BOT_TOKEN) return { ok: false };
+  const form = new FormData();
+  form.append("chat_id", String(chatId));
+  if (caption) form.append("caption", caption);
+  form.append("document", new Blob([content], { type: mime }), name);
+  try {
+    const res = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendDocument", { method: "POST", body: form });
+    return await res.json();
+  } catch (err) {
+    return { ok: false, description: String(err) };
+  }
+}
+
+function autoScreen(st) {
+  const list = st.auto || [];
+  const lines = ["💬 <b>الردود التلقائية</b>", ""];
+  if (!list.length) lines.push("مفيش ردود لسه.");
+  list.slice(0, 20).forEach((a, i) => lines.push(arNum(i + 1) + ". «" + esc(a.k) + "» → " + esc(short(a.r, 40))));
+  if (list.length) lines.push("", "ابعت رقم الرد عشان تمسحه.");
+  return lines.join("\n");
+}
+
 async function ownerAction(env, st, action, user, now, ctx) {
   if (!isOwner(st, user.id)) return; // أي حد تاني: مفيش أي معلومة ولا فعل
   delete st.owner_mode; // أي زرار جديد بيلغي أي إدخال كان مفتوح
@@ -747,11 +882,100 @@ async function ownerAction(env, st, action, user, now, ctx) {
     await show(lines.join("\n"), [backRow()]);
     return;
   }
+  if (action === "admin") {
+    await show(adminText(st), adminKeyboard(st));
+    return;
+  }
+  if (action === "bank") {
+    st.owner_mode = { mode: "bank", at: now.toISOString() };
+    await show(bankScreen(st), [backRow()]);
+    return;
+  }
+  if (action.startsWith("q:")) {
+    const id = action.slice(2);
+    const idx = (st.custom || []).findIndex((q) => q.id === id);
+    if (idx < 0) { await show("مش لاقي السؤال ده.", [backRow()]); return; }
+    await show(questionScreen(st.custom[idx], idx), [
+      [{ text: "✏️ عدّل", callback_data: "o:qedit:" + id }, { text: "🗑️ احذف", callback_data: "o:qdel:" + id }],
+      backRow(),
+    ]);
+    return;
+  }
+  if (action.startsWith("qedit:")) {
+    const id = action.slice(6);
+    const q = (st.custom || []).find((x) => x.id === id);
+    if (!q) { await show("مش لاقي السؤال ده.", [backRow()]); return; }
+    st.owner_mode = { mode: "addq", edit: id, at: now.toISOString() };
+    await show("✏️ <b>عدّل السؤال</b>\n\nابعت النسخة الجديدة بنفس الشكل:\n\n<code>السؤال\n١) اختيار\n٢) اختيار\nالصح: ١\nالشرح: ...</code>", [backRow()]);
+    return;
+  }
+  if (action.startsWith("qdel:")) {
+    const id = action.slice(5);
+    const q = (st.custom || []).find((x) => x.id === id);
+    if (!q) { await show("مش لاقي السؤال ده.", [backRow()]); return; }
+    await show("متأكد إنك عايز تمسح السؤال ده؟\n\n<b>" + esc(short(q.q, 120)) + "</b>",
+      [[{ text: "✅ أيوه امسحه", callback_data: "y:qdel:" + id }],
+       [{ text: "✖️ إلغاء", callback_data: "x:cancel" }, { text: "🔙 رجوع", callback_data: "m:menu" }]]);
+    return;
+  }
+  if (action === "card") {
+    const boundary = weeklyBoundary(now);
+    const ranking = weeklyRanking(st, boundary);
+    const startDate = cairo(new Date(boundary.getTime() - WEEKLY_DAYS * 86400000)).dateStr;
+    const endDate = cairo(boundary).dateStr;
+    await sendRankingCard(env, chatId, rankingCard(ranking, st.users, startDate, endDate, hourOf(st)),
+      confirmRows("✅ انشر في القناة", "card"));
+    return;
+  }
+  if (action === "remind") {
+    const list = pendingReminders(st, now);
+    if (!list.length) {
+      await show("🔔 كل المشاركين إما جاوبوا النهاردة أو اتبعتلهم تذكير خلاص.", [backRow()]);
+      return;
+    }
+    st.pending = { type: "remind", uids: list, at: now.toISOString() };
+    await show("🔔 <b>تذكير</b>\n\nهيبعت رسالة خاصة لـ <b>" + arNum(list.length) + "</b> من اللي ما جاوبوش النهاردة.\n\n" +
+      "الرسالة:\n<i>" + esc(reminderText(st, now)) + "</i>",
+      [[{ text: "✅ ابعت التذكير", callback_data: "y:remind" }],
+       [{ text: "✖️ إلغاء", callback_data: "x:cancel" }, { text: "🔙 رجوع", callback_data: "m:menu" }]]);
+    return;
+  }
+  if (action === "export") {
+    const stamp = cairo(now).dateStr;
+    const jsonRes = await sendFile(env, chatId, "quiz-export-" + stamp + ".json",
+      JSON.stringify(st, null, 1), "application/json", "📥 تصدير كامل (JSON)");
+    const csvRes = await sendFile(env, chatId, "quiz-export-" + stamp + ".csv",
+      exportCsv(st), "text/csv", "📊 المشاركين والإجابات (CSV)");
+    await show(jsonRes && jsonRes.ok && csvRes && csvRes.ok
+      ? "📥 اتبعتلك ملفين: JSON فيه كل حاجة، وCSV فيه المشاركين والإجابات."
+      : "حصلت مشكلة في إرسال الملفات.", [backRow()]);
+    return;
+  }
+  if (action === "auto") {
+    st.owner_mode = { mode: "auto", at: now.toISOString() };
+    await show(autoScreen(st), [[{ text: "➕ ضيف رد", callback_data: "o:autoadd" }], backRow()]);
+    return;
+  }
+  if (action === "autoadd") {
+    st.owner_mode = { mode: "autoadd", at: now.toISOString() };
+    await show("💬 <b>رد تلقائي جديد</b>\n\nابعت الكلمة في سطر، والرد في السطر اللي بعده:\n\n<code>السلام\nوعليكم السلام 🌙</code>", [backRow()]);
+    return;
+  }
+  if (action.startsWith("autodel:")) {
+    const id = action.slice(8);
+    const item = (st.auto || []).find((a) => a.id === id);
+    if (!item) { await show("مش لاقي الرد ده.", [backRow()]); return; }
+    await show("متأكد إنك عايز تمسح الرد على «" + esc(item.k) + "»؟",
+      [[{ text: "✅ أيوه امسحه", callback_data: "y:autodel:" + id }],
+       [{ text: "✖️ إلغاء", callback_data: "x:cancel" }, { text: "🔙 رجوع", callback_data: "m:menu" }]]);
+    return;
+  }
 }
 
 
 async function ownerInput(env, st, mode, text, user, now) {
   const chatId = user.id;
+  const editId = st.owner_mode && st.owner_mode.edit;
   delete st.owner_mode;
   if (mode === "addq") {
     const parsed = parseNewQuestion(text);
@@ -760,17 +984,33 @@ async function ownerInput(env, st, mode, text, user, now) {
         menuKeyboard(st, now));
       return;
     }
-    const item = {
-      id: "c" + now.getTime().toString(36),
-      q: parsed.q, options: parsed.options, c: parsed.c, e: parsed.e,
-      stage: "?", stage_name: "سؤال من المطور", idx: 0,
-      created: now.toISOString(),
-    };
     st.custom = st.custom || [];
-    st.custom.push(item);
     st.queue = st.queue || [];
-    st.queue.push(item.id);
-    const lines = ["✅ <b>اتحفظ</b> — هينزل كسؤال النهاردة الجاي.", "", "<b>" + esc(item.q) + "</b>"];
+    let item;
+    let isEdit = false;
+    if (editId) {
+      const idx = st.custom.findIndex((x) => x.id === editId);
+      if (idx >= 0) {
+        item = st.custom[idx];
+        item.q = parsed.q;
+        item.options = parsed.options;
+        item.c = parsed.c;
+        item.e = parsed.e;
+        item.edited = now.toISOString();
+        isEdit = true;
+      }
+    }
+    if (!item) {
+      item = {
+        id: "c" + now.getTime().toString(36),
+        q: parsed.q, options: parsed.options, c: parsed.c, e: parsed.e,
+        stage: "?", stage_name: "سؤال من المطور", idx: 0,
+        created: now.toISOString(),
+      };
+      st.custom.push(item);
+      st.queue.push(item.id);
+    }
+    const lines = [isEdit ? "✅ <b>اتعدّل</b>." : "✅ <b>اتحفظ</b> — هينزل كسؤال النهاردة الجاي.", "", "<b>" + esc(item.q) + "</b>"];
     item.options.forEach((o, i) => lines.push(arNum(i + 1) + ") " + esc(o) + (i === item.c ? "  ✅" : "")));
     if (item.e) lines.push("", "<i>" + esc(item.e) + "</i>");
     lines.push("", "في الطابور: " + arNum((st.queue || []).length) + " سؤال.");
@@ -828,6 +1068,50 @@ async function ownerInput(env, st, mode, text, user, now) {
     await reply(env, chatId, "✅ ميعاد النشر بقى <b>" + arNum(h % 12 || 12) + " بالليل</b>.", menuKeyboard(st, now));
     return;
   }
+  if (mode === "bank") {
+    const custom = st.custom || [];
+    const n = Number(String(text).replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d))).trim());
+    if (!Number.isFinite(n) || n < 1 || n > custom.length) {
+      st.owner_mode = { mode: "bank", at: now.toISOString() };
+      await reply(env, chatId, "محتاج رقم من ١ لـ " + arNum(custom.length) + ".", [backRow()]);
+      return;
+    }
+    const q = custom[n - 1];
+    await reply(env, chatId, questionScreen(q, n - 1), [
+      [{ text: "✏️ عدّل", callback_data: "o:qedit:" + q.id }, { text: "🗑️ احذف", callback_data: "o:qdel:" + q.id }],
+      backRow(),
+    ]);
+    return;
+  }
+  if (mode === "auto") {
+    const list = st.auto || [];
+    const n = Number(String(text).replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d))).trim());
+    if (!Number.isFinite(n) || n < 1 || n > list.length) {
+      st.owner_mode = { mode: "auto", at: now.toISOString() };
+      await reply(env, chatId, "محتاج رقم من ١ لـ " + arNum(list.length) + ".", [backRow()]);
+      return;
+    }
+    const item = list[n - 1];
+    await reply(env, chatId, "متأكد إنك عايز تمسح الرد على «" + esc(item.k) + "»؟", [
+      [{ text: "✅ أيوه امسحه", callback_data: "y:autodel:" + item.id }],
+      [{ text: "✖️ إلغاء", callback_data: "x:cancel" }, { text: "🔙 رجوع", callback_data: "m:menu" }],
+    ]);
+    return;
+  }
+  if (mode === "autoadd") {
+    const lines = String(text || "").split("\n").map((t) => t.trim()).filter(Boolean);
+    if (lines.length < 2) {
+      st.owner_mode = { mode: "autoadd", at: now.toISOString() };
+      await reply(env, chatId, "لازم سطرين: الكلمة، وبعدها الرد.", [backRow()]);
+      return;
+    }
+    const k = lines[0];
+    const r = lines.slice(1).join("\n");
+    st.auto = st.auto || [];
+    st.auto.push({ id: "a" + now.getTime().toString(36), k, r, created: now.toISOString() });
+    await reply(env, chatId, "✅ اتضاف: «" + esc(k) + "» → " + esc(short(r, 60)), adminKeyboard(st));
+    return;
+  }
 }
 
 // تأكيد النشر: y:<action> أو إلغاء x:cancel
@@ -871,6 +1155,46 @@ async function ownerConfirm(env, st, action, user, now, ctx) {
     const res = await sendMessage(env, channel(env), winnerText(st.users[pending.uid] || {}, pending.points));
     delete st.pending;
     await show(res.ok ? "✅ إعلان الفايز نزل في القناة." : "فشل النشر: " + res.description, [backRow()]);
+    return;
+  }
+  if (action.startsWith("qdel:")) {
+    const id = action.slice(5);
+    st.custom = (st.custom || []).filter((q) => q.id !== id);
+    st.queue = (st.queue || []).filter((qid) => qid !== id);
+    await show("🗑️ السؤال اتمسح.", [backRow()]);
+    return;
+  }
+  if (action.startsWith("autodel:")) {
+    const id = action.slice(8);
+    st.auto = (st.auto || []).filter((a) => a.id !== id);
+    await show("🗑️ الرد اتمسح.", [backRow()]);
+    return;
+  }
+  if (action === "card") {
+    const boundary = weeklyBoundary(now);
+    const ranking = weeklyRanking(st, boundary);
+    const startDate = cairo(new Date(boundary.getTime() - WEEKLY_DAYS * 86400000)).dateStr;
+    const endDate = cairo(boundary).dateStr;
+    const res = await sendRankingCard(env, channel(env), rankingCard(ranking, st.users, startDate, endDate, hourOf(st)));
+    await show(res.ok ? "✅ كارت الترتيب نزل في القناة." : "فشل النشر: " + res.description, [backRow()]);
+    return;
+  }
+  if (action === "remind") {
+    const pending = st.pending && st.pending.type === "remind" ? st.pending : null;
+    if (!pending) { await show("مفيش تذكير معلق.", [backRow()]); return; }
+    const text = reminderText(st, now);
+    let okCount = 0;
+    const sentTo = [];
+    for (const uid of pending.uids) {
+      const res = await sendMessage(env, uid, text);
+      if (res.ok) { okCount += 1; sentTo.push(uid); }
+      await sleep(60); // نحترم حدود تيليجرام
+    }
+    st.reminded = st.reminded || {};
+    const key = cairo(now).dateStr;
+    st.reminded[key] = [...new Set([...(st.reminded[key] || []), ...sentTo])];
+    delete st.pending;
+    await show("🔔 التذكير اتبعت لـ <b>" + arNum(okCount) + "</b> من " + arNum(pending.uids.length) + ".", [backRow()]);
     return;
   }
   let text = "تم.";
@@ -969,7 +1293,7 @@ async function postWeekly(env, st, now, force) {
   if (st.posts[key]) return false;
   const ranking = weeklyRanking(st, boundary);
   const text = buildWeeklyText(ranking, st.users, startDate, endDate, hourOf(st));
-  const res = await sendMessage(env, channel(env), text);
+  const res = await sendRankingCard(env, channel(env), text);
   if (!res.ok) {
     console.log("فشل نشر الترتيب: " + res.description);
     return false;
@@ -1124,8 +1448,7 @@ async function grade(env, st, dateStr, option, user, now) {
   const day = st.days[dateStr];
   if (!day.answers) day.answers = {};
   if (day.answers[uid]) {
-    const old = day.answers[uid];
-    await reply(env, chatId, nextQuestionLine(st));
+    await reply(env, chatId, "🚫 سجلت إجابتك النهاردة خلاص — إجابة واحدة بس لكل حساب في اليوم.\n\n" + nextQuestionLine(st));
     return;
   }
   const ok = option === item.c;
@@ -1206,6 +1529,17 @@ async function handleUpdate(env, st, update, now) {
       return;
     }
     delete st.owner_mode;
+  }
+
+  // ردود تلقائية على كلمات معينة
+  const autoList = st.auto || [];
+  if (autoList.length && !text.startsWith("/")) {
+    const low = text.toLowerCase();
+    const hit = autoList.find((a) => a && a.k && low.includes(String(a.k).toLowerCase()));
+    if (hit) {
+      await reply(env, chat.id, hit.r);
+      return;
+    }
   }
 
   if (["/start", "/help", "/سؤال", "/سوال"].includes(command)) {
