@@ -1,22 +1,17 @@
-name: سؤال اليوم
-
-# بيبعت سؤال من أسئلة المسار كـ«كويز بول» في قناة تيليجرام مرة كل يوم.
-# محتاج سرّين في الريبو (Settings → Secrets and variables → Actions):
-#   TELEGRAM_BOT_TOKEN  توكن البوت من @BotFather
-#   TELEGRAM_CHANNEL    اختياري، افتراضيًا @mohab_jokr
-# والبوت لازم يكون أدمن في القناة وعنده صلاحية «نشر الرسائل».
+name: Daily Question
 
 on:
   schedule:
-    # 18:00 UTC = 20:00 بتوقيت القاهرة
     - cron: '0 18 * * *'
   workflow_dispatch:
     inputs:
       date:
-        description: 'تاريخ السؤال بصيغة YYYY-MM-DD (اختياري)'
+        description: Question date in YYYY-MM-DD format (optional)
         required: false
+        type: string
       dry_run:
-        description: 'اطبع السؤال من غير إرسال'
+        description: Print the question without sending it
+        required: false
         type: boolean
         default: false
 
@@ -36,13 +31,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: ابعت سؤال اليوم
+      - name: Post one daily question
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.BOT_TOKEN_JOKER || secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: '@mohab_jokr'
+          QUESTION_DATE: ${{ inputs.date }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          ARGS=""
-          if [ -n "${{ inputs.date }}" ]; then ARGS="$ARGS --date ${{ inputs.date }}"; fi
-          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
-          python3 daily-question/post.py $ARGS
+          args=()
+          if [[ -n "$QUESTION_DATE" ]]; then args+=(--date "$QUESTION_DATE"); fi
+          if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
+          python3 daily-question/post.py "${args[@]}"
