@@ -26,7 +26,7 @@
 <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="./icons/icon-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="./styles.css?v=18">
+<link rel="stylesheet" href="./styles.css?v=19">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow"></div><div class="bg-scan"></div></div>
@@ -775,7 +775,7 @@
     </div>
     <div class="tm-video">
       <h3 class="tm-sub" data-i18n="tmVideoTitle">فيديو الشرح</h3>
-      <div class="tm-video-wrap" id="tmVideoWrap">
+      <div class="tm-video-wrap vertical" id="tmVideoWrap">
         <button class="tm-poster" id="tmPoster" type="button">
           <span class="tm-poster-badge" aria-hidden="true">&#9654;</span>
           <span class="tm-poster-title" id="tmPosterTitle">شرح تريمكس بالعربي</span>
@@ -786,7 +786,7 @@
       <p class="tm-note" id="tmVideoAlt"><a href="https://www.youtube.com/watch?v=gegIN6BKHZk" target="_blank" rel="noopener noreferrer" data-i18n="tmVideoLink">اتفرّج عليه على يوتيوب</a></p>
     </div>
     <div class="tm-audio">
-      <h3 class="tm-sub" data-i18n="tmAudioTitle">اسمع الشرح من غير نت</h3>
+      <h3 class="tm-sub" id="tmAudioTitle">اسمع الشرح من غير نت</h3>
       <button class="tm-audio-btn" id="tmSpeak" type="button">
         <span class="tm-audio-ico" aria-hidden="true">&#127911;</span>
         <span id="tmSpeakLabel">اسمع الشرح أوفلاين</span>
@@ -842,6 +842,8 @@
       sub: "دوس يتشغّل جوه الصفحة",
       subOff: "محتاج نت — اسمع الشرح الصوتي تحت",
       off: "مفيش نت دلوقتي. الفيديو على يوتيوب ومحتاج نت، لكن الشرح الصوتي تحت شغال أوفلاين.",
+      audioTitle: "اسمع الشرح من غير نت",
+      audioNote: "بيشتغل من غير نت خالص: بيقرا الأوامر وشرحها بصوت الموبايل. لو مفيش صوت عربي على الجهاز، نزّل صوت عربي من إعدادات النظام.",
       play: "اسمع الشرح أوفلاين",
       stop: "وقف الصوت",
       nosup: "المتصفح ده مش بيدعم القراءة الصوتية. افتح الصفحة في كروم.",
@@ -853,6 +855,8 @@
       sub: "Tap to play inside the page",
       subOff: "Needs a connection — use the audio below",
       off: "You are offline. The video lives on YouTube and needs a connection, but the audio walkthrough below works offline.",
+      audioTitle: "Listen without a connection",
+      audioNote: "Works fully offline: it reads the commands and their explanations with the device voice. If the device has no Arabic voice, install one in the system settings.",
       play: "Listen offline",
       stop: "Stop audio",
       nosup: "This browser cannot read text aloud. Open the page in Chrome.",
@@ -870,12 +874,15 @@
   var speakBtn = document.getElementById("tmSpeak");
   var speakLabel = document.getElementById("tmSpeakLabel");
   var audioNote = document.getElementById("tmAudioNote");
+  var audioTitle = document.getElementById("tmAudioTitle");
   var say = function (m) { if (typeof window.learnSay === "function") window.learnSay(m); };
 
   function paint() {
     if (pTitle) pTitle.textContent = t("title");
     if (pSub) pSub.textContent = navigator.onLine === false ? t("subOff") : t("sub");
     if (speakBtn && !speaking) speakLabel.textContent = t("play");
+    if (audioTitle) audioTitle.textContent = t("audioTitle");
+    if (audioNote) audioNote.textContent = t("audioNote");
     if (poster) poster.setAttribute("aria-label", t("title") + " — " + t("sub"));
   }
 
