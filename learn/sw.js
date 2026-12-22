@@ -1,5 +1,5 @@
-/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v26 */
-var CACHE = 'mohab-joker-learn-v26';
+/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v27 */
+var CACHE = 'mohab-joker-learn-v27';
 var ASSETS = [
   './',
   './index.html',
@@ -40,7 +40,7 @@ self.addEventListener('fetch', function (event) {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.indexOf('/audio/') !== -1) return; /* الملفات الصوتية تتسيب للمتصفح */
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).then(function (res) {
+    event.respondWith(fetch(req, { cache: 'no-store' }).then(function (res) {
       var copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
       return res;
