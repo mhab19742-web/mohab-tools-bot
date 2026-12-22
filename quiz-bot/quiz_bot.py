@@ -185,6 +185,12 @@ def posted_question(state):
     return max(dates) if dates else None
 
 
+def previous_question(state, date_str):
+    """السؤال اللي قبل تاريخ معيّن (عشان سطر «إجابة إمبارح»)."""
+    dates = sorted(k[2:] for k in state["posts"] if k.startswith("q:") and k[2:] < date_str)
+    return dates[-1] if dates else None
+
+
 def open_question(state, now):
     """السؤال المفتوح = آخر سؤال اتنشر ولسه جوه مدته (10 ساعات من وقت النشر).
 
@@ -330,6 +336,37 @@ def post_question(state, bank, now, bot_username, force=False, dry=False):
     }
     log("نزل سؤال %s في القناة ✅" % today)
     return True
+
+
+def repost_question(state, bank, now, bot_username, dry=False):
+    """ينشر نفس السؤال المفتوح تاني (نسخة مكررة) بنفس وقت القفل، وبيسجل الرسالة الجديدة."""
+    date_str = posted_question(state)
+    if not date_str:
+        log("مفيش سؤال اتنشر قبل كده — مفيش حاجة أعيدها.")
+        return None
+    info = state["posts"]["q:" + date_str]
+    try:
+        opened = dt.datetime.fromisoformat(info.get("at") or "")
+    except ValueError:
+        opened = now
+    if opened.tzinfo is None:
+        opened = opened.replace(tzinfo=TZ)
+    closes = opened + dt.timedelta(hours=OPEN_HOURS)
+    day = dt.date.fromisoformat(date_str)
+    item = item_for(bank, day)
+    text = build_question_text(item, day, previous_question(state, date_str), bank, bot_username, closes)
+    if dry:
+        log("--- إعادة نشر سؤال %s ---\n%s\n---" % (date_str, text))
+        return None
+    res = send_message(CHANNEL, text)
+    if not res.get("ok"):
+        log("فشل إعادة النشر: %s" % res.get("description"))
+        return None
+    msg_id = (res.get("result") or {}).get("message_id")
+    info["msg_id"] = msg_id
+    info["reposts"] = int(info.get("reposts") or 0) + 1
+    log("اتنشر تاني ✅ message_id=%s (سؤال %s، لحد %s)" % (msg_id, date_str, ar_clock(closes)))
+    return msg_id
 
 
 def weekly_ranking(state, now):
@@ -628,6 +665,7 @@ def main(argv=None):
     parser.add_argument("--force-post", action="store_true", help="نزّل سؤال النهاردة فورًا")
     parser.add_argument("--force-weekly", action="store_true", help="نزّل ترتيب الأسبوع فورًا")
     parser.add_argument("--no-post", action="store_true", help="معالجة الإجابات من غير نشر")
+    parser.add_argument("--repost", action="store_true", help="انشر نفس السؤال المفتوح تاني")
     args = parser.parse_args(argv)
 
     now = now_cairo()
@@ -696,6 +734,14 @@ def main(argv=None):
     if (hook.get("result") or {}).get("url"):
         api("deleteWebhook", {"drop_pending_updates": False})
         log("شلت webhook قديم عشان getUpdates يشتغل.")
+
+    mode = (os.environ.get("MODE") or "").strip().lower()
+    if args.repost or mode == "repost":
+        posted = repost_question(state, bank, now, bot_username)
+        if posted:
+            save_state(state)
+        print("message_id: %s" % posted)
+        return 0 if posted else 1
 
     first_run = not (state.get("offset") or 0)
     if args.no_post or args.dry_run:
