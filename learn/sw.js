@@ -1,11 +1,11 @@
-/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v24 */
-var CACHE = 'mohab-joker-learn-v24';
+/* مسار تعليم الأمان — كاش مستقل تمامًا: learn-v25 */
+var CACHE = 'mohab-joker-learn-v25';
 var ASSETS = [
   './',
   './index.html',
   './styles.css?v=15',
-  './app.js?v=13',
-  '../termux/?embed=learn&v=3',
+  './app.js?v=14',
+  '../termux/?embed=learn&v=4',
   '../termux/styles.css?v=3',
   '../termux/app.js?v=3',
   '../termux/img/termux-head.webp',
