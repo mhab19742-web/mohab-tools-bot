@@ -1,0 +1,19 @@
+{
+  "name": "أكاديمية الجوكر — تعلم الأمن السيبراني",
+  "short_name": "أكاديمية الجوكر",
+  "description": "خمسة مسارات في الأمن السيبراني بالعربي: Red Team، Blue Team، أمن الويب، أمن الشبكات، التشفير. دروس، اختبارات، وشهادة إتمام باسمك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07070a",
+  "theme_color": "#e11d2e",
+  "categories": ["education", "security"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
