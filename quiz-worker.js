@@ -28,10 +28,7 @@ const POINTS = 10;
 // مستويات السؤال ونقاط كل مستوى
 const LEVEL_POINTS = { 1: 5, 2: 10, 3: 15 };
 const LEVEL_NAMES = { 1: "سهل", 2: "متوسط", 3: "صعب" };
-const REF_BONUS = 5;
-const ACADEMY_LINK = "https://mhab19742-web.github.io/mohab-tools-bot/academy/";
-const ACADEMY_NAME = "أكاديمية الجوكر";
-const CODE_COOLDOWN = 10 * 60000; // مفيش إشعار مكرر لنفس الشخص قبل ١٠ دقايق      // نقاط مقابل كل صاحب يجي بلينك الدعوة
+const REF_BONUS = 5;      // نقاط مقابل كل صاحب يجي بلينك الدعوة
 const DM_GAP = 60;        // فاصل بين رسايل الخاص (تيليجرام ليه حدود)
 const DM_MAX = 90;        // أقصى عدد رسايل في الدورة الواحدة
 const BADGES = {
@@ -1390,41 +1387,6 @@ async function dmQuestionToMembers(env, st, text, dateStr, item, now) {
   return day.dm;
 }
 
-// طلب كود تفعيل/تجديد من أكاديمية الجوكر (لينك ?start=code)
-async function handleCodeRequest(env, st, user, chatId, now) {
-  const uid = String(user.id);
-  const name = String(user.first_name || "").trim() || "مشترك";
-  const uname = user.username ? "@" + user.username : "مفيش يوزرنيم";
-  if (!st.code_requests) st.code_requests = {};
-  const prev = st.code_requests[uid];
-  const lastAt = prev && prev.at ? new Date(prev.at).getTime() : 0;
-  // المطور نفسه: كل طلب بيوصله إشعار (مفيش منع تكرار عليه) — عشان يقدر يتأكد
-  const fresh = isOwner(st, user.id) || !lastAt || now.getTime() - lastAt > CODE_COOLDOWN;
-  st.code_requests[uid] = {
-    name, username: user.username || "", at: now.toISOString(),
-    count: (prev && prev.count ? prev.count : 0) + 1,
-  };
-  if (fresh) {
-    const owner = await ownerId(env, st);
-    if (owner) {
-      const text = [
-        "🎟️ <b>طلب كود " + ACADEMY_NAME + "</b>",
-        "",
-        "👤 <b>" + esc(name) + "</b>",
-        "🔗 " + esc(uname),
-        "🆔 <code>" + esc(uid) + "</code>",
-        "",
-        "بيطلب <b>كود تفعيل أو تجديد</b> — كلّمه على التليجرام وابعتله الكود.",
-      ].join("\n");
-      const res = await sendMessage(env, owner, text);
-      st.code_requests[uid].notified = Boolean(res.ok);
-      st.last_code_notify = { uid, at: now.toISOString(), ok: Boolean(res.ok), msg_id: res.ok && res.result ? res.result.message_id : null };
-    }
-  }
-  await reply(env, chatId, "✅ طلبك وصل لمهاب وهيكلمك على التليجرام قريب.\n\n" +
-    "🏫 " + ACADEMY_NAME + ": " + ACADEMY_LINK);
-}
-
 // نقاط الدعوة: أول مرة بس لكل صاحب
 async function applyInvite(env, st, refUid, user, now) {
   const uid = String(user.id);
@@ -1821,9 +1783,6 @@ async function handleUpdate(env, st, update, now) {
 
   if (["/start", "/help", "/سؤال", "/سوال"].includes(command)) {
     const startPayload = text.split(/\s+/)[1] || "";
-    if (startPayload.toLowerCase() === "code") {
-      await handleCodeRequest(env, st, user, chat.id, now);
-    }
     if (startPayload.startsWith("ref_")) {
       const credited = await applyInvite(env, st, startPayload.slice(4), user, now);
       if (credited) {
