@@ -1,7 +1,7 @@
 /* أكاديمية الجوكر — service worker
    استراتيجية: صفحات التنقل network-first (عشان التحديثات توصل فورًا)،
    وباقي الملفات cache-first (سرعة + أوفلاين). */
-const CACHE = "joker-academy-v3";
+const CACHE = "joker-academy-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

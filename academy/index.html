@@ -391,7 +391,7 @@ body.gated nav.links,body.gated #langBtn,body.gated footer.site{display:none}
 const UI = {
   ar:{
     nav_home:"الرئيسية", nav_tracks:"المسارات", nav_library:"المكتبة", nav_vip:"VIP", nav_profile:"ملفي",
-    hero_kicker:"منصة تعليم أمن سيبراني · نسخة ١",
+    hero_kicker:"منصة تعليم أمن سيبراني · نسخة ٢ · v4",
     hero_t1:"اتعلم الأمن السيبراني",
     hero_t2:"بالعربي وبالعامية المصرية",
     hero_lede:"٥ مسارات كاملة، دروس مشروحة ببساطة، اختبار بعد كل درس، وتقدمك محفوظ على جهازك. خلص مسار تاخد شهادة إتمام باسمك.",
@@ -470,7 +470,7 @@ const UI = {
   },
   en:{
     nav_home:"Home", nav_tracks:"Tracks", nav_library:"Library", nav_vip:"VIP", nav_profile:"Profile",
-    hero_kicker:"Cybersecurity academy · v1",
+    hero_kicker:"Cybersecurity academy · v2 · v4",
     hero_t1:"Learn cybersecurity",
     hero_t2:"in plain Arabic",
     hero_lede:"Five complete tracks, simply explained lessons, a quiz after every lesson, and progress saved on your device. Finish a track and get a completion certificate in your name.",
@@ -1266,7 +1266,15 @@ function planLabel(p){ const pl=PLANS[p]; return pl ? (S.lang==="ar"?pl.ar:pl.en
 function isExpired(){ return !!(S.expiresAt && Date.parse(S.expiresAt) < Date.now()); }
 function daysLeft(){ if(!S.expiresAt) return 0; return Math.max(0, Math.ceil((Date.parse(S.expiresAt)-Date.now())/86400000)); }
 function fmtISO(iso){ if(!iso) return "—"; try{ return arDate(new Date(iso)); }catch(e){ return iso; } }
-function normCode(v){ return String(v||"").trim().toUpperCase().replace(/\s+/g,""); }
+const AR_DIGITS={"\u0660":"0","\u0661":"1","\u0662":"2","\u0663":"3","\u0664":"4","\u0665":"5","\u0666":"6","\u0667":"7","\u0668":"8","\u0669":"9",
+  "\u06F0":"0","\u06F1":"1","\u06F2":"2","\u06F3":"3","\u06F4":"4","\u06F5":"5","\u06F6":"6","\u06F7":"7","\u06F8":"8","\u06F9":"9"};
+function normCode(v){
+  return String(v==null?"":v)
+    .replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(d){ return AR_DIGITS[d]||d; })
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,"")
+    .toUpperCase()
+    .replace(/[^A-Z0-9\-]/g,"");
+}
 function activate(code){
   const key=normCode(code), rec=CODES[key];
   if(!rec) return {ok:false};
@@ -1695,6 +1703,14 @@ function route(){
 }
 
 /* ====================== الأحداث ====================== */
+// تحويل الأرقام العربي/الفارسي لإنجليزي أول ما يكتبها في خانات الأكواد
+document.addEventListener("input",function(e){
+  const el=e.target;
+  if(!el || !el.id) return;
+  if(el.id!=="regCode" && el.id!=="renewCode" && el.id!=="vipCode") return;
+  const conv=String(el.value||"").replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(d){ return AR_DIGITS[d]||d; });
+  if(conv!==el.value){ const pos=el.selectionStart; el.value=conv; try{ el.setSelectionRange(pos,pos); }catch(_){} }
+});
 document.addEventListener("click",function(e){
   const el=e.target.closest("[data-act]");
   if(!el) return;
@@ -1755,7 +1771,7 @@ document.addEventListener("click",function(e){
   }
   if(a==="vip-unlock"){
     const inp=document.getElementById("vipCode");
-    const val=(inp && inp.value || "").trim().toUpperCase().replace(/\s+/g,"");
+    const val=normCode(inp && inp.value || "");
     const codes=["VIP-2244","VIP2244","JOKER-VIP","JOKER-VIP-2026"];
     if(codes.indexOf(val)>=0){ S.vip=true; save(); route(); toast(t("vip_ok")); }
     else if(CODES[val]){ toast(t("vip_is_sub")); }
