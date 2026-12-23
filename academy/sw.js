@@ -1,5 +1,5 @@
 /* أكاديمية الجوكر — service worker للعمل أوفلاين */
-const CACHE = "joker-academy-v1";
+const CACHE = "joker-academy-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

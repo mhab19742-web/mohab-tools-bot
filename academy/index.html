@@ -309,6 +309,20 @@ body.gated nav.links,body.gated #langBtn,body.gated footer.site{display:none}
 .sub-grid div{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:11.5px;color:var(--muted)}
 .sub-grid b{display:block;color:#fff;font-size:14px;font-weight:800;margin-top:2px}
 
+/* ===== تواصل ===== */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+@media(max-width:860px){.contact-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.contact-grid{grid-template-columns:1fr}}
+.contact-card{display:flex;align-items:center;gap:13px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));transition:.2s;text-align:start;cursor:pointer;color:inherit}
+.contact-card:hover{transform:translateY(-3px);border-color:rgba(225,29,46,.45);background:var(--panel-2)}
+.contact-card .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:0 0 auto;
+  background:rgba(225,29,46,.10);border:1px solid rgba(225,29,46,.28)}
+.contact-card b{display:block;font-size:14.5px;font-weight:800;line-height:1.5}
+.contact-card small{display:block;font-size:11.5px;color:var(--muted-2);line-height:1.6}
+.contact-card.gold .ic{background:rgba(243,201,107,.10);border-color:rgba(243,201,107,.32)}
+.contact-card.ai .ic{background:rgba(55,211,155,.10);border-color:rgba(55,211,155,.3)}
+
 /* ===== متفرقات ===== */
 .grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
 @media(max-width:880px){.grid2{grid-template-columns:1fr}}
@@ -435,13 +449,22 @@ const UI = {
     plans_title:"خطط الاشتراك", plan_week:"أسبوع", plan_month:"شهر", plan_year:"سنة",
     plan_week_d:"٧ أيام وصول كامل", plan_month_d:"٣٠ يوم وصول كامل", plan_year_d:"سنة كاملة وصول كامل",
     plan_auto:"الكود بيحدد خطتك تلقائيًا — مش محتاج تختار.",
-    err_name:"اكتب اسمك (حرفين على الأقل).", err_code:"الكود غلط. راجع الكود اللي وصلك.",
+    err_name:"اكتب اسمك (حرفين على الأقل).", err_code:"الكود ده مش بتاعنا يا صاحبي 😅 راجع اللي وصلك أو اطلب كود جديد من البوت.",
     activated_ok:"تم التفعيل ✅ أهلاً بيك",
     expired_title:"اشتراكك انتهى", expired_lede:"الوصول للدروس بيتوقف لحد التجديد. تقدمك وشهاداتك محفوظة زي ما هي.",
     renew:"جدّد بكود جديد", renew_ok:"اتجدد الاشتراك ✅",
     sub_title:"اشتراكك", sub_plan:"الخطة", sub_start:"بدأ", sub_end:"ينتهي", sub_left:"فاضل",
     days:"يوم", sub_expired:"منتهي", terms_link:"الشروط والأحكام",
-    demo_hint:"كود تجريبي للتجربة: 2244 (شهر)."
+    demo_hint:"كود تجريبي للتجربة: 2244 (شهر).",
+    contact_kicker:"تواصل", contact_title:"تواصل معانا", contact_sub:"محتاج كود؟ عندك سؤال؟ إحنا هنا.",
+    contact_channel:"قناة التليجرام", contact_channel_d:"كل جديد وكل سؤال يومي",
+    contact_bot:"بوت المسابقة", contact_bot_d:"أسئلة يومية ونقاط وترتيب",
+    contact_wa:"واتساب", contact_wa_d:"كلمنا على واتساب",
+    contact_code:"اطلب كود", contact_code_d:"افتح البوت واطلب كود تفعيل",
+    contact_ai:"اسأل ChatGPT", contact_ai_d:"سؤال جاهز عن المسار",
+    ask_ai:"اسأل ChatGPT عن المسار ده",
+    code_btn_hint:"مفيش كود؟ اطلب واحد من البوت",
+    vip_is_sub:"ده كود اشتراك مش كود VIP 😄 استخدمه في شاشة التسجيل. كود VIP بيوصلك لوحده بعد الاشتراك."
   },
   en:{
     nav_home:"Home", nav_tracks:"Tracks", nav_library:"Library", nav_vip:"VIP", nav_profile:"Profile",
@@ -503,13 +526,22 @@ const UI = {
     plans_title:"Subscription plans", plan_week:"Week", plan_month:"Month", plan_year:"Year",
     plan_week_d:"7 days full access", plan_month_d:"30 days full access", plan_year_d:"Full year of access",
     plan_auto:"Your code sets the plan automatically, nothing to pick.",
-    err_name:"Enter your name (at least two characters).", err_code:"Wrong code. Check the code you received.",
+    err_name:"Enter your name (at least two characters).", err_code:"That code is not ours 😅 check what you received, or request a new one from the bot.",
     activated_ok:"Activated ✅ welcome",
     expired_title:"Your subscription ended", expired_lede:"Lessons stay locked until you renew. Your progress and certificates are kept.",
     renew:"Renew with a new code", renew_ok:"Subscription renewed ✅",
     sub_title:"Your subscription", sub_plan:"Plan", sub_start:"Started", sub_end:"Ends", sub_left:"Left",
     days:"days", sub_expired:"Expired", terms_link:"Terms of use",
-    demo_hint:"Demo code to try: 2244 (one month)."
+    demo_hint:"Demo code to try: 2244 (one month).",
+    contact_kicker:"Contact", contact_title:"Talk to us", contact_sub:"Need a code? Have a question? We are here.",
+    contact_channel:"Telegram channel", contact_channel_d:"Updates and the daily question",
+    contact_bot:"Quiz bot", contact_bot_d:"Daily questions, points and ranking",
+    contact_wa:"WhatsApp", contact_wa_d:"Message us on WhatsApp",
+    contact_code:"Request a code", contact_code_d:"Open the bot and ask for an activation code",
+    contact_ai:"Ask ChatGPT", contact_ai_d:"A ready-made question about the track",
+    ask_ai:"Ask ChatGPT about this track",
+    code_btn_hint:"No code? Request one from the bot",
+    vip_is_sub:"That is a subscription code, not a VIP code 😄 use it on the sign-in screen. Your VIP code arrives separately after subscribing."
   }
 };
 
@@ -1279,6 +1311,7 @@ function viewRegister(){
     + '<div class="row mt16"><button class="btn btn-primary" data-act="activate">'+esc(t("reg_btn"))+' →</button></div>'
     + '<div class="err" id="regErr"></div>'
     + '<p class="small mt16">'+esc(t("reg_hint"))+'</p>'
+    + '<a class="btn btn-ghost btn-sm" href="'+TG_BOT_CODE+'" target="_blank" rel="noopener noreferrer">🎟️ '+esc(t("contact_code"))+'</a>'
     + '</div></div>';
 }
 function viewExpired(){
@@ -1291,6 +1324,7 @@ function viewExpired(){
     + '<div class="row"><button class="btn btn-primary" data-act="renew">'+esc(t("renew"))+' →</button></div>'
     + '<div class="err" id="renewErr"></div>'
     + '<p class="small mt16">'+esc(t("reg_hint"))+'</p>'
+    + '<a class="btn btn-ghost btn-sm" href="'+TG_BOT_CODE+'" target="_blank" rel="noopener noreferrer">🎟️ '+esc(t("contact_code"))+'</a>'
     + '</div></div>';
 }
 function subBlock(){
@@ -1330,6 +1364,37 @@ function trackCard(tr){
     + '</button>';
 }
 
+const WA_LINK = ""; /* رابط واتساب مهاب — يتحط هنا لما يوصله، والزرار يظهر لوحده */
+const TG_CHANNEL = "https://t.me/mohab_jokr";
+const TG_BOT = "https://t.me/MohabJokerQuizBot";
+const TG_BOT_CODE = TG_BOT + "?start=code";
+
+function askAiUrl(topic){
+  const q = "عايز أتعلم " + topic + ". اديني خطة عملية للمبتدئين مع مصادر مجانية، "
+    + "وكل التطبيق العملي يكون على أنظمة أملكها أو على مختبرات تدريب قانونية — مش أنظمة ناس تانية.";
+  return "https://chatgpt.com/?q=" + encodeURIComponent(q);
+}
+
+function contactSection(){
+  const items = [
+    { ic:"📣", t:"contact_channel", d:"contact_channel_d", href:TG_CHANNEL, cls:"" },
+    { ic:"🤖", t:"contact_bot", d:"contact_bot_d", href:TG_BOT, cls:"" },
+    { ic:"💬", t:"contact_wa", d:"contact_wa_d", href:WA_LINK, cls:"" },
+    { ic:"🎟️", t:"contact_code", d:"contact_code_d", href:TG_BOT_CODE, cls:"gold" },
+    { ic:"🤖", t:"contact_ai", d:"contact_ai_d", href:askAiUrl("الأمن السيبراني من الصفر"), cls:"ai" }
+  ].filter(function(x){ return x.href; });
+  return '<section class="blk wrap" id="contact">'
+    + '<div class="sec-head"><div><span class="kicker">'+esc(t("contact_kicker"))+'</span><h2>'+esc(t("contact_title"))+'</h2></div><p>'+esc(t("contact_sub"))+'</p></div>'
+    + '<div class="contact-grid">'
+    + items.map(function(it){
+        return '<a class="contact-card '+it.cls+'" href="'+it.href+'" target="_blank" rel="noopener noreferrer">'
+          + '<span class="ic">'+it.ic+'</span>'
+          + '<span><b>'+esc(t(it.t))+'</b><small>'+esc(t(it.d))+'</small></span>'
+          + '</a>';
+      }).join("")
+    + '</div></section>';
+}
+
 function viewHome(){
   const started = TRACKS.map(tr=>({tr, n:doneCount(tr)})).filter(x=>x.n>0);
   const resumeTr = (S.last && T(S.last.tr)) ? T(S.last.tr) : (started[0] && started[0].tr);
@@ -1364,6 +1429,8 @@ function viewHome(){
     + '</div>'
     + '<div class="note mt24"><span class="ic">⚠️</span><div><b>'+esc(t("eth_title"))+'</b><br>'+esc(t("eth_p"))+'</div></div>'
     + '</section>';
+
+  h += contactSection();
   return h;
 }
 
@@ -1384,6 +1451,7 @@ function viewTrack(id){
       + '<span class="kicker">'+esc(t("difficulty"))+': '+esc(t(tr.level))+'</span>'
       + '<h2>'+tr.icon+' '+esc(d.n)+'</h2><p>'+esc(d.long)+'</p></div>'
       + '<div class="spacer"></div>'
+      + '<a class="btn btn-ghost btn-sm" href="'+askAiUrl("مسار "+D(tr).n)+'" target="_blank" rel="noopener noreferrer" style="margin-inline-end:8px">🤖 '+esc(t("ask_ai"))+'</a>'
       + '<button class="btn btn-primary" data-act="'+(complete?'cert':'go-lesson')+'" data-id="'+tr.id+'" data-i="'+(complete?0:Math.max(0,nl))+'">'
         + (complete? '★ '+esc(t("cert_get")) : (n>0? esc(t("continue")) : esc(t("start")))+' →')+'</button>'
     + '</div>'
@@ -1676,9 +1744,10 @@ document.addEventListener("click",function(e){
   }
   if(a==="vip-unlock"){
     const inp=document.getElementById("vipCode");
-    const val=(inp && inp.value || "").trim().toUpperCase();
+    const val=(inp && inp.value || "").trim().toUpperCase().replace(/\s+/g,"");
     const codes=["VIP-2244","VIP2244","JOKER-VIP","JOKER-VIP-2026"];
     if(codes.indexOf(val)>=0){ S.vip=true; save(); route(); toast(t("vip_ok")); }
+    else if(CODES[val]){ toast(t("vip_is_sub")); }
     else { toast(t("vip_bad")); if(inp){ inp.value=""; inp.focus(); } }
     return;
   }
