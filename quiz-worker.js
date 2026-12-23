@@ -1398,7 +1398,8 @@ async function handleCodeRequest(env, st, user, chatId, now) {
   if (!st.code_requests) st.code_requests = {};
   const prev = st.code_requests[uid];
   const lastAt = prev && prev.at ? new Date(prev.at).getTime() : 0;
-  const fresh = !lastAt || now.getTime() - lastAt > CODE_COOLDOWN;
+  // المطور نفسه: كل طلب بيوصله إشعار (مفيش منع تكرار عليه) — عشان يقدر يتأكد
+  const fresh = isOwner(st, user.id) || !lastAt || now.getTime() - lastAt > CODE_COOLDOWN;
   st.code_requests[uid] = {
     name, username: user.username || "", at: now.toISOString(),
     count: (prev && prev.count ? prev.count : 0) + 1,
