@@ -25,6 +25,17 @@ const BANK = [{"stage":1,"stage_name":"أساسيات الشبكة","idx":0,"q":
 const TZ = "Africa/Cairo";
 const EPOCH_UTC = Date.UTC(2026, 0, 1); // 2026-01-01
 const POINTS = 10;
+// مستويات السؤال ونقاط كل مستوى
+const LEVEL_POINTS = { 1: 5, 2: 10, 3: 15 };
+const LEVEL_NAMES = { 1: "سهل", 2: "متوسط", 3: "صعب" };
+const REF_BONUS = 5;      // نقاط مقابل كل صاحب يجي بلينك الدعوة
+const DM_GAP = 60;        // فاصل بين رسايل الخاص (تيليجرام ليه حدود)
+const DM_MAX = 90;        // أقصى عدد رسايل في الدورة الواحدة
+const BADGES = {
+  fast: { icon: "⚡", name: "أسرع إجابة" },
+  week: { icon: "🔥", name: "٧ أيام متتالية" },
+  ten: { icon: "🎯", name: "١٠ إجابات صح" },
+};
 const POST_HOUR = 20; // سؤال اليوم ٨ بالليل (افتراضي، وينفع يتغير من لوحة المطور)
 
 function hourOf(st) {
@@ -266,7 +277,7 @@ function buildQuestionText(item, dateStr, prevDate, botUsername, closes) {
     lines.push(arNum(i + 1) + ") " + esc(option));
   });
   lines.push("");
-  lines.push("🎯 كل إجابة صح = <b>" + arNum(POINTS) + " نقط</b>");
+  lines.push("🎯 إجابة صح = <b>" + arNum(pointsFor(item)) + " نقط</b> (مستوى " + levelName(item) + ")");
   lines.push("📩 الإجابة في الخاص معايا: https://t.me/" + botUsername);
   lines.push("افتحه وهتلاقي السؤال بأربع أزرار — دوس على إجابتك أو اكتب رقمها.");
   if (closes) lines.push("⏳ السؤال مفتوح لحد " + arClock(closes));
@@ -277,6 +288,55 @@ function buildQuestionText(item, dateStr, prevDate, botUsername, closes) {
     lines.push("<i>" + esc(short(prev.e, 280)) + "</i>");
   }
   return lines.join("\n");
+}
+
+function levelOf(item) {
+  const stage = Number((item && item.stage) || 1);
+  if (stage <= 3) return 1;
+  if (stage <= 7) return 2;
+  return 3;
+}
+
+function pointsFor(item) {
+  return LEVEL_POINTS[levelOf(item)] || POINTS;
+}
+
+function levelName(item) {
+  return LEVEL_NAMES[levelOf(item)] || "متوسط";
+}
+
+function badgesOf(profile) {
+  return Array.isArray(profile && profile.badges) ? profile.badges : [];
+}
+
+function badgeIcons(profile) {
+  const list = badgesOf(profile);
+  if (!list.length) return "—";
+  return list.map((b) => (BADGES[b.k] ? BADGES[b.k].icon : "🏅")).join(" ");
+}
+
+function badgeNames(profile) {
+  const list = badgesOf(profile);
+  if (!list.length) return "لسه مفيش شارات";
+  return list.map((b) => (BADGES[b.k] ? BADGES[b.k].icon + " " + BADGES[b.k].name : "🏅")).join(" · ");
+}
+
+function awardBadge(profile, key, dateStr) {
+  profile.badges = badgesOf(profile);
+  if (profile.badges.some((b) => b.k === key)) return false;
+  profile.badges.push({ k: key, at: dateStr });
+  return true;
+}
+
+function inviteLink(st, uid) {
+  const uname = st.bot_username || "";
+  return uname ? "https://t.me/" + uname + "?start=ref_" + uid : "";
+}
+
+function streakLine(profile) {
+  const n = Number((profile && profile.streak) || 0);
+  if (n <= 0) return "";
+  return "🔥 سلسلة: <b>" + arNum(n) + "</b> " + (n === 1 ? "يوم" : "أيام") + " ورا بعض";
 }
 
 function buildQuestionKeyboard(dateStr, item) {
@@ -409,6 +469,8 @@ function adminKeyboard(st) {
      { text: "💬 ردود تلقائية", callback_data: "o:auto" }],
     [{ text: "🧹 عضو (تصفير/شيل)", callback_data: "o:member" },
      { text: "🔙 رجوع", callback_data: "m:menu" }],
+    [{ text: "🏅 الشارات", callback_data: "o:badges" },
+     { text: "🔗 الدعوات", callback_data: "o:invites" }],
   ];
 }
 
@@ -605,7 +667,10 @@ function memberScreen(uid, profile) {
     "",
     "📊 النقاط: <b>" + arNum(profile.points || 0) + "</b>",
     "✅ صح: " + arNum(profile.correct || 0) + " من " + arNum(profile.answered || 0),
-  ].join("\n");
+    streakLine(profile) || null,
+    "🏅 " + badgeNames(profile),
+    Number(profile.refs || 0) > 0 ? "🔗 دعوات: " + arNum(profile.refs) : null,
+  ].filter((x) => x !== null).join("\n");
 }
 
 function winnerText(profile, points) {
@@ -794,6 +859,33 @@ async function ownerAction(env, st, action, user, now, ctx) {
     const preview = buildWeeklyText(ranking, st.users, startDate, endDate, hourOf(st));
     await show("👀 <b>دي رسالة الترتيب اللي هتنزل في القناة:</b>\n\n" + preview + "\n\nتحب أنشرها؟",
       confirmRows("✅ انشر في القناة", "weekly"));
+    return;
+  }
+  if (action === "badges") {
+    const lines = ["🏅 <b>الشارات</b>", ""];
+    for (const [key, b] of Object.entries(BADGES)) {
+      const holders = Object.entries(st.users).filter(([, u]) => badgesOf(u).some((x) => x.k === key));
+      lines.push(b.icon + " <b>" + b.name + "</b> — " + arNum(holders.length) + " عضو");
+      holders.slice(0, 5).forEach(([, u]) => lines.push("   • " + esc(u.name || "مشترك")));
+    }
+    lines.push("", "الشارات بتتاخد تلقائي: أول واحد يجاوب صح في اليوم، ٧ أيام ورا بعض، و١٠ إجابات صح.");
+    await show(lines.join("\n"), [backRow()]);
+    return;
+  }
+  if (action === "invites") {
+    const top = Object.entries(st.users)
+      .filter(([, u]) => Number(u.refs || 0) > 0)
+      .sort((a, b) => Number(b[1].refs) - Number(a[1].refs))
+      .slice(0, 10);
+    const lines = ["🔗 <b>الدعوات</b>", "كل صاحب يجي بلينك = <b>" + arNum(REF_BONUS) + "</b> نقط.", ""];
+    if (!top.length) lines.push("لسه محدش جاب حد بلينكه.");
+    top.forEach(([uid, u], i) => {
+      lines.push(arNum(i + 1) + ". " + esc(u.name || "مشترك") + " — " + arNum(u.refs) + " دعوة");
+    });
+    const ownerUid = String(await ownerId(env, st));
+    const myLink = inviteLink(st, ownerUid);
+    if (myLink) lines.push("", "لينكك إنت: " + myLink);
+    await show(lines.join("\n"), [backRow()]);
     return;
   }
   if (action === "addq") {
@@ -1261,6 +1353,96 @@ async function notifyCron(env, st, ok, detail, link, now) {
   return Boolean(res && res.ok);
 }
 
+// بيبعت السؤال لكل المشاركين في الخاص (بتخطي المطور واللي عامل بلوك)
+async function dmQuestionToMembers(env, st, text, dateStr, item, now) {
+  const skip = ownerIds(st);
+  if (!st.days[dateStr]) st.days[dateStr] = { answers: {} };
+  const day = st.days[dateStr];
+  if (!day.sent) day.sent = {};
+  const blocked = day.blocked || {};
+  let sentN = 0, failN = 0, blockN = 0, tries = 0;
+  const uids = Object.keys(st.users);
+  for (const uid of uids) {
+    if (skip.has(String(uid))) continue;
+    if (blocked[uid]) continue;           // عامل بلوك قبل كده — منحاولش تاني
+    if (tries >= DM_MAX) break;           // سقف عشان الدورة تخلص في وقتها
+    tries += 1;
+    const res = await sendMessage(env, uid, text, buildQuestionKeyboard(dateStr, item));
+    if (res.ok) {
+      day.sent[uid] = now.toISOString();
+      sentN += 1;
+    } else {
+      failN += 1;
+      const d = String(res.description || "");
+      if (/blocked|not found|deactivated|Forbidden|chat not found/i.test(d)) {
+        blocked[uid] = d.slice(0, 80);
+        blockN += 1;
+      }
+    }
+    await sleep(DM_GAP);
+  }
+  day.blocked = blocked;
+  day.dm = { sent: sentN, failed: failN, blocked: blockN, tries, at: now.toISOString(), members: uids.length };
+  console.log("بث السؤال: " + sentN + " وصل، " + failN + " فشل، " + blockN + " بلوك");
+  return day.dm;
+}
+
+// نقاط الدعوة: أول مرة بس لكل صاحب
+async function applyInvite(env, st, refUid, user, now) {
+  const uid = String(user.id);
+  if (!refUid || String(refUid) === uid) return false;
+  const ref = st.users[String(refUid)];
+  if (!ref) return false;
+  if (!st.users[uid]) {
+    st.users[uid] = {
+      name: String(user.first_name || "").trim() || "صاحبي",
+      points: 0, correct: 0, answered: 0, since: cairo(now).dateStr,
+    };
+  }
+  const me = st.users[uid];
+  if (me.invitedBy) return false;
+  me.invitedBy = String(refUid);
+  ref.points = (ref.points || 0) + REF_BONUS;
+  ref.refs = (ref.refs || 0) + 1;
+  const uname = String(user.first_name || "").trim() || "صاحب جديد";
+  await sendMessage(env, String(refUid), "🎉 <b>" + esc(uname) +
+    "</b> انضم بلينك الدعوة بتاعك — خدت <b>" + arNum(REF_BONUS) + "</b> نقط.\n" +
+    "دعواتك بقت <b>" + arNum(ref.refs) + "</b>.");
+  return true;
+}
+
+// تقرير أسبوعي خاص لكل مشارك
+function buildUserWeeklyDM(st, uid, points, place, startDate, endDate) {
+  const p = st.users[uid] || {};
+  const lines = ["📊 <b>تقريرك الأسبوعي</b>",
+    "من " + arDayMonth(startDate) + " لـ " + arDayMonth(endDate), "",
+    "• نقاطك الأسبوع ده: <b>" + arNum(points) + "</b>",
+    "• مركزك: <b>" + arNum(place) + "</b>",
+    "• إجابات صح: " + arNum(p.correct || 0) + " من " + arNum(p.answered || 0)];
+  const st1 = streakLine(p);
+  if (st1) lines.push("• " + st1);
+  lines.push("• شاراتك: " + badgeNames(p));
+  lines.push("");
+  lines.push("سؤال النهاردة كل يوم " + arNum(hourOf(st) % 12 || 12) + " بالليل — كمّل 💪");
+  return lines.join("\n");
+}
+
+async function sendWeeklyReports(env, st, ranking, startDate, endDate, now) {
+  const skip = ownerIds(st);
+  const places = {};
+  ranking.forEach(([uid], i) => { places[uid] = i + 1; });
+  let sentN = 0, failN = 0, tries = 0;
+  for (const [uid, points] of ranking) {
+    if (skip.has(String(uid))) continue;
+    if (tries >= DM_MAX) break;
+    tries += 1;
+    const res = await sendMessage(env, uid, buildUserWeeklyDM(st, uid, points, places[uid], startDate, endDate));
+    if (res.ok) sentN += 1; else failN += 1;
+    await sleep(DM_GAP);
+  }
+  return { sent: sentN, failed: failN };
+}
+
 async function postQuestion(env, st, now, force) {
   const c = cairo(now);
   const key = "q:" + c.dateStr;
@@ -1282,6 +1464,8 @@ async function postQuestion(env, st, now, force) {
   if (queued) st.queue = (st.queue || []).filter((id) => id !== queued.id);
   console.log("نزل سؤال " + c.dateStr + " في القناة");
   await notifyCron(env, st, true, null, channelMessageLink(env, st.posts[key].msg_id), now);
+  const dm = await dmQuestionToMembers(env, st, text, c.dateStr, item, now);
+  st.posts[key].dm = dm;
   return true;
 }
 
@@ -1303,7 +1487,7 @@ function weeklyRanking(st, boundary) {
       if (!answer || !answer.ok || skip.has(String(uid))) continue;
       const ts = answer.ts ? new Date(answer.ts) : null;
       if (!ts || isNaN(ts.getTime())) continue;
-      if (ts.getTime() > start) scores[uid] = (scores[uid] || 0) + POINTS;
+      if (ts.getTime() > start) scores[uid] = (scores[uid] || 0) + Number(answer.p == null ? POINTS : answer.p);
     }
   }
   return Object.entries(scores).sort((a, b) => (b[1] - a[1]) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
@@ -1329,6 +1513,9 @@ async function postWeekly(env, st, now, force) {
   }
   st.posts[key] = { msg_id: res.result && res.result.message_id, at: now.toISOString() };
   console.log("نزل ترتيب الأسبوع");
+  const reports = await sendWeeklyReports(env, st, ranking, startDate, endDate, now);
+  st.posts[key].reports = reports;
+  console.log("تقارير أسبوعية: " + reports.sent + " وصل، " + reports.failed + " فشل");
   for (let i = 0; i < Math.min(2, ranking.length); i++) {
     const [uid, points] = ranking[i];
     const name = (st.users[uid] && st.users[uid].name) || "صاحبي";
@@ -1452,7 +1639,7 @@ async function showQuestion(env, st, chatId, user, now) {
   item.options.forEach((option, i) => {
     text += arNum(i + 1) + ") " + esc(option) + "\n";
   });
-  text += "\n🎯 إجابة صح = <b>" + arNum(POINTS) + " نقط</b>\n⏳ معاك لحد " +
+  text += "\n🎯 إجابة صح = <b>" + arNum(pointsFor(item)) + " نقط</b> (مستوى " + levelName(item) + ")\n⏳ معاك لحد " +
     arClock(open.closes) + "\nاختار إجابتك:";
   await reply(env, chatId, text, buildQuestionKeyboard(open.date, item));
 }
@@ -1492,21 +1679,44 @@ async function grade(env, st, dateStr, option, user, now) {
   profile.name = name;
   if (user.username) profile.username = user.username;
   profile.answered = (profile.answered || 0) + 1;
+
+  // سلسلة الأيام: بتتحسب بمجرد ما يجاوب، صح أو غلط
+  const todayStr = cairo(now).dateStr;
+  const yDate = cairo(new Date(now.getTime() - 86400000)).dateStr;
+  if (profile.lastDay === yDate) profile.streak = (profile.streak || 0) + 1;
+  else if (profile.lastDay === todayStr) profile.streak = profile.streak || 1;
+  else profile.streak = 1;
+  profile.lastDay = todayStr;
+  profile.bestStreak = Math.max(Number(profile.bestStreak || 0), Number(profile.streak || 0));
+
+  const pts = pointsFor(item);
+  day.answers[uid].p = ok ? pts : 0;
+  const newBadges = [];
   if (ok) {
-    profile.points = (profile.points || 0) + POINTS;
+    profile.points = (profile.points || 0) + pts;
     profile.correct = (profile.correct || 0) + 1;
+    // أسرع إجابة في اليوم
+    if (!day.fastest) {
+      day.fastest = uid;
+      if (awardBadge(profile, "fast", todayStr)) newBadges.push("fast");
+    }
+    if (Number(profile.streak || 0) >= 7 && awardBadge(profile, "week", todayStr)) newBadges.push("week");
+    if (Number(profile.correct || 0) >= 10 && awardBadge(profile, "ten", todayStr)) newBadges.push("ten");
   }
   const total = profile.points || 0;
+  const badgesText = newBadges.length
+    ? "\n\n🏅 <b>شارة جديدة!</b> " + newBadges.map((k) => BADGES[k].icon + " " + BADGES[k].name).join(" · ")
+    : "";
   if (ok) {
     const rank = userRank(st, uid);
-    await reply(env, chatId, "✅ <b>صح يا " + esc(name) + "!</b> +" + arNum(POINTS) +
+    await reply(env, chatId, "✅ <b>صح يا " + esc(name) + "!</b> +" + arNum(pts) +
       " نقط\n\nمجموعك بقى <b>" + arNum(total) + "</b> نقطة — إنت في المركز " +
-      arNum(rank || 1) + " 🔥\n\n" + nextQuestionLine(st));
+      arNum(rank || 1) + " 🔥\n" + streakLine(profile) + badgesText + "\n\n" + nextQuestionLine(st));
     await notifyOwner(env, st, profile, item, uid, now);
   } else {
     await reply(env, chatId, "❌ مش المرة دي يا " + esc(name) + ".\n\nالإجابة الصح: <b>" +
       esc(item.options[item.c]) + "</b>\n<i>" + esc(short(item.e, 260)) +
-      "</i>\n\n" + nextQuestionLine(st));
+      "</i>\n" + streakLine(profile) + badgesText + "\n\n" + nextQuestionLine(st));
   }
   console.log("إجابة " + uid + ": " + (ok ? "صح" : "غلط") + " على " + dateStr);
 }
@@ -1572,6 +1782,13 @@ async function handleUpdate(env, st, update, now) {
   }
 
   if (["/start", "/help", "/سؤال", "/سوال"].includes(command)) {
+    const startPayload = text.split(/\s+/)[1] || "";
+    if (startPayload.startsWith("ref_")) {
+      const credited = await applyInvite(env, st, startPayload.slice(4), user, now);
+      if (credited) {
+        await reply(env, chat.id, "🎉 اتسجلت بلينك دعوة — أهلاً بيك!");
+      }
+    }
     await showQuestion(env, st, chat.id, user, now);
     if (isOwner(st, user.id)) {
       await sendOwnerPanel(env, st, chat.id, now);
@@ -1586,10 +1803,17 @@ async function handleUpdate(env, st, update, now) {
         arNum(POINTS) + " نقط.");
       return;
     }
-    await reply(env, chat.id, "📊 <b>حسابك يا " + esc(profile.name || "صاحبي") +
-      "</b>\n\n• مجموعك: <b>" + arNum(profile.points || 0) + "</b> نقطة\n• إجابات صح: " +
-      arNum(profile.correct || 0) + " من " + arNum(profile.answered || 0) + "\n• مركزك: " +
-      arNum(userRank(st, uid) || "-"));
+    const link = inviteLink(st, uid);
+    const lines = ["📊 <b>حسابك يا " + esc(profile.name || "صاحبي") + "</b>", "",
+      "• مجموعك: <b>" + arNum(profile.points || 0) + "</b> نقطة",
+      "• إجابات صح: " + arNum(profile.correct || 0) + " من " + arNum(profile.answered || 0),
+      "• مركزك: " + arNum(userRank(st, uid) || "-")];
+    const sl = streakLine(profile);
+    if (sl) lines.push("• " + sl);
+    lines.push("• شاراتك: " + badgeNames(profile));
+    if (Number(profile.refs || 0) > 0) lines.push("• دعواتك: " + arNum(profile.refs) + " (" + arNum(profile.refs * REF_BONUS) + " نقط)");
+    if (link) lines.push("", "🔗 لينك الدعوة بتاعك (كل صاحب = " + arNum(REF_BONUS) + " نقط):\n" + link);
+    await reply(env, chat.id, lines.join("\n"));
     return;
   }
   if (["/ترتيب", "/top", "/الترتيب"].includes(command)) {
