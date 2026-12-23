@@ -1234,6 +1234,33 @@ function ownerIds(st) {
   return new Set(st.owner_id ? [String(st.owner_id)] : []);
 }
 
+// لينك رسالة في القناة (القناة عامة، فاللينك بيشتغل بالـ id)
+function channelMessageLink(env, msgId) {
+  const ch = String(channel(env)).replace(/^@/, "");
+  return "https://t.me/" + ch + "/" + msgId;
+}
+
+// تأكيد/تحذير للمطور إن سؤال اليوم نزل ولا لأ (بيتسجل في الحالة عشان نقدر نتأكد)
+async function notifyCron(env, st, ok, detail, link, now) {
+  const chatId = await ownerId(env, st);
+  const text = ok
+    ? "✅ <b>سؤال النهاردة نزل</b> — " + arDate(cairo(now).dateStr) + (link ? "\n🔗 " + link : "")
+    : "⚠️ <b>سؤال النهاردة مانزلش</b>\nالسبب: " + esc(short(detail || "مش معروف", 160)) +
+      "\nهحاول تاني في الدورة الجاية (كل ٥ دقايق).";
+  let res = { ok: false, description: "مفيش مالك" };
+  if (chatId) res = await sendMessage(env, chatId, text);
+  st.last_cron_notify = {
+    ok,
+    sent: Boolean(res && res.ok),
+    at: now.toISOString(),
+    msg_id: (res && res.ok && res.result && res.result.message_id) || null,
+    err: res && res.ok ? null : String((res && res.description) || "").slice(0, 120),
+    link: link || null,
+  };
+  if (!res || !res.ok) console.log("فشل إشعار الـ cron: " + ((res && res.description) || "؟"));
+  return Boolean(res && res.ok);
+}
+
 async function postQuestion(env, st, now, force) {
   const c = cairo(now);
   const key = "q:" + c.dateStr;
@@ -1248,11 +1275,13 @@ async function postQuestion(env, st, now, force) {
   const res = await sendMessage(env, channel(env), text);
   if (!res.ok) {
     console.log("فشل نشر السؤال: " + res.description);
+    if (!force) await notifyCron(env, st, false, res.description, null, now);
     return false;
   }
   st.posts[key] = { msg_id: res.result && res.result.message_id, at: now.toISOString(), qid: queued ? queued.id : null };
   if (queued) st.queue = (st.queue || []).filter((id) => id !== queued.id);
   console.log("نزل سؤال " + c.dateStr + " في القناة");
+  await notifyCron(env, st, true, null, channelMessageLink(env, st.posts[key].msg_id), now);
   return true;
 }
 
