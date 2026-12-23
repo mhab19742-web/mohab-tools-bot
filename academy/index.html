@@ -459,7 +459,9 @@ const UI = {
     contact_kicker:"تواصل", contact_title:"تواصل معانا", contact_sub:"محتاج كود؟ عندك سؤال؟ إحنا هنا.",
     contact_channel:"قناة التليجرام", contact_channel_d:"كل جديد وكل سؤال يومي",
     contact_bot:"بوت المسابقة", contact_bot_d:"أسئلة يومية ونقاط وترتيب",
-    contact_wa:"واتساب", contact_wa_d:"كلمنا على واتساب",
+    contact_wa:"قناة واتساب", contact_wa_d:"تحديثات الأكاديمية على واتساب",
+    contact_wa_group:"جروب واتساب", contact_wa_group_d:"نقاش وأسئلة بين المتعلمين",
+    contact_tg_group:"جروب التليجرام", contact_tg_group_d:"مجتمع الأكاديمية على تيليجرام",
     contact_code:"اطلب كود", contact_code_d:"افتح البوت واطلب كود تفعيل",
     contact_ai:"اسأل ChatGPT", contact_ai_d:"سؤال جاهز عن المسار",
     ask_ai:"اسأل ChatGPT عن المسار ده",
@@ -536,7 +538,9 @@ const UI = {
     contact_kicker:"Contact", contact_title:"Talk to us", contact_sub:"Need a code? Have a question? We are here.",
     contact_channel:"Telegram channel", contact_channel_d:"Updates and the daily question",
     contact_bot:"Quiz bot", contact_bot_d:"Daily questions, points and ranking",
-    contact_wa:"WhatsApp", contact_wa_d:"Message us on WhatsApp",
+    contact_wa:"WhatsApp channel", contact_wa_d:"Academy updates on WhatsApp",
+    contact_wa_group:"WhatsApp group", contact_wa_group_d:"Discussion and questions",
+    contact_tg_group:"Telegram group", contact_tg_group_d:"The academy community on Telegram",
     contact_code:"Request a code", contact_code_d:"Open the bot and ask for an activation code",
     contact_ai:"Ask ChatGPT", contact_ai_d:"A ready-made question about the track",
     ask_ai:"Ask ChatGPT about this track",
@@ -1364,10 +1368,15 @@ function trackCard(tr){
     + '</button>';
 }
 
-const WA_LINK = ""; /* رابط واتساب مهاب — يتحط هنا لما يوصله، والزرار يظهر لوحده */
-const TG_CHANNEL = "https://t.me/mohab_jokr";
-const TG_BOT = "https://t.me/MohabJokerQuizBot";
-const TG_BOT_CODE = TG_BOT + "?start=code";
+const LINKS = {
+  tgChannel: "https://t.me/mohab_jokr",
+  tgGroup:   "https://t.me/+5VGFtv2ZBFVkMDE0",
+  waChannel: "https://whatsapp.com/channel/0029VbEN8xv4o7qJ10PGQd02",
+  waGroup:   "https://chat.whatsapp.com/HIFB3yyVH3r2IhnDPOG073",
+  bot:       "https://t.me/MohabJokerQuizBot"
+};
+const TG_BOT = LINKS.bot;
+const TG_BOT_CODE = LINKS.bot + "?start=code";
 
 function askAiUrl(topic){
   const q = "عايز أتعلم " + topic + ". اديني خطة عملية للمبتدئين مع مصادر مجانية، "
@@ -1377,9 +1386,11 @@ function askAiUrl(topic){
 
 function contactSection(){
   const items = [
-    { ic:"📣", t:"contact_channel", d:"contact_channel_d", href:TG_CHANNEL, cls:"" },
-    { ic:"🤖", t:"contact_bot", d:"contact_bot_d", href:TG_BOT, cls:"" },
-    { ic:"💬", t:"contact_wa", d:"contact_wa_d", href:WA_LINK, cls:"" },
+    { ic:"📣", t:"contact_channel", d:"contact_channel_d", href:LINKS.tgChannel, cls:"" },
+    { ic:"👥", t:"contact_tg_group", d:"contact_tg_group_d", href:LINKS.tgGroup, cls:"" },
+    { ic:"💬", t:"contact_wa", d:"contact_wa_d", href:LINKS.waChannel, cls:"" },
+    { ic:"🟢", t:"contact_wa_group", d:"contact_wa_group_d", href:LINKS.waGroup, cls:"" },
+    { ic:"🤖", t:"contact_bot", d:"contact_bot_d", href:LINKS.bot, cls:"" },
     { ic:"🎟️", t:"contact_code", d:"contact_code_d", href:TG_BOT_CODE, cls:"gold" },
     { ic:"🤖", t:"contact_ai", d:"contact_ai_d", href:askAiUrl("الأمن السيبراني من الصفر"), cls:"ai" }
   ].filter(function(x){ return x.href; });
